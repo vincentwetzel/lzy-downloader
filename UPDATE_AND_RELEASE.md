@@ -141,12 +141,16 @@ latest state is flushed during shutdown.
 Before running any release, extractor, Git, or packaging command, change into
 the C++ application checkout. Do not run the workflow from the separate
 Discord-bot or browser-extension checkout. Verify the repository using paths
-and the origin URL that identify this checkout. In command handoffs, replace
-`<verified C++ repository root>` with the root printed by `git rev-parse
---show-toplevel`; never send bare staging, commit, push, or tag commands.
+and the origin URL that identify this checkout. The snippets in this guide use
+runtime root discovery so they remain machine-independent. Before giving a
+user release commands, inspect the active checkout with
+`git rev-parse --show-toplevel`, verify the required files and origin, and put
+that actual absolute root in every copy-pasteable command. Never pass
+`<verified C++ repository root>` or another unresolved placeholder to the user.
+Never send bare staging, commit, push, or tag commands.
 
 ```powershell
-Set-Location '<verified C++ repository root>'
+Set-Location (git rev-parse --show-toplevel)
 $repoRoot = (git rev-parse --show-toplevel).Trim()
 $origin = (git remote get-url origin).Trim()
 if (-not (Test-Path .\CMakeLists.txt) -or
@@ -160,8 +164,12 @@ Write-Host "Verified C++ release checkout: $repoRoot ($origin)"
 Run this guard before refreshing extractors or running `git add`, `git commit`,
 `git push`, or `git tag`. Include `Set-Location` and the guard in every
 copy-pasteable release command block, including a tag block copied separately.
-The recipient must replace the root placeholder with the verified C++ checkout
-path; if any check fails, stop without running the following commands.
+Guide examples discover the root at runtime; commands prepared for a user must
+contain the verified literal root. Resolve other release-specific values such
+as the patch version and trigger tag before handing over commands. Do not pass
+the illustrative `release-YYYYMMDD-description` tag below literally; choose a
+unique descriptive tag for the current release. If any repository check fails,
+stop without running the following commands.
 
 ### Step 1: Update Extractor Lists
 
@@ -170,7 +178,7 @@ path; if any check fails, stop without running the following commands.
 Run the following from the verified C++ project root:
 
 ```powershell
-Set-Location '<verified C++ repository root>'
+Set-Location (git rev-parse --show-toplevel)
 $repoRoot = (git rev-parse --show-toplevel).Trim()
 $origin = (git remote get-url origin).Trim()
 if ((Test-Path .\CMakeLists.txt) -and
@@ -351,7 +359,7 @@ created in this C++ repository.
 Before tagging, commit the synchronized release inputs:
 
 ```powershell
-Set-Location '<verified C++ repository root>'
+Set-Location (git rev-parse --show-toplevel)
 $repoRoot = (git rev-parse --show-toplevel).Trim()
 $origin = (git remote get-url origin).Trim()
 if ((Test-Path .\CMakeLists.txt) -and
@@ -374,7 +382,7 @@ create a tag before the synchronized release commit is available on the remote.
 ### Step 2: Create and Push a Git Tag
 
 ```powershell
-Set-Location '<verified C++ repository root>'
+Set-Location (git rev-parse --show-toplevel)
 $repoRoot = (git rev-parse --show-toplevel).Trim()
 $origin = (git remote get-url origin).Trim()
 if ((Test-Path .\CMakeLists.txt) -and
