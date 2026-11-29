@@ -170,6 +170,17 @@ jobs:
           merge-multiple: true
           path: release-assets
 
+      - name: Validate Linux AppImage artifact path
+        shell: bash
+        run: |
+          shopt -s nullglob
+          appimages=(release-assets/build-release/LzyDownloader-*-x86_64.AppImage)
+          if (( ${#appimages[@]} != 1 )); then
+            echo "Expected one Linux AppImage under release-assets/build-release; found ${#appimages[@]}" >&2
+            find release-assets -maxdepth 3 -type f -print >&2
+            exit 1
+          fi
+
       - name: Prepare Release Notes
         shell: bash
         run: |
@@ -186,7 +197,7 @@ jobs:
           target_commitish: ${{ github.sha }}
           files: |
             release-assets/LzyDownloader-Setup-*.exe
-            release-assets/LzyDownloader-*-x86_64.AppImage
+            release-assets/build-release/LzyDownloader-*-x86_64.AppImage
             release-assets/LzyDownloader-*-macos-x86_64.dmg
             release-assets/LzyDownloader-*-macos-arm64.dmg
             release-assets/SHA256SUMS-*.txt
