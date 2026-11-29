@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Older historical changelogs (pre-v1.1.25) can be found in [docs/CHANGELOG_ARCHIVE.md](docs/CHANGELOG_ARCHIVE.md).
 
-## Unreleased
+## [1.2.66] - 2026-11-28
 
 - **Subtitle request pacing:** Wait five seconds before each subtitle file
   download to reduce request bursts that can trigger HTTP 429 responses.
@@ -17,6 +17,8 @@ Older historical changelogs (pre-v1.1.25) can be found in [docs/CHANGELOG_ARCHIV
   failure summaries. A generic aria2 proxy-connection failure remains visible
   as a failure while the explicitly selected downloader is retained, with
   diagnostics available to investigate the cause.
+
+## Unreleased
 
 ## [1.2.65] - 2026-11-26
 
