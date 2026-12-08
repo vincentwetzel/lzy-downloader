@@ -465,8 +465,12 @@ void BinariesPage::updateBinaryFor(const QString &binaryName, bool askForConfirm
     } else if (pathLower.contains(QStringLiteral("python")) || pathLower.contains(QStringLiteral("pip")) || pathLower.contains(QStringLiteral("scripts")) || pathLower.contains(QStringLiteral("site-packages"))) {
         manager = QStringLiteral("pip");
         updateProgram = QStringLiteral("pip");
-        if (binaryName == QStringLiteral("yt-dlp")) updateArgs = {QStringLiteral("install"), QStringLiteral("-U"), QStringLiteral("--pre"), QStringLiteral("yt-dlp")};
-        else updateArgs = {QStringLiteral("install"), QStringLiteral("-U"), binaryName};
+        if (binaryName == QStringLiteral("yt-dlp")) {
+            updateArgs = {QStringLiteral("install"), QStringLiteral("-U"), QStringLiteral("--pre"),
+                          QStringLiteral("yt-dlp[default]")};
+        } else {
+            updateArgs = {QStringLiteral("install"), QStringLiteral("-U"), binaryName};
+        }
     } else if (pathLower.contains(QStringLiteral("homebrew")) || pathLower.contains(QStringLiteral("cellar")) || pathLower.contains(QStringLiteral("linuxbrew"))) {
         manager = QStringLiteral("Homebrew");
         updateProgram = QStringLiteral("brew");
