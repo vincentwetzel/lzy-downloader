@@ -20,9 +20,13 @@ Older historical changelogs (pre-v1.1.25) can be found in [docs/CHANGELOG_ARCHIV
 
 ## Unreleased
 
+## [1.2.67] - 2026-12-08
+
 - **yt-dlp Python updates:** Keep pip-based updates on the prerelease/nightly
   channel and include yt-dlp's `default` extra so the EJS challenge solver
   stays compatible. Other default dependencies update only when required.
+
+- **Extractor catalogs:** Refresh the yt-dlp and gallery-dl extractor lists.
 
 ## [1.2.65] - 2026-11-26
 

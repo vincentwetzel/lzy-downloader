@@ -4006,7 +4006,7 @@
     },
     "nitter": {
         "domains": [
-            "nitter.at"
+            "nitter.lunar.icu"
         ]
     },
     "njoy": {
@@ -4156,7 +4156,7 @@
             "tv.nrksuper.no"
         ]
     },
-    "nrltv": {
+    "nrlwatch": {
         "domains": [
             "nrl.com"
         ]
@@ -5803,6 +5803,17 @@
             "videos.sproutvideo.com"
         ]
     },
+    "spwn": {
+        "domains": [
+            "spwn.jp"
+        ]
+    },
+    "spwncrew": {
+        "domains": [
+            "crew.spwn.jp",
+            "spwn.jp"
+        ]
+    },
     "sr": {
         "domains": [
             "sr-mediathek.de"
@@ -5897,6 +5908,11 @@
     "stripchat": {
         "domains": [
             "stripchat.com"
+        ]
+    },
+    "studyflix": {
+        "domains": [
+            "studyflix.de"
         ]
     },
     "stv": {
