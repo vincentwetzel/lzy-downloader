@@ -9,6 +9,12 @@ Older historical changelogs (pre-v1.1.25) can be found in [docs/CHANGELOG_ARCHIV
 
 ## Unreleased
 
+## [1.2.69] - 2026-12-10
+
+- **Thumbnail caching:** Save remote thumbnails to the app cache asynchronously
+  and update queued and history rows when the cached image is ready, so history
+  does not depend on a later fetch from a temporary or expiring source.
+
 ## [1.2.68] - 2026-12-09
 
 - **Clipboard auto-paste filtering:** Match clipboard URLs against bundled

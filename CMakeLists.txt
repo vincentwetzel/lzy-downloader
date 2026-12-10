@@ -347,6 +347,7 @@ add_library(LzyAppLib STATIC
     src/ui/CoordinatorWindowActivation.cpp
     src/ui/DownloadHistoryTab.cpp
     src/ui/DownloadHistoryThumbnailPath.h
+    src/ui/DownloadThumbnailCache.h
     src/ui/DownloadHistoryStorage.cpp
     src/ui/DownloadItemWidget.cpp
     src/ui/DownloadItemWidgetIcons.h

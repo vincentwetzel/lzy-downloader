@@ -6,6 +6,7 @@
 #include "AdvancedSettingsTab.h"
 #include "DownloadHistoryTab.h"
 #include "DownloadHistoryThumbnailPath.h"
+#include "DownloadThumbnailCache.h"
 #include "FormatSelectionDialog.h"
 #include "ui/advanced_settings/BinariesPage.h"
 
@@ -30,12 +31,8 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QMessageBox>
-#include <QNetworkAccessManager>
-#include <QNetworkReply>
-#include <QNetworkRequest>
 #include <QPushButton>
 #include <QSharedPointer>
-#include <QStandardPaths>
 #include <QStatusBar>
 #include <QSystemTrayIcon>
 #include <QThread>
@@ -62,8 +59,31 @@ void MainWindow::connectDownloadManagerSignals()
     QSharedPointer<QHash<QString, QString>> cachedThumbnailPaths = QSharedPointer<QHash<QString, QString>>::create();
     QSharedPointer<QSet<QString>> thumbnailCopyAttempts = QSharedPointer<QSet<QString>>::create();
 
-    auto cacheThumbnail = [this, historyStates, cachedThumbnailPaths, thumbnailCopyAttempts](const QString &id, const QString &originalPath) -> QString {
-        if (originalPath.isEmpty() || originalPath.startsWith(QStringLiteral("http://")) || originalPath.startsWith(QStringLiteral("https://"))) {
+    auto publishCachedThumbnail = [this, historyStates, cachedThumbnailPaths, thumbnailCopyAttempts](
+                                      const QString &id, const QString &cacheKey,
+                                      const QString &cachedPath, bool copied) {
+        thumbnailCopyAttempts->remove(cacheKey);
+        if (!copied) {
+            return;
+        }
+
+        cachedThumbnailPaths->insert(cacheKey, cachedPath);
+        if (historyStates->contains(id)) {
+            (*historyStates)[id].thumbnailPath = cachedPath;
+            if (m_activeDownloadsTab) {
+                m_activeDownloadsTab->updateDownloadProgress(id, {
+                    {QStringLiteral("thumbnail_path"), cachedPath}
+                });
+            }
+        }
+        if (auto *historyTab = findChild<DownloadHistoryTab *>(QStringLiteral("downloadHistoryTab"))) {
+            historyTab->updateThumbnail(id, cachedPath);
+        }
+    };
+
+    auto cacheThumbnail = [this, historyStates, cachedThumbnailPaths, thumbnailCopyAttempts,
+                           publishCachedThumbnail](const QString &id, const QString &originalPath) -> QString {
+        if (originalPath.isEmpty()) {
             return originalPath;
         }
         if (m_nonInteractiveLaunch) {
@@ -80,31 +100,38 @@ void MainWindow::connectDownloadManagerSignals()
         }
 
         const QString cacheDir = QDir(m_configManager->getConfigDir()).filePath(QStringLiteral("thumbnails"));
-        const QString cachedPath = QDir(cacheDir).filePath(QStringLiteral("%1_%2").arg(id, QFileInfo(originalPath).fileName()));
+        QString cacheName = QFileInfo(originalPath).fileName();
+        const QUrl originalUrl(originalPath);
+        const bool isRemoteUrl = originalUrl.scheme().compare(QStringLiteral("http"), Qt::CaseInsensitive) == 0
+            || originalUrl.scheme().compare(QStringLiteral("https"), Qt::CaseInsensitive) == 0;
+        if (isRemoteUrl) {
+            QString suffix = QFileInfo(originalUrl.path()).suffix().toLower();
+            static const QSet<QString> imageSuffixes = {
+                QStringLiteral("jpg"), QStringLiteral("jpeg"), QStringLiteral("png"),
+                QStringLiteral("webp"), QStringLiteral("gif"), QStringLiteral("avif")
+            };
+            if (!imageSuffixes.contains(suffix)) {
+                suffix = QStringLiteral("jpg");
+            }
+            cacheName = QStringLiteral("remote-thumbnail.%1").arg(suffix);
+        }
+        const QString cachedPath = QDir(cacheDir).filePath(QStringLiteral("%1_%2").arg(id, cacheName));
         thumbnailCopyAttempts->insert(cacheKey);
+
+        if (isRemoteUrl) {
+            DownloadThumbnailCache::fetchRemote(originalUrl, cachedPath, this,
+                [id, cacheKey, cachedPath, publishCachedThumbnail](bool saved) {
+                    publishCachedThumbnail(id, cacheKey, cachedPath, saved);
+            });
+            return originalPath;
+        }
 
         auto *watcher = new QFutureWatcher<bool>(this);
         connect(watcher, &QFutureWatcher<bool>::finished, this,
-                [this, watcher, id, cachedPath, cacheKey, historyStates, cachedThumbnailPaths, thumbnailCopyAttempts]() {
+                [watcher, id, cachedPath, cacheKey, publishCachedThumbnail]() {
             const bool copied = watcher->result();
             watcher->deleteLater();
-            thumbnailCopyAttempts->remove(cacheKey);
-            if (!copied) {
-                return;
-            }
-
-            cachedThumbnailPaths->insert(cacheKey, cachedPath);
-            if (historyStates->contains(id)) {
-                (*historyStates)[id].thumbnailPath = cachedPath;
-                if (m_activeDownloadsTab) {
-                    m_activeDownloadsTab->updateDownloadProgress(id, {
-                        {QStringLiteral("thumbnail_path"), cachedPath}
-                    });
-                }
-            }
-            if (auto *historyTab = findChild<DownloadHistoryTab *>(QStringLiteral("downloadHistoryTab"))) {
-                historyTab->updateThumbnail(id, cachedPath);
-            }
+            publishCachedThumbnail(id, cacheKey, cachedPath, copied);
         });
         watcher->setFuture(QtConcurrent::run([cacheDir, originalPath, cachedPath]() {
             for (int attempt = 0; attempt < 10; ++attempt) {
