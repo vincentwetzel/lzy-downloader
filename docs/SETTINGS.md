@@ -67,6 +67,7 @@ Application-wide settings that control theme, cookie handling, clipboard behavio
 | `4` | Auto-paste & enqueue on new URL in clipboard | Pastes and enqueues when a new URL is detected in the clipboard. |
 
 Internally, clipboard-triggered auto-paste uses a short debounce window of roughly 500 ms plus queue-level duplicate detection, so rapid clipboard notifications do not enqueue the same URL multiple times while still allowing quick successive copies.
+Clipboard auto-paste accepts URLs matched by the bundled downloader extractor data. It checks URL patterns for all bundled extractors when those patterns are compatible; domain matching is the fallback for entries without usable patterns. Manual URL entry remains available for other URLs.
 
 While the application update check, update prompt, or installer handoff is active,
 clipboard-triggered paste/enqueue is deferred so it cannot start work while the

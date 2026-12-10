@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Older historical changelogs (pre-v1.1.25) can be found in [docs/CHANGELOG_ARCHIVE.md](docs/CHANGELOG_ARCHIVE.md).
 
+## Unreleased
+
+## [1.2.68] - 2026-12-09
+
+- **Clipboard auto-paste filtering:** Match clipboard URLs against bundled
+  downloader extractor URL patterns before auto-pasting or enqueueing. Ignore
+  unsupported pages without changing tabs, while keeping manual URL submission
+  available for sites outside the extractor catalogs.
+- **Extractor catalogs:** Include URL patterns across the yt-dlp and gallery-dl
+  extractor catalogs and refresh both catalogs.
+
+## [1.2.67] - 2026-12-08
+
+- **yt-dlp Python updates:** Keep pip-based updates on the prerelease/nightly
+  channel and include yt-dlp's `default` extra so the EJS challenge solver
+  stays compatible. Other default dependencies update only when required.
+
+- **Extractor catalogs:** Refresh the yt-dlp and gallery-dl extractor lists.
+
 ## [1.2.66] - 2026-11-28
 
 - **Subtitle request pacing:** Wait five seconds before each subtitle file
@@ -17,16 +36,6 @@ Older historical changelogs (pre-v1.1.25) can be found in [docs/CHANGELOG_ARCHIV
   failure summaries. A generic aria2 proxy-connection failure remains visible
   as a failure while the explicitly selected downloader is retained, with
   diagnostics available to investigate the cause.
-
-## Unreleased
-
-## [1.2.67] - 2026-12-08
-
-- **yt-dlp Python updates:** Keep pip-based updates on the prerelease/nightly
-  channel and include yt-dlp's `default` extra so the EJS challenge solver
-  stays compatible. Other default dependencies update only when required.
-
-- **Extractor catalogs:** Refresh the yt-dlp and gallery-dl extractor lists.
 
 ## [1.2.65] - 2026-11-26
 

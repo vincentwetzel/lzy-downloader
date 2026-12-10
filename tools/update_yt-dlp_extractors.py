@@ -54,7 +54,7 @@ def domains_from_netrc(cls) -> set[str]:
 
 def get_extractors() -> dict:
     extractor_classes = yt_dlp.extractor.gen_extractor_classes()
-    data: dict[str, set] = {}
+    data: dict[str, dict[str, set]] = {}
 
     for cls in extractor_classes:
         ie_name: str = getattr(cls, 'IE_NAME', '') or ''
@@ -89,14 +89,19 @@ def get_extractors() -> dict:
         base_name = name.split(':')[0]
 
         if base_name not in data:
-            data[base_name] = set()
-        data[base_name].update(domains)
+            data[base_name] = {'domains': set(), 'url_patterns': set()}
+        data[base_name]['domains'].update(domains)
+        if valid_url and isinstance(valid_url, str):
+            data[base_name]['url_patterns'].add(valid_url)
 
     # Convert sets to sorted lists; drop entries with no domains
     result = {
-        k: {'domains': sorted(v)}
+        k: {
+            'domains': sorted(v['domains']),
+            'url_patterns': sorted(v['url_patterns']),
+        }
         for k, v in sorted(data.items())
-        if v
+        if v['domains']
     }
     return result
 

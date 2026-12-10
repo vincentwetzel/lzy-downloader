@@ -3,6 +3,7 @@
 
 #include <QObject>
 #include <QJsonObject>
+#include <QString>
 #include <QFutureWatcher>
 #include <QPair>
 
@@ -15,6 +16,7 @@ public:
     QJsonObject getYtDlpExtractors() const;
     QJsonObject getGalleryDlExtractors() const;
     QJsonObject getAllExtractors() const; // Merges both for convenience
+    static bool extractorMatchesUrl(const QJsonObject &extractorData, const QString &url);
     void startGeneration();
 
 signals:

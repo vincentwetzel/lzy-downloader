@@ -8,6 +8,9 @@
 #include <QDebug>
 #include <QtConcurrent>
 #include <QFuture>
+#include <QJsonArray>
+#include <QRegularExpression>
+#include <QUrl>
 
 ExtractorJsonParser::ExtractorJsonParser(QObject *parent) : QObject(parent)
 {
@@ -38,6 +41,59 @@ QJsonObject ExtractorJsonParser::getAllExtractors() const
         merged.insert(it.key(), it.value());
     }
     return merged;
+}
+
+bool ExtractorJsonParser::extractorMatchesUrl(const QJsonObject &extractorData, const QString &url)
+{
+    const QUrl parsedUrl(url);
+    if (!parsedUrl.isValid() || parsedUrl.host().isEmpty()) {
+        return false;
+    }
+
+    const QString host = parsedUrl.host().toLower();
+    for (auto it = extractorData.constBegin(); it != extractorData.constEnd(); ++it) {
+        const QJsonObject extractor = it.value().toObject();
+        const QJsonArray domains = extractor.value(QStringLiteral("domains")).toArray();
+        bool domainMatches = false;
+        for (const QJsonValue &domainValue : domains) {
+            const QString domain = domainValue.toString().toLower();
+            if (!domain.isEmpty() && (host == domain || host.endsWith(QStringLiteral(".") + domain))) {
+                domainMatches = true;
+                break;
+            }
+        }
+        if (!domainMatches) {
+            continue;
+        }
+
+        const QJsonArray patterns = extractor.value(QStringLiteral("url_patterns")).toArray();
+        if (!patterns.isEmpty()) {
+            bool hasValidPattern = false;
+            bool hasInvalidPattern = false;
+            for (const QJsonValue &patternValue : patterns) {
+                QString pattern = patternValue.toString();
+                pattern.replace(QRegularExpression(QStringLiteral(R"(\(\?P<([^>]+)>)")),
+                                QStringLiteral("(?<\\1>"));
+                if (!pattern.startsWith(QLatin1Char('^'))) {
+                    pattern.prepend(QLatin1Char('^'));
+                }
+                const QRegularExpression regex(pattern);
+                if (!regex.isValid()) {
+                    hasInvalidPattern = true;
+                    continue;
+                }
+                hasValidPattern = true;
+                if (regex.match(url).hasMatch()) {
+                    return true;
+                }
+            }
+            if (hasValidPattern && !hasInvalidPattern) {
+                continue;
+            }
+        }
+        return true;
+    }
+    return false;
 }
 
 void ExtractorJsonParser::startGeneration()

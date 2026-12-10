@@ -25,6 +25,7 @@ private slots:
     void testDownloadHistoryUpdatesThumbnailAfterAsyncCacheCopy();
     void testHistoryThumbnailPathSurvivesPendingCacheCopy();
     void testApplicationUpdateBlocksConflictingClipboardAndDownloads();
+    void testExtractorPatternsFilterClipboardAutopaste();
 
 private slots:
     void init() {

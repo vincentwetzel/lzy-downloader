@@ -99,18 +99,7 @@ void StartTabUrlHandler::onClipboardChangedWhileDialogIsOpen()
     if (!m_extractorJsonParser) return;
 
     QJsonObject ytDlpExtractors = m_extractorJsonParser->getYtDlpExtractors();
-    bool inYtDlp = false;
-    for (auto it = ytDlpExtractors.begin(); it != ytDlpExtractors.end(); ++it) {
-        QJsonArray domains = it.value().toObject()["domains"].toArray();
-        for (const QJsonValue &domainValue : domains) {
-            QString domainStr = domainValue.toString().toLower();
-            if (host == domainStr || host.endsWith(QStringLiteral(".") + domainStr)) {
-                inYtDlp = true;
-                break;
-            }
-        }
-        if (inYtDlp) break;
-    }
+    const bool inYtDlp = ExtractorJsonParser::extractorMatchesUrl(ytDlpExtractors, firstUrlStr);
 
     if (!inYtDlp) {
         m_typeSelectionDialog->reject();
@@ -251,31 +240,8 @@ StartTabUrlHandler::ExtractorSupport StartTabUrlHandler::checkUrlExtractorSuppor
         return ExtractorSupport::None;
     }
 
-    bool inYtDlp = false;
-    for (auto it = ytDlpExtractors.begin(); it != ytDlpExtractors.end(); ++it) {
-        QJsonArray domains = it.value().toObject()["domains"].toArray();
-        for (const QJsonValue &domainValue : domains) {
-            QString domainStr = domainValue.toString().toLower();
-            if (host == domainStr || host.endsWith(QStringLiteral(".") + domainStr)) {
-                inYtDlp = true;
-                break;
-            }
-        }
-        if (inYtDlp) break;
-    }
-
-    bool inGalleryDl = false;
-    for (auto it = galleryDlExtractors.begin(); it != galleryDlExtractors.end(); ++it) {
-        QJsonArray domains = it.value().toObject()["domains"].toArray();
-        for (const QJsonValue &domainValue : domains) {
-            QString domainStr = domainValue.toString().toLower();
-            if (host == domainStr || host.endsWith(QStringLiteral(".") + domainStr)) {
-                inGalleryDl = true;
-                break;
-            }
-        }
-        if (inGalleryDl) break;
-    }
+    const bool inYtDlp = ExtractorJsonParser::extractorMatchesUrl(ytDlpExtractors, firstUrlStr);
+    const bool inGalleryDl = ExtractorJsonParser::extractorMatchesUrl(galleryDlExtractors, firstUrlStr);
 
     if (inYtDlp && inGalleryDl) {
         return ExtractorSupport::Both;

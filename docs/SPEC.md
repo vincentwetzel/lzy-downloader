@@ -124,6 +124,10 @@ only the sections relevant to the change.
 - The Start tab shows the browser-cookie setup warning only when no browser is
   selected. Its initial visibility reflects the saved setting before the first
   UI refresh, so configured users do not see a transient warning at startup.
+- Clipboard auto-paste uses bundled downloader extractor URL patterns, with a
+  domain fallback only when an extractor has no usable pattern. Unmatched
+  clipboard URLs do not switch tabs or enqueue; users can still enter and
+  submit those URLs manually.
 - Active Downloads provides stop/resume/clear/folder actions and one row per ID.
   Stop keeps owned partial files for resume. Clearing inactive rows always
   requires confirmation that names the entries' removal from the saved queue;

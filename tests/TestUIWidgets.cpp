@@ -8,7 +8,10 @@
 #include "ui/AdvancedSettingsTab.h"
 #include "ui/DownloadHistoryTab.h"
 #include "ui/DownloadHistoryThumbnailPath.h"
+#include "utils/ExtractorJsonParser.h"
 #include <QSignalSpy>
+#include <QJsonArray>
+#include <QJsonObject>
 #include <QVariantMap>
 #include <QPushButton>
 #include <QGroupBox>
@@ -481,6 +484,23 @@ void TestUIWidgets::testApplicationUpdateBlocksConflictingClipboardAndDownloads(
     QVERIFY(MainWindowHelpers::blocksDownloadAdmissionForApplicationUpdate(false, true, false));
     QVERIFY(MainWindowHelpers::blocksDownloadAdmissionForApplicationUpdate(false, false, true));
     QVERIFY(!MainWindowHelpers::blocksDownloadAdmissionForApplicationUpdate(false, false, false));
+}
+
+void TestUIWidgets::testExtractorPatternsFilterClipboardAutopaste()
+{
+    const QJsonObject nprExtractor{
+        {QStringLiteral("domains"), QJsonArray{QStringLiteral("npr.org")}},
+        {QStringLiteral("url_patterns"), QJsonArray{
+             QStringLiteral(R"(https?://(?:www\.)?npr\.org/(?:sections/[^/]+/)?\d{4}/\d{2}/\d{2}/(?P<id>\d+))")}}
+    };
+    const QJsonObject extractorData{{QStringLiteral("npr"), nprExtractor}};
+
+    QVERIFY(!ExtractorJsonParser::extractorMatchesUrl(
+        extractorData,
+        QStringLiteral("https://www.npr.org/2026/12/09/nx-s1-6071012/nvidia-jensen-huang-salary")));
+    QVERIFY(ExtractorJsonParser::extractorMatchesUrl(
+        extractorData,
+        QStringLiteral("https://www.npr.org/2026/12/09/6071012/nvidia-jensen-huang-salary")));
 }
 
 QTEST_MAIN(TestUIWidgets)

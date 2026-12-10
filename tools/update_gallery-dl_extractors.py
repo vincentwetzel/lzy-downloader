@@ -88,7 +88,7 @@ def get_extractors() -> dict:
             except Exception:
                 continue
 
-    data: dict[str, set] = {}
+    data: dict[str, dict[str, set]] = {}
 
     for cls in all_classes:
         category: str = getattr(cls, 'category', '') or ''
@@ -111,12 +111,15 @@ def get_extractors() -> dict:
         domains.update(domains_from_example_urls(cls))
 
         # Merge sub-extractors sharing the same category into one entry
-        data.setdefault(name, set()).update(domains)
+        data.setdefault(name, {'domains': set(), 'url_patterns': set()})
+        data[name]['domains'].update(domains)
+        if pat_str:
+            data[name]['url_patterns'].add(pat_str)
 
     return {
-        k: {'domains': sorted(v)}
+        k: {'domains': sorted(v['domains']), 'url_patterns': sorted(v['url_patterns'])}
         for k, v in sorted(data.items())
-        if v
+        if v['domains']
     }
 
 

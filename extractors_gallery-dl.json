@@ -2,309 +2,652 @@
     "2ch": {
         "domains": [
             "2ch.org"
+        ],
+        "url_patterns": [
+            "(?:https?://)?2ch\\.(org|su|life|hk)/([^/?#]+)/?$",
+            "(?:https?://)?2ch\\.(org|su|life|hk)/([^/?#]+)/res/(\\d+)"
         ]
     },
     "2chan": {
         "domains": [
             "dec.2chan.net"
+        ],
+        "url_patterns": [
+            "(?:https?://)?([\\w-]+)\\.2chan\\.net/([^/?#]+)/res/(\\d+)"
         ]
     },
     "35photo": {
         "domains": [
             "35photo.pro"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:[a-z]+\\.)?35photo\\.pro/(?!photo_|genre_|tags/|rating/)([^/?#]+)",
+            "(?:https?://)?(?:[a-z]+\\.)?35photo\\.pro/genre_(\\d+)(/new/)?",
+            "(?:https?://)?(?:[a-z]+\\.)?35photo\\.pro/photo_(\\d+)",
+            "(?:https?://)?(?:[a-z]+\\.)?35photo\\.pro/tags/([^/?#]+)"
         ]
     },
     "4archive": {
         "domains": [
             "4archive.org"
+        ],
+        "url_patterns": [
+            "(?:https?://)?4archive\\.org/board/([^/?#]+)(?:/(\\d+))?/?$",
+            "(?:https?://)?4archive\\.org/board/([^/?#]+)/thread/(\\d+)"
         ]
     },
     "4chan": {
         "domains": [
             "boards.4channel.org"
+        ],
+        "url_patterns": [
+            "(?:https?://)?boards\\.4chan(?:nel)?\\.org/([^/?#]+)/\\d*$",
+            "(?:https?://)?boards\\.4chan(?:nel)?\\.org/([^/]+)/thread/(\\d+)"
         ]
     },
     "4chanarchives": {
         "domains": [
             "4chanarchives.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?4chanarchives\\.com/board/([^/?#]+)(?:/(\\d+))?/?$",
+            "(?:https?://)?4chanarchives\\.com/board/([^/?#]+)/thread/(\\d+)"
         ]
     },
     "500px": {
         "domains": [
             "500px.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:web\\.)?500px\\.com/(?!photo/|liked)(?:p/)?([^/?#]+)/?(?:$|[?#])",
+            "(?:https?://)?(?:web\\.)?500px\\.com/(photo|video)/([^/?#]+)",
+            "(?:https?://)?(?:web\\.)?500px\\.com/gallery/([^/?#]+)",
+            "(?:https?://)?(?:web\\.)?500px\\.com/photo-group/([^/?#]+)"
         ]
     },
     "8chan": {
         "domains": [
             "8chan.moe"
+        ],
+        "url_patterns": [
+            "(?:https?://)?8chan\\.(moe|s[te]|cc)/([^/?#]+)/(?:(\\d+)\\.html)?$",
+            "(?:https?://)?8chan\\.(moe|s[te]|cc)/([^/?#]+)/(?:res|last)/(\\d+)"
         ]
     },
     "8muses": {
         "domains": [
             "comics.8muses.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:comics\\.|www\\.)?8muses\\.com/(?:porn|comics)/(album/[^?#]+)(\\?[^#]+)?"
         ]
     },
     "acidimg": {
         "domains": [
             "acidimg.cc"
+        ],
+        "url_patterns": [
+            "(?:https?://)?((?:www\\.)?acidimg\\.cc/img-([a-z0-9]+)\\.html)"
         ]
     },
     "adultempire": {
         "domains": [
             "adultempire.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?adult(?:dvd)?empire\\.com(/(\\d+)/gallery\\.html)"
         ]
     },
     "adultphotosets": {
         "domains": [
             "adultphotosets.best"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?adultphotosets\\.best(/(amateur-photo|hentai-pictures|(?:alternative|artistic|softcore|hardcore|lesbian)-photo-sets)(?:/page/\\d+)?)/?$",
+            "(?:https?://)?(?:www\\.)?adultphotosets\\.best(/page/\\d+)?/?$",
+            "(?:https?://)?(?:www\\.)?adultphotosets\\.best(/tags/([^/?#]+)(?:/page/\\d+)?)",
+            "(?:https?://)?(?:www\\.)?adultphotosets\\.best/(?:(amateur-photo|hentai-pictures|(?:alternative|artistic|softcore|hardcore|lesbian)-photo-sets)/)?(\\d+)-([^/?#]+)\\.html"
         ]
     },
     "agnph": {
         "domains": [
             "agn.ph"
+        ],
+        "url_patterns": [
+            "(?:https?://)?agn\\.ph/gallery/post/(?:\\?([^#]+))?$",
+            "(?:https?://)?agn\\.ph/gallery/post/show/(\\d+)"
         ]
     },
     "ahottie": {
         "domains": [
             "ahottie.top"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?ahottie\\.top(/albums/(\\w+))",
+            "(?:https?://)?(?:www\\.)?ahottie\\.top/search/?\\?([^#]+)",
+            "(?:https?://)?(?:www\\.)?ahottie\\.top/tags/([^/?#]+)"
         ]
     },
     "allporncomic": {
         "domains": [
             "allporncomic.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?allporncomic\\.com(/(?:porncomic-)?(?:genre|series|group|artist|characters)/[^/?#]+(?:/page/\\d+)?)(/?\\?[^#]+)?",
+            "(?:https?://)?(?:www\\.)?allporncomic\\.com(/porncomic/([^/?#]+)/(\\d+(?:-\\d+)?)?([^/?#]+))",
+            "(?:https?://)?(?:www\\.)?allporncomic\\.com/porncomic/([^/?#]+)"
         ]
     },
     "animepictures": {
         "domains": [
             "anime-pictures.net"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?anime\\-pictures\\.net/posts/(\\d+)",
+            "(?:https?://)?(?:www\\.)?anime\\-pictures\\.net/posts\\?([^#]+)",
+            "(?:https?://)?(?:www\\.)?anime\\-pictures\\.net/posts\\?(favorite_by=[^#]+)",
+            "(?:https?://)?(?:www\\.)?anime\\-pictures\\.net/stars(?:\\?([^#]+))?"
         ]
     },
     "ao3": {
         "domains": [
             "archiveofourown.org"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?a(?:rchiveofourown|o3)\\.(?:org|com|net)(/series/(\\d+))",
+            "(?:https?://)?(?:www\\.)?a(?:rchiveofourown|o3)\\.(?:org|com|net)(/tags/([^/?#]+)/works(?:/?\\?.+)?)",
+            "(?:https?://)?(?:www\\.)?a(?:rchiveofourown|o3)\\.(?:org|com|net)(/users/([^/?#]+)/(?:pseuds/([^/?#]+)/)?bookmarks(?:/?\\?.+)?)",
+            "(?:https?://)?(?:www\\.)?a(?:rchiveofourown|o3)\\.(?:org|com|net)(/users/([^/?#]+)/(?:pseuds/([^/?#]+)/)?series(?:/?\\?.+)?)",
+            "(?:https?://)?(?:www\\.)?a(?:rchiveofourown|o3)\\.(?:org|com|net)(/users/([^/?#]+)/(?:pseuds/([^/?#]+)/)?works(?:/?\\?.+)?)",
+            "(?:https?://)?(?:www\\.)?a(?:rchiveofourown|o3)\\.(?:org|com|net)(/users/([^/?#]+)/subscriptions(?:/?\\?.+)?)",
+            "(?:https?://)?(?:www\\.)?a(?:rchiveofourown|o3)\\.(?:org|com|net)(/works/search/?\\?.+)",
+            "(?:https?://)?(?:www\\.)?a(?:rchiveofourown|o3)\\.(?:org|com|net)/users/([^/?#]+(?:/pseuds/[^/?#]+)?)(?:/profile)?/?(?:$|\\?|#)",
+            "(?:https?://)?(?:www\\.)?a(?:rchiveofourown|o3)\\.(?:org|com|net)/works/(\\d+)"
         ]
     },
     "arcalive": {
         "domains": [
             "arca.live"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?arca\\.live/b/(?:\\w+)/(\\d+)",
+            "(?:https?://)?(?:www\\.)?arca\\.live/b/([^/?#]+)/?(?:\\?([^#]+))?$",
+            "(?:https?://)?(?:www\\.)?arca\\.live/u/@([^/?#]+)/?(?:\\?([^#]+))?$"
         ]
     },
     "architizer": {
         "domains": [
             "architizer.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?architizer\\.com/firms/([^/?#]+)",
+            "(?:https?://)?architizer\\.com/projects/([^/?#]+)"
         ]
     },
     "arena": {
         "domains": [
             "are.na"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?are\\.na/[^/?#]+/([^/?#]+)"
         ]
     },
     "artfight": {
         "domains": [
             "artfight.net"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?artfight\\.net(/(?:character|attack)/\\d+(?:\\.[^/?#]+)?)",
+            "(?:https?://)?(?:www\\.)?artfight\\.net/info/art-assets",
+            "(?:https?://)?(?:www\\.)?artfight\\.net/~([^/?#]+)$",
+            "(?:https?://)?(?:www\\.)?artfight\\.net/~([^/?#]+)/attacks",
+            "(?:https?://)?(?:www\\.)?artfight\\.net/~([^/?#]+)/characters",
+            "(?:https?://)?(?:www\\.)?artfight\\.net/~([^/?#]+)/defenses"
         ]
     },
     "artstation": {
         "domains": [
             "artstation.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:(?:[\\w-]+\\.)?artstation\\.com/(?:artwork|projects|search)|artstn\\.co/p)/(\\w+)",
+            "(?:https?://)?(?:(?:www\\.)?artstation\\.com/(?!artwork|projects|search)([^/?#]+)(?:/albums/all)?|((?!www)[\\w-]+)\\.artstation\\.com(?:/projects)?)/?$",
+            "(?:https?://)?(?:(?:www\\.)?artstation\\.com/(?!artwork|projects|search)([^/?#]+)|((?!www)[\\w-]+)\\.artstation\\.com)/albums/(\\d+)",
+            "(?:https?://)?(?:\\w+\\.)?artstation\\.com/artwork/?\\?([^#]+)",
+            "(?:https?://)?(?:\\w+\\.)?artstation\\.com/search/?\\?([^#]+)",
+            "(?:https?://)?(?:www\\.)?artstation\\.com/(?!artwork|projects|search)([^/?#]+)/collections/(\\d+)",
+            "(?:https?://)?(?:www\\.)?artstation\\.com/(?!artwork|projects|search)([^/?#]+)/collections/?$",
+            "(?:https?://)?(?:www\\.)?artstation\\.com/(?!artwork|projects|search)([^/?#]+)/following",
+            "(?:https?://)?(?:www\\.)?artstation\\.com/(?!artwork|projects|search)([^/?#]+)/likes",
+            "(?:https?://)?(?:www\\.)?artstation\\.com/c(?:hallenges|ontests)/[^/?#]+/c(?:ategori|halleng)es/(\\d+)/?(?:\\?sorting=([a-z]+))?"
         ]
     },
     "aryion": {
         "domains": [
             "aryion.com",
             "latest.php"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?aryion\\.com/g4/(?:gallery/|user/|latest.php\\?name=)([^/?#]+)",
+            "(?:https?://)?(?:www\\.)?aryion\\.com/g4/favorites/([^/?#]+)(?:/([^?#]+))?",
+            "(?:https?://)?(?:www\\.)?aryion\\.com/g4/messagepage\\.php()",
+            "(?:https?://)?(?:www\\.)?aryion\\.com/g4/search\\.php\\?([^#]+)",
+            "(?:https?://)?(?:www\\.)?aryion\\.com/g4/tags\\.php\\?([^#]+)",
+            "(?:https?://)?(?:www\\.)?aryion\\.com/g4/view/(\\d+)",
+            "(?:https?://)?(?:www\\.)?aryion\\.com/g4/watch\\.php\\?id=([^&#]+)"
         ]
     },
     "audiochan": {
         "domains": [
             "audiochan.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?audiochan\\.com/a/([^/?#]+)",
+            "(?:https?://)?(?:www\\.)?audiochan\\.com/c/([^/?#]+)",
+            "(?:https?://)?(?:www\\.)?audiochan\\.com/search/?\\?([^#]+)",
+            "(?:https?://)?(?:www\\.)?audiochan\\.com/u/([^/?#]+)"
         ]
     },
     "bakashots": {
         "domains": [
             "compare.bakashots.me"
+        ],
+        "url_patterns": [
+            "(?:https?://)?compare\\.bakashots\\.me(/compare\\.php\\?setId=(\\d+))",
+            "(?:https?://)?compare\\.bakashots\\.me/search\\.php\\?([^#]+)"
         ]
     },
     "batcave": {
         "domains": [
             "batcave.biz"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?batcave\\.biz(/\\d+(?:-[\\w-]*)?\\.html)",
+            "(?:https?://)?(?:www\\.)?batcave\\.biz(/reader/\\d+/\\d+)"
         ]
     },
     "bbc": {
         "domains": [
             "bbc.co.uk"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?bbc\\.co\\.uk(/programmes/[^/?#]+(?!/galleries)(?:/[^/?#]+)?)$",
+            "(?:https?://)?(?:www\\.)?bbc\\.co\\.uk(/programmes/[^/?#]+/galleries)(?:/?\\?page=(\\d+))?"
         ]
     },
     "behance": {
         "domains": [
             "behance.net"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?behance\\.net/(?:moodboard|collection)/(\\d+)",
+            "(?:https?://)?(?:www\\.)?behance\\.net/([^/?#]+)/?$",
+            "(?:https?://)?(?:www\\.)?behance\\.net/gallery/(\\d+)"
         ]
     },
     "bellazon": {
         "domains": [
             "bellazon.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?bellazon\\.com/main(/forum/\\d+-[^/?#]+)(?:/page/(\\d+))?",
+            "(?:https?://)?(?:www\\.)?bellazon\\.com/main(/topic/\\d+-[^/?#]+(?:/page/\\d+)?)/?#(?:findC|c)omment-(\\d+)",
+            "(?:https?://)?(?:www\\.)?bellazon\\.com/main(/topic/\\d+-[^/?#]+)(?:/page/(\\d+))?"
         ]
     },
     "bilibili": {
         "domains": [
             "bilibili.com",
             "space.bilibili.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:t\\.bilibili\\.com|(?:www\\.)?bilibili.com/opus)/(\\d+)",
+            "(?:https?://)?space\\.bilibili\\.com/(\\d+)/(?:article|upload/opus|dynamic)",
+            "(?:https?://)?space\\.bilibili\\.com/(\\d+)/favlist\\?fid=opus"
         ]
     },
     "bluesky": {
         "domains": [
             "bsky.app"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:(?:www\\.)?(?:c|[fv]x)?bs[ky]y[ex]?\\.app|main\\.bsky\\.dev)/hashtag/([^/?#]+)(?:/(top|latest))?",
+            "(?:https?://)?(?:(?:www\\.)?(?:c|[fv]x)?bs[ky]y[ex]?\\.app|main\\.bsky\\.dev)/profile/([^/?#]+)$",
+            "(?:https?://)?(?:(?:www\\.)?(?:c|[fv]x)?bs[ky]y[ex]?\\.app|main\\.bsky\\.dev)/profile/([^/?#]+)/avatar",
+            "(?:https?://)?(?:(?:www\\.)?(?:c|[fv]x)?bs[ky]y[ex]?\\.app|main\\.bsky\\.dev)/profile/([^/?#]+)/ba(?:nner|ckground)",
+            "(?:https?://)?(?:(?:www\\.)?(?:c|[fv]x)?bs[ky]y[ex]?\\.app|main\\.bsky\\.dev)/profile/([^/?#]+)/feed/([^/?#]+)",
+            "(?:https?://)?(?:(?:www\\.)?(?:c|[fv]x)?bs[ky]y[ex]?\\.app|main\\.bsky\\.dev)/profile/([^/?#]+)/follows",
+            "(?:https?://)?(?:(?:www\\.)?(?:c|[fv]x)?bs[ky]y[ex]?\\.app|main\\.bsky\\.dev)/profile/([^/?#]+)/info",
+            "(?:https?://)?(?:(?:www\\.)?(?:c|[fv]x)?bs[ky]y[ex]?\\.app|main\\.bsky\\.dev)/profile/([^/?#]+)/likes",
+            "(?:https?://)?(?:(?:www\\.)?(?:c|[fv]x)?bs[ky]y[ex]?\\.app|main\\.bsky\\.dev)/profile/([^/?#]+)/lists/([^/?#]+)",
+            "(?:https?://)?(?:(?:www\\.)?(?:c|[fv]x)?bs[ky]y[ex]?\\.app|main\\.bsky\\.dev)/profile/([^/?#]+)/media",
+            "(?:https?://)?(?:(?:www\\.)?(?:c|[fv]x)?bs[ky]y[ex]?\\.app|main\\.bsky\\.dev)/profile/([^/?#]+)/post/([^/?#]+)",
+            "(?:https?://)?(?:(?:www\\.)?(?:c|[fv]x)?bs[ky]y[ex]?\\.app|main\\.bsky\\.dev)/profile/([^/?#]+)/posts",
+            "(?:https?://)?(?:(?:www\\.)?(?:c|[fv]x)?bs[ky]y[ex]?\\.app|main\\.bsky\\.dev)/profile/([^/?#]+)/replies",
+            "(?:https?://)?(?:(?:www\\.)?(?:c|[fv]x)?bs[ky]y[ex]?\\.app|main\\.bsky\\.dev)/profile/([^/?#]+)/video",
+            "(?:https?://)?(?:(?:www\\.)?(?:c|[fv]x)?bs[ky]y[ex]?\\.app|main\\.bsky\\.dev)/saved",
+            "(?:https?://)?(?:(?:www\\.)?(?:c|[fv]x)?bs[ky]y[ex]?\\.app|main\\.bsky\\.dev)/search(?:/|\\?q=)(.+)"
         ]
     },
     "boosty": {
         "domains": [
             "boosty.to"
+        ],
+        "url_patterns": [
+            "(?:https?://)?boosty\\.to/(?:\\?([^#]+))?(?:$|#)",
+            "(?:https?://)?boosty\\.to/([^/?#]+)(?:\\?([^#]+))?$",
+            "(?:https?://)?boosty\\.to/([^/?#]+)/media/([^/?#]+)(?:\\?([^#]+))?",
+            "(?:https?://)?boosty\\.to/([^/?#]+)/posts/([0-9a-f-]+)",
+            "(?:https?://)?boosty\\.to/app/messages/?\\?dialogId=(\\d+)",
+            "(?:https?://)?boosty\\.to/app/settings/subscriptions"
         ]
     },
     "booth": {
         "domains": [
             "booth.pm",
             "shop.booth.pm"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:[\\w-]+\\.)?booth\\.pm/(?:[a-z]{2}(?:-[^/?#]+)?/)?items/(\\d+)",
+            "(?:https?://)?([\\w-]+\\.)booth\\.pm/",
+            "(?:https?://)?booth\\.pm(/[a-z]{2}(?:-[^/?#]+)?/browse/.+)"
         ]
     },
     "bunkr": {
         "domains": [
             "bunkr.cr",
             "cdn123.bunkr.ru"
+        ],
+        "url_patterns": [
+            "(?:bunkr:(?:https?://)?([^/?#]+)|(?:https?://)?(?:app\\.)?(bunkr+\\.(?:s[kiux]|c[irx]|fi|p[hks]|ru|l[av]|is|to|a[cx]|by|black|cat|media|red|site|ws|org)))(/[fvid]/[^/?#]+)",
+            "(?:bunkr:(?:https?://)?([^/?#]+)|(?:https?://)?(?:app\\.)?(bunkr+\\.(?:s[kiux]|c[irx]|fi|p[hks]|ru|l[av]|is|to|a[cx]|by|black|cat|media|red|site|ws|org)))/a/([^/?#]+)",
+            "https://cdn\\d*\\.bunkr\\.ru()()(/.+)"
         ]
     },
     "cara": {
         "domains": [
             "cara.app"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?cara\\.app/([\\w-]+)",
+            "(?:https?://)?(?:www\\.)?cara\\.app/post/([0-9a-f-]{36})"
         ]
     },
     "catbox": {
         "domains": [
             "catbox.moe",
             "files.catbox.moe"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:files|litter|de)\\.catbox\\.moe/([^/?#]+)",
+            "(?:https?://)?(?:www\\.)?catbox\\.moe(/c/[^/?#]+)"
         ]
     },
     "cgcosplay": {
         "domains": [
             "cgcosplay.org"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?cgcosplay\\.org/(\\d+)"
         ]
     },
     "cien": {
         "domains": [
             "ci-en.net"
+        ],
+        "url_patterns": [
+            "(?:https?://)?ci-en\\.(?:net|dlsite\\.com)/creator/(\\d+)(?:/article(?:\\?([^#]+))?)?/?$",
+            "(?:https?://)?ci-en\\.(?:net|dlsite\\.com)/creator/(\\d+)/article/(\\d+)",
+            "(?:https?://)?ci-en\\.(?:net|dlsite\\.com)/mypage/recent(?:\\?([^#]+))?",
+            "(?:https?://)?ci-en\\.(?:net|dlsite\\.com)/mypage/subscription(/following)?"
         ]
     },
     "civitai": {
         "domains": [
             "civitai.red"
+        ],
+        "url_patterns": [
+            "(?:https?://)?civitai\\.(?:red|com)/collections/(\\d+)",
+            "(?:https?://)?civitai\\.(?:red|com)/generate",
+            "(?:https?://)?civitai\\.(?:red|com)/images(?:/?\\?([^#]+))?(?:$|#)",
+            "(?:https?://)?civitai\\.(?:red|com)/images/(\\d+)",
+            "(?:https?://)?civitai\\.(?:red|com)/models(?:/?\\?([^#]+))?(?:$|#)",
+            "(?:https?://)?civitai\\.(?:red|com)/models/(\\d+)(?:/?\\?modelVersionId=(\\d+))?",
+            "(?:https?://)?civitai\\.(?:red|com)/posts(?:/?\\?([^#]+))?(?:$|#)",
+            "(?:https?://)?civitai\\.(?:red|com)/posts/(\\d+)",
+            "(?:https?://)?civitai\\.(?:red|com)/search/images\\?([^#]+)",
+            "(?:https?://)?civitai\\.(?:red|com)/search/models\\?([^#]+)",
+            "(?:https?://)?civitai\\.(?:red|com)/tag/([^/?&#]+)",
+            "(?:https?://)?civitai\\.(?:red|com)/user/([^/?#]+)/?(?:$|\\?|#)",
+            "(?:https?://)?civitai\\.(?:red|com)/user/([^/?#]+)/collections/?(?:\\?([^#]+))?",
+            "(?:https?://)?civitai\\.(?:red|com)/user/([^/?#]+)/images/?(?:\\?([^#]+))?",
+            "(?:https?://)?civitai\\.(?:red|com)/user/([^/?#]+)/models/?(?:\\?([^#]+))?",
+            "(?:https?://)?civitai\\.(?:red|com)/user/([^/?#]+)/posts/?(?:\\?([^#]+))?",
+            "(?:https?://)?civitai\\.(?:red|com)/user/([^/?#]+)/videos/?(?:\\?([^#]+))?",
+            "(?:https?://)?civitai\\.(?:red|com)/videos(?:/?\\?([^#]+))?(?:$|#)"
         ]
     },
     "clonr": {
         "domains": [
             "clonr.co"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?clonr\\.co/([^/?#]+)"
         ]
     },
     "comedywildlifephoto": {
         "domains": [
             "comedywildlifephoto.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?comedywildlifephoto\\.com(/gallery/[^/?#]+/[^/?#]+\\.php)"
         ]
     },
     "comicartfans": {
         "domains": [
             "comicartfans.com"
+        ],
+        "url_patterns": [
+            "(?i)(?:https?://)?(?:www\\.)?comicartfans\\.com/comic-artists/([^/?#]+)\\.asp",
+            "(?i)(?:https?://)?(?:www\\.)?comicartfans\\.com/gallerydetail(?:search)?\\.asp\\?([^#]+)",
+            "(?i)(?:https?://)?(?:www\\.)?comicartfans\\.com/gallerypiece\\.asp\\?piece=(\\d+)",
+            "(?i)(?:https?://)?(?:www\\.)?comicartfans\\.com/searchresult\\.asp\\?([^#]+)"
         ]
     },
     "comicvine": {
         "domains": [
             "comicvine.gamespot.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?comicvine\\.gamespot\\.com(/([^/?#]+)/(\\d+-\\d+)/images/.*)"
         ]
     },
     "coomerfans": {
         "domains": [
             "coomerfans.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?coomerfans\\.com/p/(\\d+)/(\\d+)/(\\w+)",
+            "(?:https?://)?(?:www\\.)?coomerfans\\.com/u/(\\w+)/(\\d+)/([^/?#]+)(?:\\?page=(\\d+))?"
         ]
     },
     "cosmos": {
         "domains": [
             "cosmos.so"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?cosmos\\.so/([^/?#]+)",
+            "(?:https?://)?(?:www\\.)?cosmos\\.so/([^/?#]+)/([^/?#]+)",
+            "(?:https?://)?(?:www\\.)?cosmos\\.so/([^/?#]+)/collections(?:$|\\?|#)",
+            "(?:https?://)?(?:www\\.)?cosmos\\.so/e/(\\d+)",
+            "(?:https?://)?(?:www\\.)?cosmos\\.so/search/elements/([^/?#]+)"
         ]
     },
     "cosplayrule34": {
         "domains": [
             "cosplayrule34.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?cosplayrule34\\.com(?:/[a-z]{2})?(/(model|cosplay|fandom|category|search)/[^/?#]+(?:/?\\?[^#]+)?)",
+            "(?:https?://)?(?:www\\.)?cosplayrule34\\.com(?:/[a-z]{2})?(/?(?:\\?[^#]+)?)$",
+            "(?:https?://)?(?:www\\.)?cosplayrule34\\.com(?:/[a-z]{2})?(/top(?:/?\\?[^#]+)?)$",
+            "(?:https?://)?(?:www\\.)?cosplayrule34\\.com(?:/[a-z]{2})?/post/(\\d+)"
         ]
     },
     "cyberdrop": {
         "domains": [
             "cyberdrop.cr"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?cyberdrop\\.(?:cr|me|to)/[ef]/([^/?#]+)",
+            "(?:https?://)?(?:www\\.)?cyberdrop\\.(?:cr|me|to)/a/([^/?#]+)"
         ]
     },
     "cyberfile": {
         "domains": [
             "cyberfile.me"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?cyberfile\\.me/([a-zA-Z0-9]+)",
+            "(?:https?://)?(?:www\\.)?cyberfile\\.me/folder/([0-9a-f]+)",
+            "(?:https?://)?(?:www\\.)?cyberfile\\.me/shared/([a-zA-Z0-9]+)"
         ]
     },
     "dandadan": {
         "domains": [
             "dandadan.net",
             "w6.dandadan.net"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:w(?:\\d+|ww)\\.)?dandadan\\.net(/)",
+            "(?:https?://)?(?:w(?:\\d+|ww)\\.)?dandadan\\.net(/manga/dandadan-chapter-([^/?#]+)/?)"
         ]
     },
     "dankefuerslesen": {
         "domains": [
             "danke.moe"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?danke\\.moe/read(?:er)?/(?:manga|series)/([\\w-]+)",
+            "(?:https?://)?(?:www\\.)?danke\\.moe/read(?:er)?/(?:manga|series)/([\\w-]+)/([\\w-]+)"
         ]
     },
     "dcinside": {
         "domains": [
             "gall.dcinside.com",
             "gallog.dcinside.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?gall\\.dcinside\\.com(/(?:mgallery/)?board/view/?\\?([^#]+))",
+            "(?:https?://)?gallog\\.dcinside\\.com/([^/?#]+)(?:(/posting(?:/index)?)/?\\?([^#]+))?"
         ]
     },
     "deviantart": {
         "domains": [
             "deviantart.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:(?:www\\.)?(?:fx)?deviantart\\.com/(?!watch/)([\\w-]+)|(?!www\\.)([\\w-]+)\\.(?:fx)?deviantart\\.com)/(?:about#)?watching",
+            "(?:https?://)?(?:(?:www\\.)?(?:fx)?deviantart\\.com/(?!watch/)([\\w-]+)|(?!www\\.)([\\w-]+)\\.(?:fx)?deviantart\\.com)/(?:posts(?:/journals)?|journal)/?(?:\\?.*)?$",
+            "(?:https?://)?(?:(?:www\\.)?(?:fx)?deviantart\\.com/(?!watch/)([\\w-]+)|(?!www\\.)([\\w-]+)\\.(?:fx)?deviantart\\.com)/(art|journal|status-update)/(?:[^/?#]+-)?(\\d+)|(?:https?://)?(?:www\\.)?(?:fx)?deviantart\\.com/(?:view/|deviation/|view(?:-full)?\\.php/*\\?(?:[^#]+&)?id=)(\\d+)|(?:https?://)?fav\\.me/([0-9a-z]+)",
+            "(?:https?://)?(?:(?:www\\.)?(?:fx)?deviantart\\.com/(?!watch/)([\\w-]+)|(?!www\\.)([\\w-]+)\\.(?:fx)?deviantart\\.com)/?$",
+            "(?:https?://)?(?:(?:www\\.)?(?:fx)?deviantart\\.com/(?!watch/)([\\w-]+)|(?!www\\.)([\\w-]+)\\.(?:fx)?deviantart\\.com)/avatar",
+            "(?:https?://)?(?:(?:www\\.)?(?:fx)?deviantart\\.com/(?!watch/)([\\w-]+)|(?!www\\.)([\\w-]+)\\.(?:fx)?deviantart\\.com)/ba(?:nner|ckground)",
+            "(?:https?://)?(?:(?:www\\.)?(?:fx)?deviantart\\.com/(?!watch/)([\\w-]+)|(?!www\\.)([\\w-]+)\\.(?:fx)?deviantart\\.com)/favourites(?:/all|/?\\?catpath=)?/?$",
+            "(?:https?://)?(?:(?:www\\.)?(?:fx)?deviantart\\.com/(?!watch/)([\\w-]+)|(?!www\\.)([\\w-]+)\\.(?:fx)?deviantart\\.com)/favourites/([^/?#]+)/([^/?#]+)",
+            "(?:https?://)?(?:(?:www\\.)?(?:fx)?deviantart\\.com/(?!watch/)([\\w-]+)|(?!www\\.)([\\w-]+)\\.(?:fx)?deviantart\\.com)/gallery(?:/all|/recommended-for-you)?/?(\\?(?!q=|catpath=scraps).*)?$",
+            "(?:https?://)?(?:(?:www\\.)?(?:fx)?deviantart\\.com/(?!watch/)([\\w-]+)|(?!www\\.)([\\w-]+)\\.(?:fx)?deviantart\\.com)/gallery/(?:\\?catpath=)?scraps\\b",
+            "(?:https?://)?(?:(?:www\\.)?(?:fx)?deviantart\\.com/(?!watch/)([\\w-]+)|(?!www\\.)([\\w-]+)\\.(?:fx)?deviantart\\.com)/gallery/([^/?#]+)/([^/?#]+)",
+            "(?:https?://)?(?:(?:www\\.)?(?:fx)?deviantart\\.com/(?!watch/)([\\w-]+)|(?!www\\.)([\\w-]+)\\.(?:fx)?deviantart\\.com)/gallery/?\\?(q=[^#]+)",
+            "(?:https?://)?(?:(?:www\\.)?(?:fx)?deviantart\\.com/(?!watch/)([\\w-]+)|(?!www\\.)([\\w-]+)\\.(?:fx)?deviantart\\.com)/posts/statuses",
+            "(?:https?://)?(?:(?:www\\.)?deviantart\\.com/stash|sta\\.s(h))/([a-z0-9]+)",
+            "(?:https?://)?(?:www\\.)?deviantart\\.com/(?:watch/deviations|notifications/watch)()()",
+            "(?:https?://)?(?:www\\.)?deviantart\\.com/watch/posts()()",
+            "(?:https?://)?www\\.deviantart\\.com/search(?:/deviations)?/?\\?([^#]+)",
+            "(?:https?://)?www\\.deviantart\\.com/tag/([^/?#]+)"
         ]
     },
     "directlink": {
         "domains": [
             "en.wikipedia.org"
+        ],
+        "url_patterns": [
+            "(?i)https?://(?P<domain>[^/?#]+)/(?P<path>[^?#]+\\.(?:jpe?g|jpe|png|gif|bmp|svg|web[mp]|avif|heic|psd|mp4|m4v|mov|mkv|og[gmv]|wav|mp3|opus|zip|rar|7z|pdf|swf))(?:\\?(?P<query>[^#]*))?(?:#(?P<fragment>.*))?$"
         ]
     },
     "discord": {
         "domains": [
             "discord.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?discord\\.com/channels/(\\d+)/(?:\\d+/threads/)?(\\d+)/?$",
+            "(?:https?://)?discord\\.com/channels/(\\d+)/(?:assets?|files)(?:/([\\w-]+))?/?$",
+            "(?:https?://)?discord\\.com/channels/(\\d+)/(\\d+)/(\\d+)/?$",
+            "(?:https?://)?discord\\.com/channels/(\\d+)/?$",
+            "(?:https?://)?discord\\.com/channels/(\\d+)/search/?\\?([^#]+)",
+            "(?:https?://)?discord\\.com/channels/@me/(\\d+)/(\\d+)/?$",
+            "(?:https?://)?discord\\.com/channels/@me/(\\d+)/?$"
         ]
     },
     "dynastyscans": {
         "domains": [
             "dynasty-scans.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?dynasty-scans\\.com(/chapters/[^/?#]+)",
+            "(?:https?://)?(?:www\\.)?dynasty-scans\\.com(/series/[^/?#]+)",
+            "(?:https?://)?(?:www\\.)?dynasty-scans\\.com/anthologies/([^/?#]+)",
+            "(?:https?://)?(?:www\\.)?dynasty-scans\\.com/images/(\\d+)",
+            "(?:https?://)?(?:www\\.)?dynasty-scans\\.com/images/?(?:\\?([^#]+))?$"
         ]
     },
     "e621": {
         "domains": [
             "e621.cc"
+        ],
+        "url_patterns": [
+            "(?:https?://)?e621\\.(?:cc/\\?tags|anthro\\.fr/\\?q)=([^&#]*)"
         ]
     },
     "eporner": {
         "domains": [
             "eporner.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?eporner\\.com/gallery/(\\w+)(?:/([\\w-]+))?"
         ]
     },
     "erome": {
         "domains": [
             "erome.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.|[a-z]{2}\\.)?erome\\.com/(?!a/|search\\?)([^/?#]+)(?:/?\\?([^#]+))?",
+            "(?:https?://)?(?:www\\.|[a-z]{2}\\.)?erome\\.com/a/(\\w+)",
+            "(?:https?://)?(?:www\\.|[a-z]{2}\\.)?erome\\.com/search/?\\?(q=[^#]+)"
         ]
     },
     "everia": {
         "domains": [
             "everia.club"
+        ],
+        "url_patterns": [
+            "(?:https?://)?everia\\.club(/\\d{4}(?:/\\d{2})?(?:/\\d{2})?)(?:/page/\\d+)?/?$",
+            "(?:https?://)?everia\\.club(/\\d{4}/\\d{2}/\\d{2}/[^/?#]+)",
+            "(?:https?://)?everia\\.club(/category/[^/?#]+)",
+            "(?:https?://)?everia\\.club(/tag/[^/?#]+)",
+            "(?:https?://)?everia\\.club/(?:page/\\d+/)?\\?s=([^&#]+)"
         ]
     },
     "exhentai": {
         "domains": [
             "e-hentai.org",
             "exhentai.org"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(e[x-]|g\\.e-)hentai\\.org(?:/(?:g|mpv)/(\\d+)/([0-9a-f]{10})(?:/#page(\\d+))?|/s/([0-9a-f]{10})/(\\d+)-(\\d+))",
+            "(?:https?://)?(e[x-]|g\\.e-)hentai\\.org/(?!favorites\\.php)(?:tag/([^/?#]+))?(?:\\?([^#]*))?",
+            "(?:https?://)?(e[x-]|g\\.e-)hentai\\.org/favorites\\.php(?:\\?()([^#]*))?"
         ]
     },
     "facebook": {
@@ -312,6 +655,16 @@
             "facebook.com",
             "permalink.php",
             "photo.php"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:[\\w-]+\\.)?facebook\\.com/(?!media/|photo/|photo.php|watch/|permalink.php)(?:profile\\.php\\?id=|people/[^/?#]+/)?([^/?&#]+)/?(?:$|\\?|#)",
+            "(?:https?://)?(?:[\\w-]+\\.)?facebook\\.com/(?!media/|photo/|photo.php|watch/|permalink.php)(?:profile\\.php\\?id=|people/[^/?#]+/)?([^/?&#]+)/avatar",
+            "(?:https?://)?(?:[\\w-]+\\.)?facebook\\.com/(?!media/|photo/|photo.php|watch/|permalink.php)(?:profile\\.php\\?id=|people/[^/?#]+/)?([^/?&#]+)/info",
+            "(?:https?://)?(?:[\\w-]+\\.)?facebook\\.com/(?!media/|photo/|photo.php|watch/|permalink.php)(?:profile\\.php\\?id=|people/[^/?#]+/)?([^/?&#]+)/photos(?:_by)?",
+            "(?:https?://)?(?:[\\w-]+\\.)?facebook\\.com/(?!media/|photo/|photo.php|watch/|permalink.php)(?:profile\\.php\\?id=|people/[^/?#]+/)?([^/?&#]+)/photos_albums(?:/([^/?#]+))?",
+            "(?:https?://)?(?:[\\w-]+\\.)?facebook\\.com/(?:(?:media/set|photo)/?\\?(?:[^&#]+&)*set=([^&#]+)[^/?#]*(?<!&setextract)$|([^/?#]+/posts/[^?#]+)|photo/?\\?(?:[^&#]+&)*fbid=([^/?&#]+)&set=([^/?&#]+)&setextract|(?:groups/)?(?:[^/?#]+/)?(?:permalink|posts)(?:\\.php)?(?:/(\\d+)|\\?\\w+=([^/?#]+))|events/[^/?#]+/\\??post_id=(\\d+))",
+            "(?:https?://)?(?:[\\w-]+\\.)?facebook\\.com/(?:[^/?#]+/photos/[^/?#]+/|photo(?:.php)?/?\\?(?:[^&#]+&)*fbid=)([^/?&#]+)[^/?#]*(?<!&setextract)$",
+            "(?:https?://)?(?:[\\w-]+\\.)?facebook\\.com/(reel/|[^/?#]+/videos/|watch/?\\?v=)([^/?&#]+)"
         ]
     },
     "fanbox": {
@@ -319,619 +672,1245 @@
             "fanbox.cc",
             "pixiv.net",
             "user.fanbox.cc"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:(?!www\\.)([\\w-]+)\\.fanbox\\.cc|(?:www\\.)?fanbox\\.cc/@([\\w-]+))(?:/posts)?/?(?:\\?([^#]+))?$",
+            "(?:https?://)?(?:(?!www\\.)([\\w-]+)\\.fanbox\\.cc|(?:www\\.)?fanbox\\.cc/@([\\w-]+))/posts/(\\d+)",
+            "(?:https?://)?(?:(?!www\\.)([\\w-]+)\\.fanbox\\.cc|(?:www\\.)?fanbox\\.cc/@([\\w-]+))/tags/([^/?#]+)",
+            "(?:https?://)?(?:www\\.)?fanbox\\.cc/?$",
+            "(?:https?://)?(?:www\\.)?fanbox\\.cc/home/supporting",
+            "(?:https?://)?(?:www\\.)?pixiv\\.net/fanbox/creator/(\\d+)"
         ]
     },
     "fansly": {
         "domains": [
             "fansly.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?fansly\\.com/([^/?#]+)/media(?:/wall/(\\d+))?",
+            "(?:https?://)?(?:www\\.)?fansly\\.com/([^/?#]+)/posts(?:/wall/(\\d+))?",
+            "(?:https?://)?(?:www\\.)?fansly\\.com/home(?:/(?:subscribed()|list/(\\d+)))?",
+            "(?:https?://)?(?:www\\.)?fansly\\.com/lists",
+            "(?:https?://)?(?:www\\.)?fansly\\.com/lists/(\\d+)",
+            "(?:https?://)?(?:www\\.)?fansly\\.com/post/(\\d+)"
         ]
     },
     "fantia": {
         "domains": [
             "fantia.jp"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?fantia\\.jp/fanclubs/(\\d+)",
+            "(?:https?://)?(?:www\\.)?fantia\\.jp/mypage/users/plans(?:\\?type=((?:not_)?free))?",
+            "(?:https?://)?(?:www\\.)?fantia\\.jp/posts/(\\d+)"
         ]
     },
     "fapachi": {
         "domains": [
             "fapachi.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?fapachi\\.com/(?!search(?:/|$))([^/?#]+)(?:/page/(\\d+))?$",
+            "(?:https?://)?(?:www\\.)?fapachi\\.com/(?!search/)([^/?#]+)/media/(\\d+)"
         ]
     },
     "fapello": {
         "domains": [
             "fapello.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?fapello\\.(?:com|su)/(?!search/?$)(top-(?:likes|followers)|videos|trending|popular_videos/[^/?#]+)/?$",
+            "(?:https?://)?(?:www\\.)?fapello\\.(?:com|su)/(?!search/|popular_videos/)([^/?#]+)/(\\d+)",
+            "(?:https?://)?(?:www\\.)?fapello\\.(?:com|su)/(?!top-(?:likes|followers)|popular_videos|videos|trending|search/?$)([^/?#]+)/?$"
         ]
     },
     "fappic": {
         "domains": [
             "fappic.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.|img\\d+\\.)?fappic\\.com/(?:i/\\d+/())?(\\w{10,})(?:/|\\.)\\w+"
         ]
     },
     "fastpic": {
         "domains": [
             "fastpic.org"
+        ],
+        "url_patterns": [
+            "(?:https?://)?((?:www\\.)?fastpic\\.org/view/\\d+/\\d+/\\d+/(\\w{10,})\\.[\\w\\.]+)"
         ]
     },
     "febri": {
         "domains": [
             "febri.jp"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?febri\\.jp/topics(?:/page/(\\d+))?/?",
+            "(?:https?://)?(?:www\\.)?febri\\.jp/topics/([^/?#]+)"
         ]
     },
     "fikfap": {
         "domains": [
             "fikfap.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?fikfap\\.com/(?:user/[^/?#]+/)?post/(\\d+)",
+            "(?:https?://)?(?:www\\.)?fikfap\\.com/hash/([^/?#]+)",
+            "(?:https?://)?(?:www\\.)?fikfap\\.com/user/([^/?#]+)"
         ]
     },
     "filester": {
         "domains": [
             "filester.me"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?filester\\.(?:me|s[hi]|gg)/d/([^/?#]+)",
+            "(?:https?://)?(?:www\\.)?filester\\.(?:me|s[hi]|gg)/f/([^/?#]+)"
         ]
     },
     "fitnakedgirls": {
         "domains": [
             "fitnakedgirls.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?fitnakedgirls\\.com/fitblog/([\\w-]+)",
+            "(?:https?://)?(?:www\\.)?fitnakedgirls\\.com/photos/gallery/([\\w-]+)/?$",
+            "(?:https?://)?(?:www\\.)?fitnakedgirls\\.com/photos/gallery/category/([\\w-]+)",
+            "(?:https?://)?(?:www\\.)?fitnakedgirls\\.com/photos/gallery/tag/([\\w-]+)",
+            "(?:https?://)?(?:www\\.)?fitnakedgirls\\.com/videos/(\\d+)/(\\d+)/([\\w-]+)"
         ]
     },
     "flickr": {
         "domains": [
             "flickr.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:(?:(?:www\\.|secure\\.|m\\.)?flickr\\.com/photos/[^/?#]+/|[\\w-]+\\.static\\.?flickr\\.com/(?:\\d+/)+)(\\d+)|flic\\.kr/p/([A-Za-z1-9]+))",
+            "(?:https?://)?(?:www\\.|secure\\.|m\\.)?flickr\\.com/groups/([^/?#]+)",
+            "(?:https?://)?(?:www\\.|secure\\.|m\\.)?flickr\\.com/photos/([^/?#]+)/(?:album|set)s(?:/(\\d+))?",
+            "(?:https?://)?(?:www\\.|secure\\.|m\\.)?flickr\\.com/photos/([^/?#]+)/?$",
+            "(?:https?://)?(?:www\\.|secure\\.|m\\.)?flickr\\.com/photos/([^/?#]+)/favorites",
+            "(?:https?://)?(?:www\\.|secure\\.|m\\.)?flickr\\.com/photos/([^/?#]+)/galleries/(\\d+)",
+            "(?:https?://)?(?:www\\.|secure\\.|m\\.)?flickr\\.com/search/?\\?([^#]+)"
         ]
     },
     "foriio": {
         "domains": [
             "foriio.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?fori(?:io\\.com|\\.io)/(?!works/)([^/?#]+)",
+            "(?:https?://)?(?:www\\.)?fori(?:io\\.com|\\.io)/works/(\\d+)"
         ]
     },
     "framedsc": {
         "domains": [
             "cdn.framedsc.com",
             "framedsc.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:cdn\\.|www\\.)?framedsc.com/HallOfFramed/?\\?(?![^#]*\\bimageId=)([^#]*)",
+            "(?:https?://)?(?:cdn\\.|www\\.)?framedsc.com/HallOfFramed/?\\?[^#]*\\bimageId=(\\d+)",
+            "(?:https?://)?(?:cdn\\.|www\\.)?framedsc.com/images(/[^/?#]+)"
         ]
     },
     "furaffinity": {
         "domains": [
             "furaffinity.net"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.|sfw\\.)?(?:f[ux]|f?xfu)raffinity\\.net(/msg/submissions(?:/[^/?#]+)?)",
+            "(?:https?://)?(?:www\\.|sfw\\.)?(?:f[ux]|f?xfu)raffinity\\.net/(?:view|full)/(\\d+)",
+            "(?:https?://)?(?:www\\.|sfw\\.)?(?:f[ux]|f?xfu)raffinity\\.net/favorites/([^/?#]+)(/\\d+/(?:next|prev))?",
+            "(?:https?://)?(?:www\\.|sfw\\.)?(?:f[ux]|f?xfu)raffinity\\.net/gallery/([^/?#]+)(?:$|/(?!folder/))",
+            "(?:https?://)?(?:www\\.|sfw\\.)?(?:f[ux]|f?xfu)raffinity\\.net/gallery/([^/?#]+)/folder/(\\d+)(?:/([^/?#]+))?",
+            "(?:https?://)?(?:www\\.|sfw\\.)?(?:f[ux]|f?xfu)raffinity\\.net/journal/(\\d+)",
+            "(?:https?://)?(?:www\\.|sfw\\.)?(?:f[ux]|f?xfu)raffinity\\.net/journals/([^/?#]+)(/\\d+)?",
+            "(?:https?://)?(?:www\\.|sfw\\.)?(?:f[ux]|f?xfu)raffinity\\.net/scraps/([^/?#]+)",
+            "(?:https?://)?(?:www\\.|sfw\\.)?(?:f[ux]|f?xfu)raffinity\\.net/search(?:/([^/?#]+))?/?[?&]([^#]+)",
+            "(?:https?://)?(?:www\\.|sfw\\.)?(?:f[ux]|f?xfu)raffinity\\.net/user/([^/?#]+)",
+            "(?:https?://)?(?:www\\.|sfw\\.)?(?:f[ux]|f?xfu)raffinity\\.net/watchlist/by/([^/?#]+)"
         ]
     },
     "furry34": {
         "domains": [
             "furry34.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?furry34\\.com/(?:([^/?#]+))?(?:/?\\?([^#]+))?(?:$|#)",
+            "(?:https?://)?(?:www\\.)?furry34\\.com/playlists/view/(\\d+)",
+            "(?:https?://)?(?:www\\.)?furry34\\.com/post/(\\d+)"
         ]
     },
     "ganknow": {
         "domains": [
             "ganknow.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?ganknow\\.com/(?!post/)(?:u/)?([^/?#]+)(?:\\?([^#]+))?",
+            "(?:https?://)?(?:www\\.)?ganknow\\.com/post/([0-9a-f-]+)"
         ]
     },
     "gelbooru": {
         "domains": [
             "gelbooru.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?gelbooru\\.com/(?:index\\.php)?\\?(?=(?:[^#]+&)?page=post(?:&|#|$))(?=(?:[^#]+&)?s=view(?:&|#|$))(?:[^#]+&)?id=(\\d+)",
+            "(?:https?://)?(?:www\\.)?gelbooru\\.com/(?:index\\.php)?\\?page=favorites&s=view&id=(\\d+)",
+            "(?:https?://)?(?:www\\.)?gelbooru\\.com/(?:index\\.php)?\\?page=pool&s=show&id=(\\d+)",
+            "(?:https?://)?(?:www\\.)?gelbooru\\.com/(?:index\\.php)?\\?page=post&s=list&tags=([^&#]*)",
+            "(?:https?://)?(?:www\\.)?gelbooru\\.com/redirect\\.php\\?s=([^&#]+)"
         ]
     },
     "girlsreleased": {
         "domains": [
             "girlsreleased.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?girlsreleased\\.com/model/(\\d+(?:/.+)?)",
+            "(?:https?://)?(?:www\\.)?girlsreleased\\.com/set/(\\d+)",
+            "(?:https?://)?(?:www\\.)?girlsreleased\\.com/site/([^/?#]+(?:/model/\\d+/?.*)?)"
         ]
     },
     "girlswithmuscle": {
         "domains": [
             "girlswithmuscle.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?girlswithmuscle\\.com/(\\d+)",
+            "(?:https?://)?(?:www\\.)?girlswithmuscle\\.com/images/(.*)"
         ]
     },
     "gofile": {
         "domains": [
             "gofile.io"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?gofile\\.io/d/([^/?#]+)"
         ]
     },
     "goonbox": {
         "domains": [
             "goonbox.cr"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?goonbox\\.cr/a/([^/?#]+)",
+            "(?:https?://)?(?:www\\.)?goonbox\\.cr/img/([^/?#]+)",
+            "(?:https?://)?(?:www\\.)?goonbox\\.cr/u/([^/?#]+)"
         ]
     },
     "harvardlawnuremberg": {
         "domains": [
             "nuremberg.law.harvard.edu"
+        ],
+        "url_patterns": [
+            "(?:https?://)?nuremberg\\.law\\.harvard\\.edu/documents/(\\d+)-([^/?#]+)"
         ]
     },
     "hatenablog": {
         "domains": [
             "blog.hatenablog.com"
+        ],
+        "url_patterns": [
+            "(?:hatenablog:https?://([^/?#]+)|(?:https?://)?([\\w-]+\\.(?:hatenablog\\.(?:com|jp)|hatenadiary\\.com|hateblo\\.jp)))(/?)(?:\\?([^#]*))?(?:#.*)?$",
+            "(?:hatenablog:https?://([^/?#]+)|(?:https?://)?([\\w-]+\\.(?:hatenablog\\.(?:com|jp)|hatenadiary\\.com|hateblo\\.jp)))(/archive(?:/\\d+(?:/\\d+(?:/\\d+)?)?|/category/[^?#]+)?)(?:\\?([^#]*))?(?:#.*)?$",
+            "(?:hatenablog:https?://([^/?#]+)|(?:https?://)?([\\w-]+\\.(?:hatenablog\\.(?:com|jp)|hatenadiary\\.com|hateblo\\.jp)))(/search)(?:\\?([^#]*))?(?:#.*)?$",
+            "(?:hatenablog:https?://([^/?#]+)|(?:https?://)?([\\w-]+\\.(?:hatenablog\\.(?:com|jp)|hatenadiary\\.com|hateblo\\.jp)))/entry/([^?#]+)(?:\\?([^#]*))?(?:#.*)?$"
         ]
     },
     "hdoujin": {
         "domains": [
             "hdoujin.org"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?(hdoujin\\.(?:org|net))/(?:g|reader)/(\\d+)/(\\w+)",
+            "(?:https?://)?(?:www\\.)?(hdoujin\\.(?:org|net))/(?:tag/([^/?#]+)|browse)?(?:/?\\?([^#]*))?$",
+            "(?:https?://)?(?:www\\.)?(hdoujin\\.(?:org|net))/favorites(?:\\?([^#]*))?"
         ]
     },
     "hentai2read": {
         "domains": [
             "hentai2read.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?hentai2read\\.com(/((?:original|doujinshi)/\\d+(?:-[^/?#]*)?|[^/?#]+))",
+            "(?:https?://)?(?:www\\.)?hentai2read\\.com(/reader/\\d+(?:-[^/?#]*)?/\\d+)"
         ]
     },
     "hentaifoundry": {
         "domains": [
             "hentai-foundry.com"
+        ],
+        "url_patterns": [
+            "(https?://)?(?:www\\.)?hentai-foundry\\.com/pictures/popular()",
+            "(https?://)?(?:www\\.)?hentai-foundry\\.com/pictures/recent/(\\d\\d\\d\\d-\\d\\d-\\d\\d)",
+            "(https?://)?(?:www\\.)?hentai-foundry\\.com/pictures/tagged/([^/?#]+)",
+            "(https?://)?(?:www\\.)?hentai-foundry\\.com/pictures/user/([^/?#]+)(?:/page/(\\d+))?/?$",
+            "(https?://)?(?:www\\.)?hentai-foundry\\.com/pictures/user/([^/?#]+)/scraps",
+            "(https?://)?(?:www\\.)?hentai-foundry\\.com/stories/user/([^/?#]+)(?:/page/(\\d+))?/?$",
+            "(https?://)?(?:www\\.)?hentai-foundry\\.com/stories/user/([^/?#]+)/(\\d+)",
+            "(https?://)?(?:www\\.)?hentai-foundry\\.com/user/([^/?#]+)/faves/pictures",
+            "(https?://)?(?:www\\.)?hentai-foundry\\.com/user/([^/?#]+)/profile",
+            "(https?://)?(?:www\\.|pictures\\.)?hentai-foundry\\.com/(?:pictures/user|[^/?#])/([^/?#]+)/(\\d+)"
         ]
     },
     "hentaihand": {
         "domains": [
             "hentaihand.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?hentaihand\\.com/\\w+/comic/([\\w-]+)",
+            "(?i)(?:https?://)?(?:www\\.)?hentaihand\\.com/\\w+/(parody|character|tag|artist|group|language|category|relationship)/([^/?#]+)"
         ]
     },
     "hentaihere": {
         "domains": [
             "hentaihere.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?hentaihere\\.com(/(?:original|doujinshi)/(\\d+)(?:-[^/?#]*)?|/m/S(\\d+))",
+            "(?:https?://)?(?:www\\.)?hentaihere\\.com(/reader/\\d+(?:-[^/?#]*)?/\\d+|/m/S\\d+/[^/?#]+())"
         ]
     },
     "hentainexus": {
         "domains": [
             "hentainexus.com"
+        ],
+        "url_patterns": [
+            "(?i)(?:https?://)?(?:www\\.)?hentainexus\\.com(?:/page/\\d+)?/?(?:\\?(q=[^/?#]+))?$",
+            "(?i)(?:https?://)?(?:www\\.)?hentainexus\\.com/(?:view|read)/(\\d+)"
         ]
     },
     "hiperdex": {
         "domains": [
             "hiperdex.com"
+        ],
+        "url_patterns": [
+            "((?:https?://)?(?:www\\.)?(?:1st)?hiper(?:dex|toon)\\d?\\.(?:com|net|info|top))(/manga-a(?:rtist|uthor)/(?:[^/?#]+))",
+            "((?:https?://)?(?:www\\.)?(?:1st)?hiper(?:dex|toon)\\d?\\.(?:com|net|info|top))(/mangas?/([^/?#]+))/?$",
+            "((?:https?://)?(?:www\\.)?(?:1st)?hiper(?:dex|toon)\\d?\\.(?:com|net|info|top))(/mangas?/([^/?#]+)/([^/?#]+))"
         ]
     },
     "hitomi": {
         "domains": [
             "hitomi.la"
+        ],
+        "url_patterns": [
+            "(?:https?://)?hitomi\\.la/(?:manga|doujinshi|cg|gamecg|imageset|galleries|reader)/(?:[^/?#]+-)?(\\d+)",
+            "(?:https?://)?hitomi\\.la/(\\w+)-(\\w+)\\.html",
+            "(?:https?://)?hitomi\\.la/(tag|artist|group|series|type|character)/([^/?#]+)\\.html",
+            "(?:https?://)?hitomi\\.la/search\\.html\\?([^#]+)"
         ]
     },
     "hotleak": {
         "domains": [
             "hotleak.vip"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?hotleak\\.vip/(?!(?:hot|creators|videos|photos)(?:$|/))([^/?#]+)/?$",
+            "(?:https?://)?(?:www\\.)?hotleak\\.vip/(?!(?:hot|creators|videos|photos)(?:$|/))([^/]+)/(photo|video)/(\\d+)",
+            "(?:https?://)?(?:www\\.)?hotleak\\.vip/(hot|creators|videos|photos)(?:/?\\?([^#]+))?",
+            "(?:https?://)?(?:www\\.)?hotleak\\.vip/search(?:/?\\?([^#]+))"
         ]
     },
     "idolcomplex": {
         "domains": [
             "idolcomplex.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:(?:www\\.)?idol|i(?:dol|api)\\.sankaku)complex\\.com(?:/[a-z]{2}(?:[-_][A-Z]{2})?)?(?:/posts)?/?\\?([^#]*)",
+            "(?:https?://)?(?:(?:www\\.)?idol|i(?:dol|api)\\.sankaku)complex\\.com(?:/[a-z]{2}(?:[-_][A-Z]{2})?)?/pools?/(?:show/)?(\\w+)",
+            "(?:https?://)?(?:(?:www\\.)?idol|i(?:dol|api)\\.sankaku)complex\\.com(?:/[a-z]{2}(?:[-_][A-Z]{2})?)?/posts?(?:/show)?/(\\w+)"
         ]
     },
     "imagebam": {
         "domains": [
             "imagebam.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:\\w+\\.)?imagebam\\.com(/(?:image/|view/M|(?:[0-9a-f]{2}/){3})[a-zA-Z0-9]+)",
+            "(?:https?://)?(?:www\\.)?imagebam\\.com(/(?:gallery/|view/G)[a-zA-Z0-9]+)"
         ]
     },
     "imagechest": {
         "domains": [
             "imgchest.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?imgchest\\.com/p/([A-Za-z0-9]{11})",
+            "(?:https?://)?(?:www\\.)?imgchest\\.com/u/([^/?#]+)"
         ]
     },
     "imagefap": {
         "domains": [
             "imagefap.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.|beta\\.)?imagefap\\.com/(?:gallery\\.php\\?gid=|gallery/|pictures/)(\\d+)",
+            "(?:https?://)?(?:www\\.|beta\\.)?imagefap\\.com/(?:organizer/|(?:usergallery\\.php\\?user(id)?=([^&#]+)&|profile/([^/?#]+)/galleries\\?)folderid=(?!0\\b))(\\d+|-1)",
+            "(?:https?://)?(?:www\\.|beta\\.)?imagefap\\.com/(?:profile(?:\\.php\\?user=|/)([^/?#]+)(?:/galleries(?:\\?folderid=0)?)?|usergallery\\.php\\?userid=(\\d+))(?:$|#)",
+            "(?:https?://)?(?:www\\.|beta\\.)?imagefap\\.com/photo/(\\d+)"
         ]
     },
     "imagepond": {
         "domains": [
             "imagepond.net"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?imagepond\\.net(/(?:i(?:mg|mage)?|videos?)/[^/?#]+)",
+            "(?:https?://)?(?:www\\.)?imagepond\\.net/(?:user/)?(.+)",
+            "(?:https?://)?(?:www\\.)?imagepond\\.net/a(?:lbum)?/(.+)"
         ]
     },
     "imageshack": {
         "domains": [
             "imageshack.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?imageshack\\.com/a/([^/?#]+)",
+            "(?:https?://)?(?:www\\.)?imageshack\\.com/i/([^/?#]+)",
+            "(?:https?://)?(?:www\\.)?imageshack\\.com/user/([^/?#]+)"
         ]
     },
     "imagetwist": {
         "domains": [
             "imagetwist.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?((?:www\\.|phun\\.)?image(?:twist|haha)\\.com/([a-z0-9]{12}))",
+            "(?:https?://)?((?:www\\.|phun\\.)?image(?:twist|haha)\\.com/(p/[^/?#]+/(\\d+)|\\?[^#]*\\bfld_id=\\d+[^#]*&page=\\d+))"
         ]
     },
     "imagevenue": {
         "domains": [
             "imagevenue.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?((?:www|img\\d+)\\.imagevenue\\.com/([A-Z0-9]{8,10}|view/.*|img\\.php\\?.*))"
         ]
     },
     "imdb": {
         "domains": [
             "imdb.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?imdb\\.com/name/(nm\\d+)/mediaviewer",
+            "(?:https?://)?(?:www\\.)?imdb\\.com/title/(tt\\d+)/mediaviewer"
         ]
     },
     "imgadult": {
         "domains": [
             "imgadult.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?((?:www\\.)?imgadult\\.com/img-([0-9a-f]+)\\.html)"
         ]
     },
     "imgbb": {
         "domains": [
             "ibb.co",
             "user.imgbb.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?([\\w-]+)\\.imgbb\\.com/?(?:\\?([^#]+))?",
+            "(?:https?://)?ibb\\.co/([^/?#]+)",
+            "(?:https?://)?ibb\\.co/album/([^/?#]+)/?(?:\\?([^#]+))?"
         ]
     },
     "imgbox": {
         "domains": [
             "imgbox.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:(?:www\\.|i\\.)?imgbox\\.com|images\\d+\\.imgbox\\.com/[0-9a-f]{2}/[0-9a-f]{2})/([A-Za-z0-9]{8})",
+            "(?:https?://)?(?:www\\.)?imgbox\\.com/g/([A-Za-z0-9]{10})"
         ]
     },
     "imgclick": {
         "domains": [
             "imgclick.net"
+        ],
+        "url_patterns": [
+            "(?:https?://)?((?:www\\.)?imgclick\\.net/([^/?#]+))"
         ]
     },
     "imgdrive": {
         "domains": [
             "imgdrive.net"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?(img(drive|taxi|wallet)\\.(?:com|net)/img-(\\w+)\\.html)"
         ]
     },
     "imgpile": {
         "domains": [
             "imgpile.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?imgpile\\.com/p/(\\w+)",
+            "(?:https?://)?(?:www\\.)?imgpile\\.com/u/([^/?#]+)"
         ]
     },
     "imgpv": {
         "domains": [
             "imgpv.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?imgpv\\.com(/([a-z0-9]{10,})/[\\S]+\\.html)"
         ]
     },
     "imgspice": {
         "domains": [
             "imgspice.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?((?:www\\.)?imgspice\\.com/([^/?#]+))"
         ]
     },
     "imgth": {
         "domains": [
             "imgth.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?imgth\\.com/gallery/(\\d+)"
         ]
     },
     "imgur": {
         "domains": [
             "imgur.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.|[im]\\.)?imgur\\.(?:com|io)/(?!gallery|search)(?:r/\\w+/)?(?:[^/?#]+-)?(\\w{7}|\\w{5})[sbtmlh]?",
+            "(?:https?://)?(?:www\\.|[im]\\.)?imgur\\.(?:com|io)/(?:gallery|t/\\w+)/(?:[^/?#]+-)?(\\w{7}|\\w{5})",
+            "(?:https?://)?(?:www\\.|[im]\\.)?imgur\\.(?:com|io)/a/(?:[^/?#]+-)?(\\w{7}|\\w{5})",
+            "(?:https?://)?(?:www\\.|[im]\\.)?imgur\\.(?:com|io)/r/([^/?#]+)/?$",
+            "(?:https?://)?(?:www\\.|[im]\\.)?imgur\\.(?:com|io)/search(?:/[^?#]+)?/?\\?q=([^&#]+)",
+            "(?:https?://)?(?:www\\.|[im]\\.)?imgur\\.(?:com|io)/t/([^/?#]+)$",
+            "(?:https?://)?(?:www\\.|[im]\\.)?imgur\\.(?:com|io)/user/(?!me(?:/|$|\\?|#))([^/?#]+)(?:/posts|/submitted)?/?$",
+            "(?:https?://)?(?:www\\.|[im]\\.)?imgur\\.(?:com|io)/user/([^/?#]+)/favorites/?$",
+            "(?:https?://)?(?:www\\.|[im]\\.)?imgur\\.(?:com|io)/user/([^/?#]+)/favorites/folder/(\\d+)",
+            "(?:https?://)?(?:www\\.|[im]\\.)?imgur\\.(?:com|io)/user/me(?:/posts)?(/hidden)?"
         ]
     },
     "imxto": {
         "domains": [
             "imx.to"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?((?:imx\\.to|img\\.yt)/(?:i/|img-)(\\w+)(\\.html)?)",
+            "(?:https?://)?(?:www\\.)?(imx\\.to/g/([^/?#]+))"
         ]
     },
     "imxtw": {
         "domains": [
             "imx.bz"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?(imx\\.(?:bz|tw)/(\\w+))"
         ]
     },
     "inkbunny": {
         "domains": [
             "inkbunny.net"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?inkbunny\\.net/(?!s/)(gallery/|scraps/)?(\\w+)(?:$|[/?#])",
+            "(?:https?://)?(?:www\\.)?inkbunny\\.net/(?:poolview_process\\.php\\?pool_id=(\\d+)|submissionsviewall\\.php\\?((?:[^#]+&)?mode=pool(?:&[^#]+)?))",
+            "(?:https?://)?(?:www\\.)?inkbunny\\.net/(?:userfavorites_process\\.php\\?favs_user_id=(\\d+)|submissionsviewall\\.php\\?((?:[^#]+&)?mode=userfavs(?:&[^#]+)?))",
+            "(?:https?://)?(?:www\\.)?inkbunny\\.net/(?:watchlist_process\\.php\\?mode=watching&user_id=(\\d+)|usersviewall\\.php\\?((?:[^#]+&)?mode=watching(?:&[^#]+)?))",
+            "(?:https?://)?(?:www\\.)?inkbunny\\.net/s/(\\d+)",
+            "(?:https?://)?(?:www\\.)?inkbunny\\.net/submissionsviewall\\.php\\?((?:[^#]+&)?mode=search(?:&[^#]+)?)",
+            "(?:https?://)?(?:www\\.)?inkbunny\\.net/submissionsviewall\\.php\\?((?:[^#]+&)?mode=unreadsubs(?:&[^#]+)?)"
         ]
     },
     "instagram": {
         "domains": [
             "instagram.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?instagram\\.com/(?!(?:p|tv|reel|explore|stories)/)([^/?#]+)/(?:highlights/)?covers",
+            "(?:https?://)?(?:www\\.)?instagram\\.com/(?!(?:p|tv|reel|explore|stories)/)([^/?#]+)/?(?:$|[?#])",
+            "(?:https?://)?(?:www\\.)?instagram\\.com/(?!(?:p|tv|reel|explore|stories)/)([^/?#]+)/avatar",
+            "(?:https?://)?(?:www\\.)?instagram\\.com/(?!(?:p|tv|reel|explore|stories)/)([^/?#]+)/followers",
+            "(?:https?://)?(?:www\\.)?instagram\\.com/(?!(?:p|tv|reel|explore|stories)/)([^/?#]+)/following",
+            "(?:https?://)?(?:www\\.)?instagram\\.com/(?!(?:p|tv|reel|explore|stories)/)([^/?#]+)/highlights",
+            "(?:https?://)?(?:www\\.)?instagram\\.com/(?!(?:p|tv|reel|explore|stories)/)([^/?#]+)/info",
+            "(?:https?://)?(?:www\\.)?instagram\\.com/(?!(?:p|tv|reel|explore|stories)/)([^/?#]+)/photos",
+            "(?:https?://)?(?:www\\.)?instagram\\.com/(?!(?:p|tv|reel|explore|stories)/)([^/?#]+)/posts",
+            "(?:https?://)?(?:www\\.)?instagram\\.com/(?!(?:p|tv|reel|explore|stories)/)([^/?#]+)/reels",
+            "(?:https?://)?(?:www\\.)?instagram\\.com/(?!(?:p|tv|reel|explore|stories)/)([^/?#]+)/reposts",
+            "(?:https?://)?(?:www\\.)?instagram\\.com/(?!(?:p|tv|reel|explore|stories)/)([^/?#]+)/saved(?:/all-posts)?/?$",
+            "(?:https?://)?(?:www\\.)?instagram\\.com/(?!(?:p|tv|reel|explore|stories)/)([^/?#]+)/saved/([^/?#]+)/([^/?#]+)",
+            "(?:https?://)?(?:www\\.)?instagram\\.com/(?!(?:p|tv|reel|explore|stories)/)([^/?#]+)/tagged",
+            "(?:https?://)?(?:www\\.)?instagram\\.com/(?:share()(?:/(?:p|tv|reels?()))?|(?:[^/?#]+/)?(?:p|tv|reels?()))/([^/?#]+)",
+            "(?:https?://)?(?:www\\.)?instagram\\.com/explore/tags/([^/?#]+)",
+            "(?:https?://)?(?:www\\.)?instagram\\.com/s(?:tories/(?:highlights/(\\d+)|([^/?#]+)(?:/(\\d+))?)|/(aGlnaGxpZ2h0[^/?#]+)(?:\\?story_media_id=(\\d+))?)",
+            "(?:https?://)?(?:www\\.)?instagram\\.com/stories/me/?$()"
         ]
     },
     "issuu": {
         "domains": [
             "issuu.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?issuu\\.com(/[^/?#]+/docs/[^/?#]+)",
+            "(?:https?://)?issuu\\.com/([^/?#]+)(?:/(\\d*))?$"
         ]
     },
     "itaku": {
         "domains": [
             "itaku.ee"
+        ],
+        "url_patterns": [
+            "(?:https?://)?itaku\\.ee/home/images/?\\?([^#]+)",
+            "(?:https?://)?itaku\\.ee/images/(\\d+)",
+            "(?:https?://)?itaku\\.ee/posts/(\\d+)",
+            "(?:https?://)?itaku\\.ee/profile/([^/?#]+)/?(?:$|\\?|#)",
+            "(?:https?://)?itaku\\.ee/profile/([^/?#]+)/bookmarks/(image|user)/(\\d+)",
+            "(?:https?://)?itaku\\.ee/profile/([^/?#]+)/followers",
+            "(?:https?://)?itaku\\.ee/profile/([^/?#]+)/following",
+            "(?:https?://)?itaku\\.ee/profile/([^/?#]+)/gallery(?:/(\\d+))?",
+            "(?:https?://)?itaku\\.ee/profile/([^/?#]+)/posts(?:/(\\d+))?",
+            "(?:https?://)?itaku\\.ee/profile/([^/?#]+)/stars(?:/(\\d+))?"
         ]
     },
     "iwara": {
         "domains": [
             "iwara.tv"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.|ecchi\\.)?iwara\\.(tv|ai)/(image|video)s(?:\\?([^#]+))?",
+            "(?:https?://)?(?:www\\.|ecchi\\.)?iwara\\.(tv|ai)/favorites(?:/(image|video)s)?",
+            "(?:https?://)?(?:www\\.|ecchi\\.)?iwara\\.(tv|ai)/image/([^/?#]+)",
+            "(?:https?://)?(?:www\\.|ecchi\\.)?iwara\\.(tv|ai)/playlist/([^/?#]+)",
+            "(?:https?://)?(?:www\\.|ecchi\\.)?iwara\\.(tv|ai)/profile/([^/?#]+)/?$",
+            "(?:https?://)?(?:www\\.|ecchi\\.)?iwara\\.(tv|ai)/profile/([^/?#]+)/followers",
+            "(?:https?://)?(?:www\\.|ecchi\\.)?iwara\\.(tv|ai)/profile/([^/?#]+)/following",
+            "(?:https?://)?(?:www\\.|ecchi\\.)?iwara\\.(tv|ai)/profile/([^/?#]+)/images(?:\\?([^#]+))?",
+            "(?:https?://)?(?:www\\.|ecchi\\.)?iwara\\.(tv|ai)/profile/([^/?#]+)/playlists(?:\\?([^#]+))?",
+            "(?:https?://)?(?:www\\.|ecchi\\.)?iwara\\.(tv|ai)/profile/([^/?#]+)/videos(?:\\?([^#]+))?",
+            "(?:https?://)?(?:www\\.|ecchi\\.)?iwara\\.(tv|ai)/search\\?([^#]+)",
+            "(?:https?://)?(?:www\\.|ecchi\\.)?iwara\\.(tv|ai)/video/([^/?#]+)"
         ]
     },
     "joyreactor": {
         "domains": [
             "joyreactor.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?joyreactor\\.c(om|c)(/search/([^/?#]+)(?:/[^/?#]+)?)",
+            "(?:https?://)?joyreactor\\.c(om|c)(/tag/([^/?#]+)(?:/[^/?#]+)?)",
+            "(?:https?://)?joyreactor\\.c(om|c)(/user/([^/?#]+)(?:/[^/?#]+)?)",
+            "(?:https?://)?joyreactor\\.c(om|c)/post/(\\d+)"
         ]
     },
     "kabeuchi": {
         "domains": [
             "kabe-uchiroom.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?kabe-uchiroom\\.com/mypage/?\\?id=(\\d+)"
         ]
     },
     "kagane": {
         "domains": [
             "kagane.si"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?kagane\\.(?:si|cx|moe|net|to|org)(/series/([\\w-]+)/reader/([\\w-]+))",
+            "(?:https?://)?(?:www\\.)?kagane\\.(?:si|cx|moe|net|to|org)/series/([\\w-]+)"
         ]
     },
     "kaliscan": {
         "domains": [
             "kaliscan.me"
+        ],
+        "url_patterns": [
+            "(?:https?://)?kaliscan\\.me(/manga/([\\w-]+))/?$",
+            "(?:https?://)?kaliscan\\.me(/manga/([\\w-]+)/chapter-([\\d.]+))"
         ]
     },
     "keenspot": {
         "domains": [
             "comic.keenspot.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?!www\\.|forums\\.)([\\w-]+)\\.keenspot\\.com(/.+)?"
         ]
     },
     "kemono": {
         "domains": [
             "kemono.cr"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.|beta\\.)?(kemono|coomer)\\.(cr|s[tu]|party)/(?:account/)?favorites()()(?:/?\\?([^#]+))?",
+            "(?:https?://)?(?:www\\.|beta\\.)?(kemono|coomer)\\.(cr|s[tu]|party)/([^/?#]+)/user/([^/?#]+)/?(?:\\?([^#]+))?(?:$|\\?|#)",
+            "(?:https?://)?(?:www\\.|beta\\.)?(kemono|coomer)\\.(cr|s[tu]|party)/([^/?#]+)/user/([^/?#]+)/post/([^/?#]+)(/revisions?(?:/(\\d*))?)?",
+            "(?:https?://)?(?:www\\.|beta\\.)?(kemono|coomer)\\.(cr|s[tu]|party)/artists(?:\\?([^#]+))?",
+            "(?:https?://)?(?:www\\.|beta\\.)?(kemono|coomer)\\.(cr|s[tu]|party)/discord/server/(\\d+)",
+            "(?:https?://)?(?:www\\.|beta\\.)?(kemono|coomer)\\.(cr|s[tu]|party)/discord/server/(\\d+)[/#](?:channel/)?(\\d+)",
+            "(?:https?://)?(?:www\\.|beta\\.)?(kemono|coomer)\\.(cr|s[tu]|party)/posts()()(?:/?\\?([^#]+))?"
         ]
     },
     "khinsider": {
         "domains": [
             "downloads.khinsider.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?downloads\\.khinsider\\.com/game-soundtracks/album/([^/?#]+)"
         ]
     },
     "komikcast": {
         "domains": [
             "komikcast.li"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?komikcast\\d*\\.(?:l(?:i|a|ol)|com|cz|site|mo?e)(/(?:komik/)?[^/?#]+/?)$",
+            "(?:https?://)?(?:www\\.)?komikcast\\d*\\.(?:l(?:i|a|ol)|com|cz|site|mo?e)(/chapter/[^/?#]+/)"
         ]
     },
     "koofr": {
         "domains": [
             "app.koofr.net"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:(?:app\\.)?koofr\\.(?:net|eu)/links/([\\w-]+)|k00\\.fr/(\\w+))"
         ]
     },
     "leakgallery": {
         "domains": [
             "leakgallery.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?leakgallery\\.com/(?!trending-medias|most-liked|random/medias)([^/?#]+)(?:/(Photos|Videos|All))?(?:/(MostRecent|MostViewed|MostLiked))?/?$",
+            "(?:https?://)?(?:www\\.)?leakgallery\\.com/([^/?#]+)/(\\d+)",
+            "(?:https?://)?(?:www\\.)?leakgallery\\.com/most-liked",
+            "(?:https?://)?(?:www\\.)?leakgallery\\.com/trending-medias(?:/([\\w-]+))?"
         ]
     },
     "leftybooru": {
         "domains": [
             "lefty.pictures"
+        ],
+        "url_patterns": [
+            "(?:https?://)?lefty\\.pictures/post/list/(?:([^/?#]+)/)?(\\d+)",
+            "(?:https?://)?lefty\\.pictures/post/view/(\\d+)"
         ]
     },
     "lensdump": {
         "domains": [
             "lensdump.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:(?:i\\d?\\.)?lensdump\\.com|\\w\\.l3n\\.co)/(?:i/)?(\\w+)",
+            "(?:https?://)?lensdump\\.com/(?![ai]/)([^/?#]+)(?:/?\\?([^#]+))?",
+            "(?:https?://)?lensdump\\.com/a/(\\w+)(?:/?\\?([^#]+))?"
         ]
     },
     "lexica": {
         "domains": [
             "lexica.art"
+        ],
+        "url_patterns": [
+            "(?:https?://)?lexica\\.art/?\\?q=([^&#]+)"
         ]
     },
     "lightroom": {
         "domains": [
             "lightroom.adobe.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?lightroom\\.adobe\\.com/shares/([0-9a-f]+)"
         ]
     },
     "listal": {
         "domains": [
             "listal.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?listal\\.com/([^/?#]+)/pictures",
+            "(?:https?://)?(?:www\\.)?listal\\.com/viewimage/(\\d+)"
         ]
     },
     "livedoor": {
         "domains": [
             "blog.livedoor.jp"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(blog\\.livedoor\\.jp/(\\w+)|(\\w+)\\.livedoor\\.(?:blog|jp))/?($|\\?|#)",
+            "(?:https?://)?(blog\\.livedoor\\.jp/(\\w+)|(\\w+)\\.livedoor\\.(?:blog|jp))/archives/(\\d+)\\.html"
         ]
     },
     "lofter": {
         "domains": [
             "blog.lofter.com",
             "lofter.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.lofter\\.com/front/blog/home-page/([\\w-]+)|([\\w-]+)\\.lofter\\.com)/?(?:$|\\?|#)",
+            "(?:https?://)?[\\w-]+\\.lofter\\.com/post/([0-9a-f]+)_([0-9a-f]+)"
         ]
     },
     "luscious": {
         "domains": [
             "luscious.net",
             "members.luscious.net"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.|members\\.)?luscious\\.net/(?:albums|pictures/c/[^/?#]+/album)/(?:[^/?#]*_)?(\\d+)",
+            "(?:https?://)?(?:www\\.|members\\.)?luscious\\.net/albums/list/?(?:\\?([^#]+))?"
         ]
     },
     "madokami": {
         "domains": [
             "manga.madokami.al"
+        ],
+        "url_patterns": [
+            "(?:https?://)?manga\\.madokami\\.al/Manga/(\\w/\\w{2}/\\w{4}/.+)"
         ]
     },
     "mangadex": {
         "domains": [
             "mangadex.org"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?mangadex\\.(?:org|cc)/(?:title|manga)/(?!follows|feed$)([0-9a-f-]+)",
+            "(?:https?://)?(?:www\\.)?mangadex\\.(?:org|cc)/(?:title|manga)/(?!follows|feed$)([0-9a-f-]+)(?:/[^/?#]+)?\\?tab=art",
+            "(?:https?://)?(?:www\\.)?mangadex\\.(?:org|cc)/author/([0-9a-f-]+)",
+            "(?:https?://)?(?:www\\.)?mangadex\\.(?:org|cc)/chapter/([0-9a-f-]+)",
+            "(?:https?://)?(?:www\\.)?mangadex\\.(?:org|cc)/list/([0-9a-f-]+)(?:/[^/?#]*)?(?:\\?tab=(\\w+))?",
+            "(?:https?://)?(?:www\\.)?mangadex\\.(?:org|cc)/titles?/feed$()",
+            "(?:https?://)?(?:www\\.)?mangadex\\.(?:org|cc)/titles?/follows(?:\\?([^#]+))?$"
         ]
     },
     "mangafire": {
         "domains": [
             "mangafire.to"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?mangafire\\.to/(?:title|manga)/(\\w+)",
+            "(?:https?://)?(?:www\\.)?mangafire\\.to/(?:title|manga)/(\\w+)[\\w-]*/(chapter|volume)/(\\d+)"
         ]
     },
     "mangafox": {
         "domains": [
             "fanfox.net",
             "m.fanfox.net"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.|m\\.)?(?:fanfox\\.net|mangafox\\.me)(/manga/[^/?#]+)/?$",
+            "(?:https?://)?(?:www\\.|m\\.)?(?:fanfox\\.net|mangafox\\.me)(/manga/[^/?#]+/((?:v([^/?#]+)/)?c(\\d+)([^/?#]*)))"
         ]
     },
     "mangafreak": {
         "domains": [
             "ww2.mangafreak.me",
             "ww3.mangafreak.me"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:ww[\\dw]\\.)?mangafreak\\.me(/Manga/([^/?#]+))",
+            "(?:https?://)?(?:ww[\\dw]\\.)?mangafreak\\.me(/Read1_([^/?#]+)_((\\d+)([a-z])?))"
         ]
     },
     "mangahere": {
         "domains": [
             "mangahere.cc"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.|m\\.)?mangahere\\.c[co](/manga/[^/?#]+/?)(?:#.*)?$",
+            "(?:https?://)?(?:www\\.|m\\.)?mangahere\\.c[co]/manga/([^/]+(?:/v0*(\\d+))?/c([^/?#]+))"
         ]
     },
     "mangapark": {
         "domains": [
             "mangapark.net"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?(?:(?:manga|comic|read)park\\.(?:com|net|org|me|io|to)|parkmanga\\.(?:com|net|org)|mpark\\.to)/(?:title/[^/?#]+/|comic/\\d+/[^/?#]+/[^/?#]+-i)(\\d+)",
+            "(?:https?://)?(?:www\\.)?(?:(?:manga|comic|read)park\\.(?:com|net|org|me|io|to)|parkmanga\\.(?:com|net|org)|mpark\\.to)/(?:title|comic)/(\\d+)(?:[/-][^/?#]*)?/?$"
         ]
     },
     "mangaread": {
         "domains": [
             "mangaread.org"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?mangaread\\.org(/manga/[^/?#]+)/?$",
+            "(?:https?://)?(?:www\\.)?mangaread\\.org(/manga/[^/?#]+/[^/?#]+)"
         ]
     },
     "mangareader": {
         "domains": [
             "mangareader.to"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?mangareader\\.to/([\\w-]+-\\d+)",
+            "(?:https?://)?(?:www\\.)?mangareader\\.to/read/([\\w-]+-\\d+)/([^/?#]+)/(chapter|volume)-(\\d+[^/?#]*)"
         ]
     },
     "mangataro": {
         "domains": [
             "mangataro.org"
+        ],
+        "url_patterns": [
+            "(?:https?://)?mangataro\\.org(/read/([^/?#]+)/(?:[^/?#]*-)?(\\d+))",
+            "(?:https?://)?mangataro\\.org/manga/([^/?#]+)"
         ]
     },
     "mangatown": {
         "domains": [
             "mangatown.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?mangatown\\.com(/manga/[^/?#]+(?:/v0*(\\d+))?/c(\\d+[^/?#]*))",
+            "(?:https?://)?(?:www\\.)?mangatown\\.com(/manga/[^/?#]+)"
         ]
     },
     "mangayi": {
         "domains": [
             "mangayi.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?mangayi\\.com(/read/[^/?#]+)",
+            "(?:https?://)?(?:www\\.)?mangayi\\.com(/read/[^/?#]+/(?:v(\\d+)/)?chapter/\\d+[^/?#]*)"
         ]
     },
     "mangoxo": {
         "domains": [
             "mangoxo.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?mangoxo\\.com/(\\w+)/album",
+            "(?:https?://)?(?:www\\.)?mangoxo\\.com/album/(\\w+)"
         ]
     },
     "mgrenders": {
         "domains": [
             "a.mg-renders.net"
+        ],
+        "url_patterns": [
+            "(?:https?://)?([ah])\\.mg\\-renders\\.net(/\\d{4}/\\d{2}/[\\w-]+)",
+            "(?:https?://)?([ah])\\.mg\\-renders\\.net/search/label/([^/?#]+)"
         ]
     },
     "mixdrop": {
         "domains": [
             "mixdrop.ag"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?m[1i]?xdrop\\.(?:ag|com|net|top|bz|click)/[fe]/([^/?#]+)"
         ]
     },
     "motherless": {
         "domains": [
             "motherless.xxx"
+        ],
+        "url_patterns": [
+            "(?:https?://)?motherless\\.(?:xxx|com)/((?:g/[^/?#]+/|G[IV]?[A-Z0-9]+/)?(?!G)[A-Z0-9]+)",
+            "(?:https?://)?motherless\\.(?:xxx|com)/G([IVG])?([A-Z0-9]+)/?$",
+            "(?:https?://)?motherless\\.(?:xxx|com)/g([iv]?)/?([a-z0-9_]+)/?$"
         ]
     },
     "myfigurecollection": {
         "domains": [
             "myfigurecollection.net"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?myfigurecollection\\.net/(?:profile/([^/?#]+)/blogposts|\\?(mode=view&username=[^&#]+&tab=blogposts[^#]*))",
+            "(?:https?://)?(?:www\\.)?myfigurecollection\\.net/(?:profile/([^/?#]+)/collection|\\?(mode=view&username=[^&#]+&tab=collection[^#]*))",
+            "(?:https?://)?(?:www\\.)?myfigurecollection\\.net/(?:profile/([^/?#]+)/pictures|\\?(mode=view&username=[^&#]+&tab=pictures[^#]*))",
+            "(?:https?://)?(?:www\\.)?myfigurecollection\\.net/blogpost/(\\d+)",
+            "(?:https?://)?(?:www\\.)?myfigurecollection\\.net/item/(\\d+)",
+            "(?:https?://)?(?:www\\.)?myfigurecollection\\.net/picture/(\\d+)",
+            "(?:https?://)?(?:www\\.)?myfigurecollection\\.net/profile/([^/?#]+)/?(?:$|\\?|#)"
         ]
     },
     "myhentaigallery": {
         "domains": [
             "myhentaigallery.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?myhentaigallery\\.com/(?:a|g(?:allery/(?:thumbnails|show))?)/(\\d+)",
+            "(?:https?://)?myhentaigallery\\.com/[ag]/((artist|category|group|parody)/(\\d+).*)"
         ]
     },
     "myportfolio": {
         "domains": [
             "user.myportfolio.com"
+        ],
+        "url_patterns": [
+            "(?:myportfolio:(?:https?://)?([^/]+)|(?:https?://)?(?!cdn\\.)([\\w-]+\\.myportfolio\\.com))(/[^/?#]+)?"
         ]
     },
     "naver-blog": {
         "domains": [
             "blog.naver.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?blog\\.naver\\.com/(?:PostList\\.n(?:aver|hn)\\?(?:[^&#]+&)*blogId=([^&#]+)|(\\w+)/?$)",
+            "(?:https?://)?blog\\.naver\\.com/(?:PostView\\.n(?:aver|hn)\\?blogId=(\\w+)&logNo=(\\d+)|(\\w+)/(\\d+)/?$)"
         ]
     },
     "naver-chzzk": {
         "domains": [
             "chzzk.naver.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?chzzk\\.naver\\.com/(\\w+)/community",
+            "(?:https?://)?chzzk\\.naver\\.com/(\\w+)/community/detail/(\\d+)"
         ]
     },
     "naver-webtoon": {
         "domains": [
             "comic.naver.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?comic\\.naver\\.com/(webtoon|challenge|bestChallenge)/detail(?:\\.nhn)?\\?([^#]+)",
+            "(?:https?://)?comic\\.naver\\.com/(webtoon|challenge|bestChallenge)/list(?:\\.nhn)?\\?([^#]+)"
         ]
     },
     "newgrounds": {
         "domains": [
             "newgrounds.com",
             "user.newgrounds.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:(?:www\\.)?newgrounds\\.com/art/view/([^/?#]+)/[^/?#]+|art\\.ngfiles\\.com/images/\\d+/\\d+_([^_]+)_([^.]+))",
+            "(?:https?://)?(?:www\\.)?newgrounds\\.com(/(?:portal/view|audio/listen)/\\d+)",
+            "(?:https?://)?(?:www\\.)?newgrounds\\.com/search/conduct/([^/?#]+)/?\\?([^#]+)",
+            "(?:https?://)?([\\w-]+)\\.newgrounds\\.com/?$",
+            "(?:https?://)?([\\w-]+)\\.newgrounds\\.com/art(?:(?:/page/|/?\\?page=)(\\d+))?/?$",
+            "(?:https?://)?([\\w-]+)\\.newgrounds\\.com/audio(?:(?:/page/|/?\\?page=)(\\d+))?/?$",
+            "(?:https?://)?([\\w-]+)\\.newgrounds\\.com/favorites(?!/following)(?:/(art|audio|movies)(?:(?:/page/|/?\\?page=)(\\d+))?)?",
+            "(?:https?://)?([\\w-]+)\\.newgrounds\\.com/favorites/(following)(?:(?:/page/|/?\\?page=)(\\d+))?",
+            "(?:https?://)?([\\w-]+)\\.newgrounds\\.com/games(?:(?:/page/|/?\\?page=)(\\d+))?/?$",
+            "(?:https?://)?([\\w-]+)\\.newgrounds\\.com/movies(?:(?:/page/|/?\\?page=)(\\d+))?/?$"
         ]
     },
     "nhentai": {
         "domains": [
             "nhentai.net"
+        ],
+        "url_patterns": [
+            "(?:https?://)?nhentai\\.net/(?:user/)?favorites/?(?:\\?([^#]+))?",
+            "(?:https?://)?nhentai\\.net/(artist|category|character|group|language|parody|tag)/([^/?#]+)(?:/(popular[^/?#]*))?/?(?:\\?([^#]+))?",
+            "(?:https?://)?nhentai\\.net/g/(\\d+)",
+            "(?:https?://)?nhentai\\.net/search/?\\?([^#]+)"
         ]
     },
     "nozomi": {
         "domains": [
             "nozomi.la"
+        ],
+        "url_patterns": [
+            "(?:https?://)?nozomi\\.la/(?:(index(?:-Popular)?)-(\\d+)\\.html)?(?:$|#|\\?)",
+            "(?:https?://)?nozomi\\.la/post/(\\d+)",
+            "(?:https?://)?nozomi\\.la/search\\.html\\?q=([^&#]+)",
+            "(?:https?://)?nozomi\\.la/tag/([^/?#]+)-(\\d+)\\."
         ]
     },
     "nsfwalbum": {
         "domains": [
             "nsfwalbum.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?nsfwalbum\\.com(/album/(\\d+))",
+            "(?:https?://)?(?:www\\.)?nsfwalbum\\.com/photo/(\\d+)"
         ]
     },
     "nudostar": {
         "domains": [
             "nudostar.tv"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:[a-z]{2}.)?nudostar\\.tv(/models/([^/?#]+)/(\\d+)/)",
+            "(?:https?://)?(?:[a-z]{2}.)?nudostar\\.tv(/models/([^/?#]+)/?)$"
         ]
     },
     "oauth": {
         "domains": [
             "oauth:mastodon:mastodon.social"
+        ],
+        "url_patterns": [
+            "oauth:deviantart$",
+            "oauth:flickr$",
+            "oauth:mastodon:(?:https?://)?([^/?#]+)",
+            "oauth:pixiv$",
+            "oauth:reddit$",
+            "oauth:smugmug$",
+            "oauth:tumblr$"
         ]
     },
     "okporn": {
         "domains": [
             "ok.porn"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?ok\\.porn/albums/(\\d+)"
         ]
     },
     "onlyhaven": {
         "domains": [
             "cum.st"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?cum\\.st/(posts)(?:/?\\?([^#]+))?",
+            "(?:https?://)?(?:www\\.)?cum\\.st/creators/([^/?#]+)/([^/?#]+)/?(?:\\?(?!tab=)([^#]+))?(?:$|#)",
+            "(?:https?://)?(?:www\\.)?cum\\.st/creators/([^/?#]+)/([^/?#]+)/?\\?tab=dms(?:&([^#]+))?",
+            "(?:https?://)?(?:www\\.)?cum\\.st/creators/([^/?#]+)/([^/?#]+)/?\\?tab=posts(?:&([^#]+))?",
+            "(?:https?://)?(?:www\\.)?cum\\.st/creators/([^/?#]+)/([^/?#]+)/dm/([^/?#]+)",
+            "(?:https?://)?(?:www\\.)?cum\\.st/creators/([^/?#]+)/([^/?#]+)/post/([^/?#]+)"
         ]
     },
     "paheal": {
         "domains": [
             "rule34.paheal.net"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:rule34|rule63|cosplay)\\.paheal\\.net/post/list/([^/?#]+)",
+            "(?:https?://)?(?:rule34|rule63|cosplay)\\.paheal\\.net/post/view/(\\d+)"
         ]
     },
     "patreon": {
         "domains": [
             "patreon.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?patreon\\.com/(?!(?:home|create|login|signup|search|posts|messages)(?:$|[/?#]))(?:profile/creators|(?:cw?/)?([^/?#]+)(?:/posts)?)/?(?:\\?([^#]+))?",
+            "(?:https?://)?(?:www\\.)?patreon\\.com/(?:[^/?#]+/)?posts/(?:[^/?#]*-)?(\\d+)",
+            "(?:https?://)?(?:www\\.)?patreon\\.com/collection/(\\d+)",
+            "(?:https?://)?(?:www\\.)?patreon\\.com/home$"
         ]
     },
     "pawchive": {
         "domains": [
             "pawchive.pw"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?pawchive\\.(?:pw|st)/(?:account/)?favorites(?:/?\\?([^#]+))?",
+            "(?:https?://)?(?:www\\.)?pawchive\\.(?:pw|st)/([^/?#]+)/user/([^/?#]+)/?(?:\\?([^#]+))?(?:$|\\?|#)",
+            "(?:https?://)?(?:www\\.)?pawchive\\.(?:pw|st)/([^/?#]+)/user/([^/?#]+)/post/([^/?#]+)(/revisions?(?:/(\\d*))?)?",
+            "(?:https?://)?(?:www\\.)?pawchive\\.(?:pw|st)/artists(?:\\?([^#]+))?",
+            "(?:https?://)?(?:www\\.)?pawchive\\.(?:pw|st)/posts(?:/?\\?([^#]+))?"
         ]
     },
     "pexels": {
         "domains": [
             "pexels.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?pexels\\.com/(@(?:(?:[^/?#]*-)?(\\d+)|[^/?#]+))",
+            "(?:https?://)?(?:www\\.)?pexels\\.com/collections/((?:[^/?#]*-)?(\\w+))",
+            "(?:https?://)?(?:www\\.)?pexels\\.com/photo/((?:[^/?#]*-)?\\d+)",
+            "(?:https?://)?(?:www\\.)?pexels\\.com/search/([^/?#]+)"
         ]
     },
     "pholder": {
         "domains": [
             "pholder.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?pholder\\.com(/r/([^/?#]+))(?:/?\\?([^#]+))?",
+            "(?:https?://)?(?:www\\.)?pholder\\.com(/u/[^/?#]+)(?:/?\\?([^#]+))?",
+            "(?:https?://)?(?:www\\.)?pholder\\.com/(.*)"
         ]
     },
     "photovogue": {
         "domains": [
             "vogue.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?vogue\\.com/photovogue/photographers/(\\d+)"
         ]
     },
     "picarto": {
         "domains": [
             "picarto.tv"
+        ],
+        "url_patterns": [
+            "(?:https?://)?picarto\\.tv/([^/?#]+)/gallery"
         ]
     },
     "picazor": {
         "domains": [
             "picazor.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?picazor\\.(com|one)/[a-z]{2}/([^/?#]+)"
         ]
     },
     "picstate": {
         "domains": [
             "picstate.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?((?:www\\.)?picstate\\.com/view/full/([^/?#]+))"
         ]
     },
     "pictoa": {
         "domains": [
             "pictoa.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:[\\w]+\\.)?pictoa\\.com(?:\\.de)?/albums/(?:[\\w-]+-)?(\\d+).html",
+            "(?:https?://)?(?:[\\w]+\\.)?pictoa\\.com(?:\\.de)?/albums/(?:[\\w-]+-)?(\\d+)/(\\d+)"
         ]
     },
     "piczel": {
         "domains": [
             "piczel.tv"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?piczel\\.tv/gallery/(?!image/)[^/?#]+/(\\d+)",
+            "(?:https?://)?(?:www\\.)?piczel\\.tv/gallery/([^/?#]+)/?$",
+            "(?:https?://)?(?:www\\.)?piczel\\.tv/gallery/image/(\\d+)"
         ]
     },
     "pillowfort": {
         "domains": [
             "pillowfort.social"
+        ],
+        "url_patterns": [
+            "(?:https?://)?www\\.pillowfort\\.social/(?!posts/)([^/?#]+(?:/tagged/[^/?#]+)?)",
+            "(?:https?://)?www\\.pillowfort\\.social/posts/(\\d+)"
         ]
     },
     "pinterest": {
         "domains": [
             "pin.it",
             "pinterest.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:\\w+\\.)?pinterest\\.[\\w.]+/(?!pin/)([^/?#]+)(?:/_saved)?/?$",
+            "(?:https?://)?(?:\\w+\\.)?pinterest\\.[\\w.]+/(?!pin/)([^/?#]+)/([^/?#]+)/([^/?#]+)",
+            "(?:https?://)?(?:\\w+\\.)?pinterest\\.[\\w.]+/(?!pin/)([^/?#]+)/([^/?#]+)/?#related$",
+            "(?:https?://)?(?:\\w+\\.)?pinterest\\.[\\w.]+/(?!pin/)([^/?#]+)/([^/?#]+)/?(?!.*#related$)",
+            "(?:https?://)?(?:\\w+\\.)?pinterest\\.[\\w.]+/(?!pin/)([^/?#]+)/_created/?$",
+            "(?:https?://)?(?:\\w+\\.)?pinterest\\.[\\w.]+/(?!pin/)([^/?#]+)/pins/?$",
+            "(?:https?://)?(?:\\w+\\.)?pinterest\\.[\\w.]+/pin/([^/?#]+)(?!.*#related$)",
+            "(?:https?://)?(?:\\w+\\.)?pinterest\\.[\\w.]+/pin/([^/?#]+).*#related$",
+            "(?:https?://)?(?:\\w+\\.)?pinterest\\.[\\w.]+/search/pins/?\\?q=([^&#]+)",
+            "(?:https?://)?pin\\.it/([^/?#]+)"
         ]
     },
     "pixeldrain": {
         "domains": [
             "pixeldrain.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?pixeldrain\\.(?:com|net)/(?:d|api/filesystem)/([^?]+)",
+            "(?:https?://)?pixeldrain\\.(?:com|net)/(?:l|api/list)/(\\w+)(?:#item=(\\d+))?",
+            "(?:https?://)?pixeldrain\\.(?:com|net)/(?:u|api/file)/(\\w+)"
         ]
     },
     "pixhost": {
         "domains": [
             "pixhost.cc"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?pixhost\\.(?:cc|to|org)(/gallery/([^/?#]+))",
+            "(?:https?://)?(?:www\\.)?pixhost\\.(?:cc|to|org)(/show/\\d+/(\\d+)_[^/?#]+)"
         ]
     },
     "pixiv": {
@@ -940,264 +1919,547 @@
             "pixiv.net",
             "pixivision.net",
             "sketch.pixiv.net"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:(?:www\\.|touch\\.)?ph?ixiv\\.net/(?:(?:en/)?artworks/|member_illust\\.php\\?(?:[^&]+&)*illust_id=)(\\d+)|(?:i(?:\\d+\\.pixiv|\\.pximg)\\.net/(?:(?:.*/)?img-[^/]+/img/\\d{4}(?:/\\d\\d){5}|img\\d+/img/[^/]+)|img\\d*\\.pixiv\\.net/img/[^/]+|(?:www\\.)?pixiv\\.net/i)/(\\d+))",
+            "(?:https?://)?(?:www\\.)?pixivision\\.net/(?:en/)?a/(\\d+)",
+            "(?:https?://)?(?:www\\.|touch\\.)?ph?ixiv\\.net/(?:(?:en/)?tags/([^/?#]+)(?:/[^/?#]+)?/?|search(?:\\.php)?)(?:\\?([^#]+))?",
+            "(?:https?://)?(?:www\\.|touch\\.)?ph?ixiv\\.net/(?:(?:en/)?u(?:sers)?/|member\\.php\\?id=|(?:mypage\\.php)?#id=)(\\d+)(?:$|[?#])",
+            "(?:https?://)?(?:www\\.|touch\\.)?ph?ixiv\\.net/(?:(?:en/)?users/(\\d+)/(?:artworks|illustrations|manga)(?:/([^/?#]+))?/?(?:$|[?#])|member_illust\\.php\\?id=(\\d+)(?:&([^#]+))?)",
+            "(?:https?://)?(?:www\\.|touch\\.)?ph?ixiv\\.net/(?:(?:en/)?users/(\\d+)/(bookmarks/artworks|following)(?:/([^/?#]+))?|bookmark\\.php)(?:\\?([^#]*))?",
+            "(?:https?://)?(?:www\\.|touch\\.)?ph?ixiv\\.net/(?:en/)?artworks/unlisted/(\\w+)",
+            "(?:https?://)?(?:www\\.|touch\\.)?ph?ixiv\\.net/(?:en/)?users/(\\d+)/avatar",
+            "(?:https?://)?(?:www\\.|touch\\.)?ph?ixiv\\.net/(?:en/)?users/(\\d+)/background",
+            "(?:https?://)?(?:www\\.|touch\\.)?ph?ixiv\\.net/bookmark_new_illust\\.php",
+            "(?:https?://)?(?:www\\.|touch\\.)?ph?ixiv\\.net/ranking\\.php(?:\\?([^#]*))?",
+            "(?:https?://)?(?:www\\.|touch\\.)?ph?ixiv\\.net/user/(\\d+)/series/(\\d+)",
+            "(?:https?://)?pixiv\\.me/([^/?#]+)",
+            "(?:https?://)?sketch\\.pixiv\\.net/@([^/?#]+)"
         ]
     },
     "pixiv-novel": {
         "domains": [
             "pixiv.net"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.|touch\\.)?ph?ixiv\\.net/(?:en/)?users/(\\d+)/bookmarks/novels(?:/([^/?#]+))?(?:/?\\?([^#]+))?",
+            "(?:https?://)?(?:www\\.|touch\\.)?ph?ixiv\\.net/(?:en/)?users/(\\d+)/novels",
+            "(?:https?://)?(?:www\\.|touch\\.)?ph?ixiv\\.net/n(?:ovel/show\\.php\\?id=|/)(\\d+)",
+            "(?:https?://)?(?:www\\.|touch\\.)?ph?ixiv\\.net/novel/series/(\\d+)"
         ]
     },
     "pixnet": {
         "domains": [
             "pixnet.net",
             "user.pixnet.net"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?!www\\.)([\\w-]+)\\.pixnet.net()(?:/blog|/album(?:/list)?)?/?(?:$|[?#])",
+            "(?:https?://)?(?!www\\.)([\\w-]+)\\.pixnet.net/album/folder/(\\d+)",
+            "(?:https?://)?(?!www\\.)([\\w-]+)\\.pixnet.net/album/photo/(\\d+)",
+            "(?:https?://)?(?!www\\.)([\\w-]+)\\.pixnet.net/album/set/(\\d+)"
         ]
     },
     "plurk": {
         "domains": [
             "plurk.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?plurk\\.com/(?!p/)([^/?#]+)",
+            "(?:https?://)?(?:www\\.)?plurk\\.com/p/([^/?#]+)"
         ]
     },
     "poipiku": {
         "domains": [
             "poipiku.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?poipiku\\.com/(?:IllustListPcV\\.jsp\\?PG=(\\d+)&ID=)?(\\d+)/?(?:$|[?&#])",
+            "(?:https?://)?poipiku\\.com/(\\d+)/(\\d+)"
         ]
     },
     "poringa": {
         "domains": [
             "poringa.net"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?poringa\\.net/(\\w+)$",
+            "(?:https?://)?(?:www\\.)?poringa\\.net/buscar/\\?&?q=([^&#]+)",
+            "(?:https?://)?(?:www\\.)?poringa\\.net/posts/imagenes/(\\d+)"
         ]
     },
     "porngifpic": {
         "domains": [
             "porngifpic.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?porngifpic\\.com/board/(?:[^/?#]+-)?([0-9a-f]{24})",
+            "(?:https?://)?(?:www\\.)?porngifpic\\.com/category/([^/?#]+)",
+            "(?:https?://)?(?:www\\.)?porngifpic\\.com/pin/(?:[^/?#]+-)?([0-9a-f]{24})",
+            "(?:https?://)?(?:www\\.)?porngifpic\\.com/search/([^/?#]+)",
+            "(?:https?://)?(?:www\\.)?porngifpic\\.com/user-profile/([^/?#]+)"
         ]
     },
     "pornhub": {
         "domains": [
             "pornhub.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:[\\w-]+\\.)?pornhub\\.com/((?:channels|users|model|pornstar)/[^/?#]+)/(?:avatar|ba(nner|ckground))",
+            "(?:https?://)?(?:[\\w-]+\\.)?pornhub\\.com/((?:channels|users|model|pornstar)/[^/?#]+)/(gifs(?:/[^/?#]+)?)",
+            "(?:https?://)?(?:[\\w-]+\\.)?pornhub\\.com/((?:channels|users|model|pornstar)/[^/?#]+)/(photos(?:/[^/?#]+)?)",
+            "(?:https?://)?(?:[\\w-]+\\.)?pornhub\\.com/((?:channels|users|model|pornstar)/[^/?#]+)/?$",
+            "(?:https?://)?(?:[\\w-]+\\.)?pornhub\\.com/album/(\\d+)",
+            "(?:https?://)?(?:[\\w-]+\\.)?pornhub\\.com/gif/(\\d+)"
         ]
     },
     "pornpics": {
         "domains": [
             "pornpics.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?pornpics\\.com(?:/\\w\\w)?/(?:\\?q=|pornstars/|channels/)([^/&#]+)",
+            "(?:https?://)?(?:www\\.)?pornpics\\.com(?:/\\w\\w)?/([^/?#]+)/?$",
+            "(?:https?://)?(?:www\\.)?pornpics\\.com(?:/\\w\\w)?/(popular|recent|rating|likes|views|comments)/?$",
+            "(?:https?://)?(?:www\\.)?pornpics\\.com(?:/\\w\\w)?/galleries/((?:[^/?#]+-)?(\\d+))",
+            "(?:https?://)?(?:www\\.)?pornpics\\.com(?:/\\w\\w)?/tags/([^/?#]+)"
         ]
     },
     "pornstarstube": {
         "domains": [
             "pornstars.tube"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?pornstars\\.tube/albums/(\\d+)(?:/([\\w-]+))?"
         ]
     },
     "postimg": {
         "domains": [
             "postimg.cc"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?(?:postim(?:ages|g)|pixxxels)\\.(?:cc|org)(/(?!gallery/)(?:image/)?([^/?#]+)/?)",
+            "(?:https?://)?(?:www\\.)?(?:postim(?:ages|g)|pixxxels)\\.(?:cc|org)(/gallery/([^/?#]+))"
         ]
     },
     "postype": {
         "domains": [
             "postype.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?postype\\.com(?:/[a-z]{2})?/@([^/?#]+)/?$",
+            "(?:https?://)?(?:www\\.)?postype\\.com(?:/[a-z]{2})?/@[^/?#]+/post/(\\d+)"
         ]
     },
     "rawkuma": {
         "domains": [
             "rawkuma.net"
+        ],
+        "url_patterns": [
+            "(?:https?://)?rawkuma\\.(?:net|com)(/manga/[^/?#]+/chapter-\\d+(?:.\\d+)?\\.(\\d+))",
+            "(?:https?://)?rawkuma\\.(?:net|com)/manga/([^/?#]+)"
         ]
     },
     "realbooru": {
         "domains": [
             "realbooru.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?realbooru\\.com/index\\.php\\?page=favorites&s=view&id=(\\d+)",
+            "(?:https?://)?realbooru\\.com/index\\.php\\?page=pool&s=show&id=(\\d+)",
+            "(?:https?://)?realbooru\\.com/index\\.php\\?page=post&s=list&tags=([^&#]*)",
+            "(?:https?://)?realbooru\\.com/index\\.php\\?page=post&s=view&id=(\\d+)"
         ]
     },
     "reddit": {
         "domains": [
             "i.redd.it",
             "reddit.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?((?:i|preview)\\.redd\\.it|i\\.reddituploads\\.com)/([^/?#]+)(\\?[^#]*)?",
+            "(?:https?://)?(?:(?:www\\.)?(?:\\w+\\.)?reddit\\.com/(?:(?:(?:r|u|user)/[^/?#]+/)?comments|gallery)|redd\\.it)/([a-z0-9]+)",
+            "(?:https?://)?(?:www\\.)?(?:\\w+\\.)?reddit\\.com((?:/([a-z]+))?)/?(?:\\?([^#]*))?(?:$|#)",
+            "(?:https?://)?(?:www\\.)?(?:\\w+\\.)?reddit\\.com(/r/[^/?#]+(?:/([a-z]+))?)/?(?:\\?([^#]*))?(?:$|#)",
+            "(?:https?://)?(?:www\\.)?(?:\\w+\\.)?reddit\\.com/(?:(r|u|user)/([^/?#]+))/s/([a-zA-Z0-9]{10})",
+            "(?:https?://)?(?:www\\.)?(?:\\w+\\.)?reddit\\.com/u(?:ser)?/([^/?#]+)(/[a-z]+)?/?(?:\\?([^#]*))?$"
         ]
     },
     "redgifs": {
         "domains": [
             "redgifs.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:(?:\\w+\\.)?redgifs\\.com/(?:watch|ifr)|(?:\\w+\\.)?gfycat\\.com(?:/gifs/detail|/\\w+)?|(?:www\\.)?gifdeliverynetwork\\.com|i\\.redgifs\\.com/i)/([A-Za-z0-9]+)",
+            "(?:https?://)?(?:\\w+\\.)?redgifs\\.com/(?:gifs/([^/?#]+)|search(?:/gifs)?()|browse)(?:/?\\?([^#]+))?",
+            "(?:https?://)?(?:\\w+\\.)?redgifs\\.com/users/([^/?#]+)/?(?:\\?([^#]+))?$",
+            "(?:https?://)?(?:www\\.)?redgifs\\.com/niches/([^/?#]+)/?(?:\\?([^#]+))?$",
+            "(?:https?://)?(?:www\\.)?redgifs\\.com/users/([^/?#]+)/collections/([^/?#]+)",
+            "(?:https?://)?(?:www\\.)?redgifs\\.com/users/([^/?#]+)/collections/?$"
         ]
     },
     "rule34us": {
         "domains": [
             "rule34.us"
+        ],
+        "url_patterns": [
+            "(?:https?://)?rule34\\.us/index\\.php\\?r=posts/index&q=([^&#]*)",
+            "(?:https?://)?rule34\\.us/index\\.php\\?r=posts/view&id=(\\d+)"
         ]
     },
     "rule34vault": {
         "domains": [
             "rule34vault.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?rule34vault\\.com/(?!p(?:ost|laylists)/)([^/?#]+)",
+            "(?:https?://)?rule34vault\\.com/playlists/view/(\\d+)",
+            "(?:https?://)?rule34vault\\.com/post/(\\d+)"
         ]
     },
     "rule34xyz": {
         "domains": [
             "rule34.xyz"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?rule34\\.(xyz|world)/([^/?#]+)$",
+            "(?:https?://)?(?:www\\.)?rule34\\.(xyz|world)/playlists/view/(\\d+)",
+            "(?:https?://)?(?:www\\.)?rule34\\.(xyz|world)/post/(\\d+)"
         ]
     },
     "s3ndpics": {
         "domains": [
             "s3nd.pics"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?s3nd\\.pics/post/([0-9a-f]+)",
+            "(?:https?://)?(?:www\\.)?s3nd\\.pics/search/?\\?([^#]+)",
+            "(?:https?://)?(?:www\\.)?s3nd\\.pics/user/(\\w+)"
         ]
     },
     "sakuhentai": {
         "domains": [
             "sakuhentai.net"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?sakuhentai\\.net/([^/?&#]+)/?$"
         ]
     },
     "sankaku": {
         "domains": [
             "sankaku.app"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:(?:chan|www|beta|black|white)\\.sankakucomplex\\.com|sankaku\\.app)(?:/[a-z]{2}(?:[-_][A-Z]{2})?)?(?:/posts)?/?\\?([^#]*)",
+            "(?:https?://)?(?:(?:chan|www|beta|black|white)\\.sankakucomplex\\.com|sankaku\\.app)(?:/[a-z]{2}(?:[-_][A-Z]{2})?)?/(?:books|pools?/show)/(\\w+)",
+            "(?:https?://)?(?:(?:chan|www|beta|black|white)\\.sankakucomplex\\.com|sankaku\\.app)(?:/[a-z]{2}(?:[-_][A-Z]{2})?)?/books/?\\?([^#]*)",
+            "(?:https?://)?(?:(?:chan|www|beta|black|white)\\.sankakucomplex\\.com|sankaku\\.app)(?:/[a-z]{2}(?:[-_][A-Z]{2})?)?/posts?(?:/show)?/(\\w+)"
         ]
     },
     "sankakucomplex": {
         "domains": [
             "news.sankakucomplex.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:news|www)\\.sankakucomplex\\.com/((?:tag|category|author)/[^/?#]+)",
+            "(?:https?://)?(?:news|www)\\.sankakucomplex\\.com/(\\d\\d\\d\\d/\\d\\d/\\d\\d/[^/?#]+)"
         ]
     },
     "scatbooru": {
         "domains": [
             "scatbooru.co.uk"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?scatbooru\\.co\\.uk/\\?page=favorites&s=view&id=(\\d+)",
+            "(?:https?://)?(?:www\\.)?scatbooru\\.co\\.uk/\\?page=post&s=list&tags=([^&#]+)",
+            "(?:https?://)?(?:www\\.)?scatbooru\\.co\\.uk/\\?page=post&s=view&id=(\\d+)"
         ]
     },
     "schalenetwork": {
         "domains": [
             "niyaniya.moe"
+        ],
+        "url_patterns": [
+            "(?i)(?:https?://)?((?:niyaniya|shupogaki)\\.moe|(?:koharu|anchira|seia)\\.to|(?:hoshino)\\.one)/(?:g|reader)/(\\d+)/(\\w+)",
+            "(?i)(?:https?://)?((?:niyaniya|shupogaki)\\.moe|(?:koharu|anchira|seia)\\.to|(?:hoshino)\\.one)/(?:tag/([^/?#]+)|browse)?(?:/?\\?([^#]*))?$",
+            "(?i)(?:https?://)?((?:niyaniya|shupogaki)\\.moe|(?:koharu|anchira|seia)\\.to|(?:hoshino)\\.one)/favorites(?:\\?([^#]*))?"
         ]
     },
     "scrolller": {
         "domains": [
             "scrolller.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?scrolller\\.com(/r/[^/?#]+)(?:/?\\?([^#]+))?",
+            "(?:https?://)?(?:www\\.)?scrolller\\.com/(?!r/|following$)([^/?#]+)",
+            "(?:https?://)?(?:www\\.)?scrolller\\.com/following",
+            "(?:https?://)?(?:www\\.)?scrolller\\.com/reddit-user/([^/?#]+)(?:/?\\?([^#]+))?"
         ]
     },
     "seiga": {
         "domains": [
             "seiga.nicovideo.jp"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:(?:seiga\\.|www\\.)?nicovideo\\.jp/(?:seiga/im|image/source/)|sp\\.seiga\\.nicovideo\\.jp/seiga/#!/im|lohas\\.nicoseiga\\.jp/(?:thumb|(?:priv|o)/[^/]+/\\d+)/)(\\d+)",
+            "(?:https?://)?(?:www\\.|(?:sp\\.)?seiga\\.)?nicovideo\\.jp/user/illust/(\\d+)(?:\\?(?:[^&]+&)*sort=([^&#]+))?"
         ]
     },
     "senmanga": {
         "domains": [
             "raw.senmanga.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?raw\\.senmanga\\.com(/[^/?#]+/[^/?#]+)"
         ]
     },
     "sexcom": {
         "domains": [
             "sex.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?sex\\.com(?:/[a-z]{2})?(/(?:\\w\\w/(?:pic|gif|video)s|pin)/\\d+/?)(?!.*#related$)",
+            "(?:https?://)?(?:www\\.)?sex\\.com(?:/[a-z]{2})?(/pin/(\\d+)/?).*#related$",
+            "(?:https?://)?(?:www\\.)?sex\\.com(?:/[a-z]{2})?/(?:(pic|gif|video)s(?:\\?(search=[^#]+)$|/([^/?#]*))|search/(pic|gif|video)s)/?(?:\\?([^#]+))?",
+            "(?:https?://)?(?:www\\.)?sex\\.com(?:/[a-z]{2})?/feed",
+            "(?:https?://)?(?:www\\.)?sex\\.com(?:/[a-z]{2})?/user/([^/?#]+)/(?!(?:following|pins|repins|likes)/)([^/?#]+)",
+            "(?:https?://)?(?:www\\.)?sex\\.com(?:/[a-z]{2})?/user/([^/?#]+)/likes/",
+            "(?:https?://)?(?:www\\.)?sex\\.com(?:/[a-z]{2})?/user/([^/?#]+)/pins/"
         ]
     },
     "shareimage": {
         "domains": [
             "share-image.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?share-image\\.com(/(\\d+)[^/?#]*)"
         ]
     },
     "silverpic": {
         "domains": [
             "silverpic.net"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?silverpic\\.(?:net|com)(/([a-z0-9]{10,})/[\\S]+\\.html)"
         ]
     },
     "simplyhentai": {
         "domains": [
             "simply-hentai.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?simply-hentai\\.com/(parody|tag|character|collection|artist|translator)/([^/?#]+)(?:/tag-([^/?#]+))?(?:/sort-([^/?#]+))?(?:/page-(\\d+))?(?:\\?([^#]+))?",
+            "(?:https?://)?(?:www\\.)?simply-hentai\\.com/2-mangas(?:/sort-([^/?#]+))?(?:/page-(\\d+))?(?:\\?([^#]+))?",
+            "(?:https?://)?(?:www\\.)?simply-hentai\\.com/[^/?#]+/([^/?#]+)",
+            "(?:https?://)?(?:www\\.)?simply-hentai\\.com/language/([^/?#]+)(?:/sort-([^/?#]+))?(?:/page-(\\d+))?(?:\\?([^#]+))?",
+            "(?:https?://)?(?:www\\.)?simply-hentai\\.com/series/([^/?#]+)(?:/tag-([^/?#]+))?(?:/sort-([^/?#]+))?(?:/page-(\\d+))?(?:\\?([^#]+))?"
         ]
     },
     "sizebooru": {
         "domains": [
             "sizebooru.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?sizebooru\\.com/Details/(\\d+)",
+            "(?:https?://)?(?:www\\.)?sizebooru\\.com/Galleries/List/(\\d+)",
+            "(?:https?://)?(?:www\\.)?sizebooru\\.com/Profile/Favorites/([^/?#]+)",
+            "(?:https?://)?(?:www\\.)?sizebooru\\.com/Profile/Uploads/([^/?#]+)",
+            "(?:https?://)?(?:www\\.)?sizebooru\\.com/Search/([^/?#]+)"
         ]
     },
     "skeb": {
         "domains": [
             "skeb.jp"
+        ],
+        "url_patterns": [
+            "(?:https?://)?skeb\\.jp/@([^/?#]+)/?$",
+            "(?:https?://)?skeb\\.jp/@([^/?#]+)/following_creators",
+            "(?:https?://)?skeb\\.jp/@([^/?#]+)/sent[ _-]?requests",
+            "(?:https?://)?skeb\\.jp/@([^/?#]+)/works",
+            "(?:https?://)?skeb\\.jp/@([^/?#]+)/works/(\\d+)",
+            "(?:https?://)?skeb\\.jp/following_users",
+            "(?:https?://)?skeb\\.jp/search\\?q=([^&#]+)"
         ]
     },
     "slickpic": {
         "domains": [
             "user.slickpic.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?([\\w-]+)\\.slickpic\\.com(?:/gallery)?/?(?:$|[?#])",
+            "(?:https?://)?([\\w-]+)\\.slickpic\\.com/albums/([^/?#]+)"
         ]
     },
     "slideshare": {
         "domains": [
             "slideshare.net"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?slideshare\\.net/(?:mobile/)?([^/?#]+)/([^/?#]+)"
         ]
     },
     "smugmug": {
         "domains": [
             "user.smugmug.com"
+        ],
+        "url_patterns": [
+            "(?:smugmug:(?!album:)(?:https?://)?([^/]+)|(?:https?://)?([\\w-]+)\\.smugmug\\.com)((?:/[^/?#a-fh-mo-z][^/?#]*)*)/?$",
+            "(?:smugmug:(?!album:)(?:https?://)?([^/]+)|(?:https?://)?([\\w-]+)\\.smugmug\\.com)(?:/[^/?#]+)+/i-([^/?#-]+)",
+            "smugmug:album:([^:]+)$"
         ]
     },
     "snapchat": {
         "domains": [
             "snapchat.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?snapchat\\.com/(?:(?:@|add/)([^/\\?#]+)/)?spotlight/[^/\\?#]+",
+            "(?:https?://)?(?:www\\.)?snapchat\\.com/(?:@|add/)([^/\\?#]+)$",
+            "(?:https?://)?(?:www\\.)?snapchat\\.com/(?:@|add/)([^/\\?#]+)/(?:highlight/)?[^/\\?#]{20,}",
+            "(?:https?://)?(?:www\\.)?snapchat\\.com/(?:@|add/)([^/\\?#]+)/(?:stories|highlights)",
+            "(?:https?://)?(?:www\\.)?snapchat\\.com/(?:@|add/)([^/\\?#]+)/avatar",
+            "(?:https?://)?(?:www\\.)?snapchat\\.com/(?:@|add/)([^/\\?#]+)/spotlights"
         ]
     },
     "sofurry": {
         "domains": [
             "sofurry.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?sofurry\\.com/s/([^/?#]+)",
+            "(?:https?://)?(?:www\\.)?sofurry\\.com/u/([^/?#]+)/?(?:$|\\?|#)",
+            "(?:https?://)?(?:www\\.)?sofurry\\.com/u/([^/?#]+)/gallery(?:/?\\?([^#]+))?",
+            "(?:https?://)?(?:www\\.)?sofurry\\.com/u/([^/?#]+)/gallery/?\\?folder=([^&#]+)([^#]*)",
+            "(?:https?://)?(?:www\\.)?sofurry\\.com/u/([^/?#]+)/likes(?:/?\\?([^#]+))?"
         ]
     },
     "soundgasm": {
         "domains": [
             "soundgasm.net"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?soundgasm\\.net/u(?:ser)?/([^/?#]+)/([^/?#]+)",
+            "(?:https?://)?(?:www\\.)?soundgasm\\.net/u(?:ser)?/([^/?#]+)/?$"
         ]
     },
     "speakerdeck": {
         "domains": [
             "speakerdeck.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?speakerdeck\\.com/([^/?#]+)/([^/?#]+)"
         ]
     },
     "steamcommunity": {
         "domains": [
             "steamcommunity.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?steamcommunity.com/(id/[^/?#]+|profiles/\\d+)/((?:screenshot|image)s)(?:/?\\?([^#]+))?",
+            "(?:https?://)?(?:www\\.)?steamcommunity.com/app/(\\d+)/((?:screenshot|image)s)(?:/?\\?([^#]+))?",
+            "(?:https?://)?(?:www\\.)?steamcommunity.com/sharedfiles/filedetails/\\?id=(\\d+)"
         ]
     },
     "steamgriddb": {
         "domains": [
             "steamgriddb.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?steamgriddb\\.com/(game|collection)/(\\d+)/grids(?:/(\\d+))?",
+            "(?:https?://)?(?:www\\.)?steamgriddb\\.com/(game|collection)/(\\d+)/heroes(?:/(\\d+))?",
+            "(?:https?://)?(?:www\\.)?steamgriddb\\.com/(game|collection)/(\\d+)/icons(?:/(\\d+))?",
+            "(?:https?://)?(?:www\\.)?steamgriddb\\.com/(game|collection)/(\\d+)/logos(?:/(\\d+))?",
+            "(?:https?://)?(?:www\\.)?steamgriddb\\.com/(grid|hero|logo|icon)/(\\d+)"
         ]
     },
     "subscribestar": {
         "domains": [
             "subscribestar.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?subscribestar\\.(com|art|adult)/(?!posts/)([^/?#]+)(?:\\?([^#]+))?",
+            "(?:https?://)?(?:www\\.)?subscribestar\\.(com|art|adult)/posts/(\\d+)"
         ]
     },
     "sxypix": {
         "domains": [
             "sxypix.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?sxypix\\.com(/w/(\\w+))"
         ]
     },
     "tapas": {
         "domains": [
             "tapas.io"
+        ],
+        "url_patterns": [
+            "(?:https?://)?tapas\\.io/(?!series|episode)([^/?#]+)",
+            "(?:https?://)?tapas\\.io/episode/(\\d+)",
+            "(?:https?://)?tapas\\.io/series/([^/?#]+)"
         ]
     },
     "tcbscans": {
         "domains": [
             "tcbonepiecechapters.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:tcb(?:-backup\\.bihar-mirchi|scans)|(?:tcb)?onepiecechapters)\\.(?:com|me)(/chapters/\\d+/[^/?#]+)",
+            "(?:https?://)?(?:tcb(?:-backup\\.bihar-mirchi|scans)|(?:tcb)?onepiecechapters)\\.(?:com|me)(/mangas/\\d+/[^/?#]+)"
         ]
     },
     "telegraph": {
         "domains": [
             "telegra.ph"
+        ],
+        "url_patterns": [
+            "(?:https?://)(?:www\\.)??telegra\\.ph(/[^/?#]+)"
         ]
     },
     "tenor": {
         "domains": [
             "tenor.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?tenor\\.com/(?:\\w\\w(?:-\\w\\w)?/)?(?:users|official)/([^/?#]+)",
+            "(?:https?://)?tenor\\.com/(?:\\w\\w(?:-\\w\\w)?/)?search/([^/?#]+)",
+            "(?:https?://)?tenor\\.com/(?:\\w\\w(?:-\\w\\w)?/)?view/(?:[^/?#]*-)?(\\d+)"
         ]
     },
     "thefap": {
         "domains": [
             "thefap.net"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?thefap\\.net(/([^/?#]+)-(\\d+)/([^/?#]+)/i(\\d+))",
+            "(?:https?://)?(?:www\\.)?thefap\\.net/([^/?#]+)-(\\d+)"
         ]
     },
     "thehentaiworld": {
         "domains": [
             "thehentaiworld.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?thehentaiworld\\.com(/(?:video|(?:[\\w-]+-)?hentai-image)s/([^/?#]+))",
+            "(?:https?://)?(?:www\\.)?thehentaiworld\\.com/tag/([^/?#]+)"
         ]
     },
     "tiktok": {
         "domains": [
             "tiktok.com",
             "vm.tiktok.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:(?:v[mt]\\.)?tiktok\\.com|(?:www\\.)?tiktok\\.com/t)/(?!@)([^/?#]+)",
+            "(?:https?://)?(?:www\\.)?tiktokv?\\.com/(?:@([\\w_.-]*)|share)/(?:phot|vide)o/(\\d+)",
+            "(?:https?://)?(?:www\\.)?tiktokv?\\.com/@([\\w_.-]+)/?(?:$|\\?|#)",
+            "(?:https?://)?(?:www\\.)?tiktokv?\\.com/@([\\w_.-]+)/avatar",
+            "(?:https?://)?(?:www\\.)?tiktokv?\\.com/@([\\w_.-]+)/like[sd]",
+            "(?:https?://)?(?:www\\.)?tiktokv?\\.com/@([\\w_.-]+)/posts",
+            "(?:https?://)?(?:www\\.)?tiktokv?\\.com/@([\\w_.-]+)/reposts",
+            "(?:https?://)?(?:www\\.)?tiktokv?\\.com/@([\\w_.-]+)/saved",
+            "(?:https?://)?(?:www\\.)?tiktokv?\\.com/@([\\w_.-]+)/stories",
+            "(?:https?://)?(?:www\\.)?tiktokv?\\.com/following"
         ]
     },
     "tistory": {
@@ -1205,202 +2467,426 @@
             "cfile1.uf.tistory.com",
             "tistory.com",
             "user.tistory.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?!www\\.)([\\w-]+)\\.tistory\\.com/(?:$|\\?|#)",
+            "(?:https?://)?(?!www\\.)([\\w-]+)\\.tistory\\.com/(\\d+|entry/[^/?#]+)",
+            "(?:https?://)?(?:cfile\\d+\\.\\w+\\.(?:tistory\\.com|daum\\.net)/(?:original|image|attach|media)|t\\d+\\.daumcdn\\.net/cfile/tistory)/\\w+"
         ]
     },
     "tmohentai": {
         "domains": [
             "tmohentai.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?tmohentai\\.com/(?:contents|reader)/(\\w+)"
         ]
     },
     "topfaps": {
         "domains": [
             "topfaps.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?topfaps\\.com/(photo|video)/(\\d+)",
+            "(?:https?://)?(?:www\\.)?topfaps\\.com/model/([^/?#]+)(?:/?\\?([^#]+))?"
         ]
     },
     "toyhouse": {
         "domains": [
             "toyhou.se"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:(?:www\\.)?toyhou\\.se/(~images|\\d+\\.[\\w-]*(/\\d+\\.[\\w-]*)?)|f\\d+\\.toyhou\\.se/file/[^/?#]+/(?:image|watermark|thumbnail)s)/(\\d+)",
+            "(?:https?://)?(?:www\\.)?toyhou\\.se/([^/?#]+)/art",
+            "(?:https?://)?(?:www\\.)?toyhou\\.se/(\\d+\\.[\\w-]*)/(?:(\\d+\\.[\\w-]*)/)?gallery"
         ]
     },
     "tumblr": {
         "domains": [
             "tumblr.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?tumblr\\.com/search/([^/?#]+)(?:/([^/?#]+)(?:/([^/?#]+))?)?(?:/?\\?([^#]+))?",
+            "(?:tumblr:(?:https?://)?([^/]+)|(?:https?://)?(?:(?:www\\.)?tumblr\\.com/(?:blog/(?:view/)?)?([\\w:-]+)|([\\w-]+\\.tumblr\\.com)))(?:/archive)?/tagged/([^/?#]+)",
+            "(?:tumblr:(?:https?://)?([^/]+)|(?:https?://)?(?:(?:www\\.)?tumblr\\.com/(?:blog/(?:view/)?)?([\\w:-]+)|([\\w-]+\\.tumblr\\.com)))(?:/page/\\d+|/archive)?/?$",
+            "(?:tumblr:(?:https?://)?([^/]+)|(?:https?://)?(?:(?:www\\.)?tumblr\\.com/(?:blog/(?:view/)?)?([\\w:-]+)|([\\w-]+\\.tumblr\\.com)))/(?:post/|image/)?(\\d+)",
+            "(?:tumblr:(?:https?://)?([^/]+)|(?:https?://)?(?:(?:www\\.)?tumblr\\.com/(?:blog/(?:view/)?)?([\\w:-]+)|([\\w-]+\\.tumblr\\.com)))/day/(\\d\\d\\d\\d/\\d\\d/\\d\\d)",
+            "(?:tumblr:(?:https?://)?([^/]+)|(?:https?://)?(?:(?:www\\.)?tumblr\\.com/(?:blog/(?:view/)?)?([\\w:-]+)|([\\w-]+\\.tumblr\\.com)))/followers",
+            "(?:tumblr:(?:https?://)?([^/]+)|(?:https?://)?(?:(?:www\\.)?tumblr\\.com/(?:blog/(?:view/)?)?([\\w:-]+)|([\\w-]+\\.tumblr\\.com)))/following",
+            "(?:tumblr:(?:https?://)?([^/]+)|(?:https?://)?(?:(?:www\\.)?tumblr\\.com/(?:blog/(?:view/)?)?([\\w:-]+)|([\\w-]+\\.tumblr\\.com)))/likes"
         ]
     },
     "tumblrgallery": {
         "domains": [
             "tumblrgallery.xyz"
+        ],
+        "url_patterns": [
+            "(?:https?://)?tumblrgallery\\.xyz(/post/(\\d+)\\.html)",
+            "(?:https?://)?tumblrgallery\\.xyz(/s\\.php\\?q=([^&#]+))",
+            "(?:https?://)?tumblrgallery\\.xyz(/tumblrblog/gallery/(\\d+)\\.html)"
         ]
     },
     "tungsten": {
         "domains": [
             "tungsten.run"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?tungsten\\.run/model/(\\w+)(?:/?\\?model_version=(\\w+))?",
+            "(?:https?://)?(?:www\\.)?tungsten\\.run/post/(\\w+)",
+            "(?:https?://)?(?:www\\.)?tungsten\\.run/user/([^/?#]+)(?:/posts)?/?(?:\\?([^#]+))?"
         ]
     },
     "turbo": {
         "domains": [
             "turbo.cr"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:(?:www\\.)?turbo(?:vid)?\\.cr|saint\\d*\\.(?:su|pk|cr|to))/(?:embe)?[dv]/([^/?#]+)",
+            "(?:https?://)?(?:(?:www\\.)?turbo(?:vid)?\\.cr|saint\\d*\\.(?:su|pk|cr|to))/a/([^/?#]+)"
         ]
     },
     "turboimagehost": {
         "domains": [
             "turboimagehost.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?((?:www\\.)?turboimagehost\\.com/album/(\\d+)/([^/?#]*))",
+            "(?:https?://)?((?:www\\.)?turboimagehost\\.com/p/(\\d+)/[^/?#]+\\.html)"
         ]
     },
     "tw6": {
         "domains": [
             "tw6.jp"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?tw6\\.jp/gallery/?\\?id=(\\d+)",
+            "(?:https?://)?(?:www\\.)?tw6\\.jp/gallery/master/?\\?master_id=(\\d+)",
+            "(?:https?://)?(?:www\\.)?tw6\\.jp/gallery/search/?\\?([^#]+)"
         ]
     },
     "twibooru": {
         "domains": [
             "twibooru.org"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?twibooru\\.org/(?:search/?\\?([^#]+)|tags/([^/?#]+))",
+            "(?:https?://)?(?:www\\.)?twibooru\\.org/(\\d+)",
+            "(?:https?://)?(?:www\\.)?twibooru\\.org/galleries/(\\d+)"
         ]
     },
     "twitter": {
         "domains": [
             "pbs.twimg.com",
             "x.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.|mobile\\.)?(?:(?:[fv]x)?twitter|(?:fix(?:up|v))?x)\\.com/(?:([^/?#]+)/?(?:$|\\?|#)|i(?:/user/|ntent/user\\?user_id=)(\\d+))",
+            "(?:https?://)?(?:www\\.|mobile\\.)?(?:(?:[fv]x)?twitter|(?:fix(?:up|v))?x)\\.com/(?:[^/?#]+|i/web)/status/(\\d+)/quotes",
+            "(?:https?://)?(?:www\\.|mobile\\.)?(?:(?:[fv]x)?twitter|(?:fix(?:up|v))?x)\\.com/(?:notifications|i/timeline())",
+            "(?:https?://)?(?:www\\.|mobile\\.)?(?:(?:[fv]x)?twitter|(?:fix(?:up|v))?x)\\.com/([^/?#]+)/(?:with_)?replies(?!\\w)",
+            "(?:https?://)?(?:www\\.|mobile\\.)?(?:(?:[fv]x)?twitter|(?:fix(?:up|v))?x)\\.com/([^/?#]+)/(all|tweets|posts)(?!\\w)",
+            "(?:https?://)?(?:www\\.|mobile\\.)?(?:(?:[fv]x)?twitter|(?:fix(?:up|v))?x)\\.com/([^/?#]+)/(verified_)?followers(_you_follow)?(?!\\w)",
+            "(?:https?://)?(?:www\\.|mobile\\.)?(?:(?:[fv]x)?twitter|(?:fix(?:up|v))?x)\\.com/([^/?#]+)/articles(?!\\w)",
+            "(?:https?://)?(?:www\\.|mobile\\.)?(?:(?:[fv]x)?twitter|(?:fix(?:up|v))?x)\\.com/([^/?#]+)/communities/?$",
+            "(?:https?://)?(?:www\\.|mobile\\.)?(?:(?:[fv]x)?twitter|(?:fix(?:up|v))?x)\\.com/([^/?#]+)/following(?!\\w)",
+            "(?:https?://)?(?:www\\.|mobile\\.)?(?:(?:[fv]x)?twitter|(?:fix(?:up|v))?x)\\.com/([^/?#]+)/header_photo",
+            "(?:https?://)?(?:www\\.|mobile\\.)?(?:(?:[fv]x)?twitter|(?:fix(?:up|v))?x)\\.com/([^/?#]+)/highlights(?!\\w)",
+            "(?:https?://)?(?:www\\.|mobile\\.)?(?:(?:[fv]x)?twitter|(?:fix(?:up|v))?x)\\.com/([^/?#]+)/info",
+            "(?:https?://)?(?:www\\.|mobile\\.)?(?:(?:[fv]x)?twitter|(?:fix(?:up|v))?x)\\.com/([^/?#]+)/media(?:/?\\?filter=([^&#]+))?(?!\\w)",
+            "(?:https?://)?(?:www\\.|mobile\\.)?(?:(?:[fv]x)?twitter|(?:fix(?:up|v))?x)\\.com/([^/?#]+)/photo",
+            "(?:https?://)?(?:www\\.|mobile\\.)?(?:(?:[fv]x)?twitter|(?:fix(?:up|v))?x)\\.com/([^/?#]+)/reposts(?!\\w)",
+            "(?:https?://)?(?:www\\.|mobile\\.)?(?:(?:[fv]x)?twitter|(?:fix(?:up|v))?x)\\.com/([^/?#]+)/timeline(?!\\w)",
+            "(?:https?://)?(?:www\\.|mobile\\.)?(?:(?:[fv]x)?twitter|(?:fix(?:up|v))?x)\\.com/([^/?#]+|i/web)/status/(\\d+)/?(?:$|\\?|#|photo/|video/)",
+            "(?:https?://)?(?:www\\.|mobile\\.)?(?:(?:[fv]x)?twitter|(?:fix(?:up|v))?x)\\.com/(i/history|[^/?#]+)/likes(?!\\w)",
+            "(?:https?://)?(?:www\\.|mobile\\.)?(?:(?:[fv]x)?twitter|(?:fix(?:up|v))?x)\\.com/hashtag/([^/?#]+)",
+            "(?:https?://)?(?:www\\.|mobile\\.)?(?:(?:[fv]x)?twitter|(?:fix(?:up|v))?x)\\.com/home(?:/fo(?:llowing|r[-_ ]?you()))?/?$",
+            "(?:https?://)?(?:www\\.|mobile\\.)?(?:(?:[fv]x)?twitter|(?:fix(?:up|v))?x)\\.com/i/(?:history(?:/bookmarks(?:/(\\d+))?)?|bookmarks)/?$",
+            "(?:https?://)?(?:www\\.|mobile\\.)?(?:(?:[fv]x)?twitter|(?:fix(?:up|v))?x)\\.com/i/communities/(\\d+)",
+            "(?:https?://)?(?:www\\.|mobile\\.)?(?:(?:[fv]x)?twitter|(?:fix(?:up|v))?x)\\.com/i/events/(\\d+)",
+            "(?:https?://)?(?:www\\.|mobile\\.)?(?:(?:[fv]x)?twitter|(?:fix(?:up|v))?x)\\.com/i/lists/(\\d+)/?$",
+            "(?:https?://)?(?:www\\.|mobile\\.)?(?:(?:[fv]x)?twitter|(?:fix(?:up|v))?x)\\.com/i/lists/(\\d+)/members",
+            "(?:https?://)?(?:www\\.|mobile\\.)?(?:(?:[fv]x)?twitter|(?:fix(?:up|v))?x)\\.com/search/?\\?([^#]+)",
+            "https?://pbs\\.twimg\\.com/media/([\\w-]+)(?:\\?format=|\\.)(\\w+)"
         ]
     },
     "unsplash": {
         "domains": [
             "unsplash.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?unsplash\\.com/@(\\w+)/?$",
+            "(?:https?://)?unsplash\\.com/@(\\w+)/likes",
+            "(?:https?://)?unsplash\\.com/collections/([^/?#]+)(?:/([^/?#]+))?",
+            "(?:https?://)?unsplash\\.com/photos/([^/?#]+)",
+            "(?:https?://)?unsplash\\.com/s/photos/([^/?#]+)(?:\\?([^#]+))?"
         ]
     },
     "uploadir": {
         "domains": [
             "uploadir.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?uploadir\\.com/(?:user/)?u(?:ploads)?/([^/?#]+)"
         ]
     },
     "urlgalleries": {
         "domains": [
             "urlgalleries.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:\\w+\\.)?urlgalleries\\.com/([^/?#]+)/(\\d+)(/[^/?#]+)?"
         ]
     },
     "vanillarock": {
         "domains": [
             "vanilla-rock.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?vanilla-rock\\.com(/(?!category/|tag/)[^/?#]+)/?$",
+            "(?:https?://)?(?:www\\.)?vanilla-rock\\.com(/(?:tag|category)/[^?#]+)"
         ]
     },
     "vanlifetrader": {
         "domains": [
             "vanlifetrader.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?vanlifetrader\\.com/explore",
+            "(?:https?://)?(?:www\\.)?vanlifetrader\\.com/listing/([^/?#]+)"
         ]
     },
     "vipergirls": {
         "domains": [
             "vipergirls.to"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?(?:viper(?:(?:girls)?\\.to|bb\\.rocks|kats\\.eu|ohilia\\.art|proxy\\.org|vault\\.link)|planetviper\\.club)/threads/(\\d+)(?:-[^/?#]+)?(/page\\d+)?(?:$|#|\\?(?!p=))",
+            "(?:https?://)?(?:www\\.)?(?:viper(?:(?:girls)?\\.to|bb\\.rocks|kats\\.eu|ohilia\\.art|proxy\\.org|vault\\.link)|planetviper\\.club)/threads/(\\d+)(?:-[^/?#]+)?\\?p=\\d+[^#]*#post(\\d+)"
         ]
     },
     "vipr": {
         "domains": [
             "vipr.im"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(vipr\\.im/(\\w+))"
         ]
     },
     "vk": {
         "domains": [
             "vk.com"
+        ],
+        "url_patterns": [
+            "(?:https://)?(?:www\\.|m\\.)?vk\\.(com|ru)/(?:(?:albums|photos|id)(-?\\d+)|(?!(?:album|tag|wall)-?\\d+_?)([^/?#]+))",
+            "(?:https://)?(?:www\\.|m\\.)?vk\\.(com|ru)/album(-?\\d+)_(\\d+)$",
+            "(?:https://)?(?:www\\.|m\\.)?vk\\.(com|ru)/tag(-?\\d+)$",
+            "(?:https://)?(?:www\\.|m\\.)?vk\\.(com|ru)/wall(-?\\d+)_(\\d+)"
         ]
     },
     "vsco": {
         "domains": [
             "vsco.co"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?vsco\\.co/([^/?#]+)/(?:gallery|images)",
+            "(?:https?://)?(?:www\\.)?vsco\\.co/([^/?#]+)/?$",
+            "(?:https?://)?(?:www\\.)?vsco\\.co/([^/?#]+)/avatar",
+            "(?:https?://)?(?:www\\.)?vsco\\.co/([^/?#]+)/collection",
+            "(?:https?://)?(?:www\\.)?vsco\\.co/([^/?#]+)/media/([0-9a-fA-F]+)",
+            "(?:https?://)?(?:www\\.)?vsco\\.co/([^/?#]+)/spaces",
+            "(?:https?://)?(?:www\\.)?vsco\\.co/([^/?#]+)/video/([^/?#]+)",
+            "(?:https?://)?(?:www\\.)?vsco\\.co/spaces/([^/?#]+)"
         ]
     },
     "wallhaven": {
         "domains": [
             "wallhaven.cc"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:wallhaven\\.cc/w/|whvn\\.cc/|w\\.wallhaven\\.cc/[a-z]+/\\w\\w/wallhaven-)(\\w+)",
+            "(?:https?://)?wallhaven\\.cc/search(?:/?\\?([^#]+))?",
+            "(?:https?://)?wallhaven\\.cc/user/([^/?#]+)/?$",
+            "(?:https?://)?wallhaven\\.cc/user/([^/?#]+)/favorites/(\\d+)",
+            "(?:https?://)?wallhaven\\.cc/user/([^/?#]+)/favorites/?$",
+            "(?:https?://)?wallhaven\\.cc/user/([^/?#]+)/uploads"
         ]
     },
     "wallpapercave": {
         "domains": [
             "wallpapercave.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?wallpapercave\\.com/"
         ]
     },
     "warosu": {
         "domains": [
             "warosu.org"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?warosu\\.org/([^/]+)/thread/(\\d+)"
         ]
     },
     "weasyl": {
         "domains": [
             "weasyl.com"
+        ],
+        "url_patterns": [
+            "(?:https://)?(?:www\\.)?weasyl.com/(?:~[\\w~-]+/submissions|submission|view)/(\\d+)",
+            "(?:https://)?(?:www\\.)?weasyl.com/(?:~|submissions/)([\\w~-]+)/?$",
+            "(?:https://)?(?:www\\.)?weasyl.com/favorites(?:\\?userid=(\\d+)|/([^/?#]+))",
+            "(?:https://)?(?:www\\.)?weasyl.com/journal/(\\d+)",
+            "(?:https://)?(?:www\\.)?weasyl.com/journals/([\\w~-]+)",
+            "(?:https://)?(?:www\\.)?weasyl.com/submissions/([\\w~-]+)\\?folderid=(\\d+)"
         ]
     },
     "webmshare": {
         "domains": [
             "webmshare.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:s\\d+\\.)?webmshare\\.com/(?:play/|download-webm/)?(\\w{3,})",
+            "(?:https?://)?webmshare\\.com/results\\?q=([^&#]+)"
         ]
     },
     "webtoons": {
         "domains": [
             "webtoons.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?webtoons\\.com/(([^/?#]+)/([^/?#]+)/([^/?#]+))/list\\?([^#]+)",
+            "(?:https?://)?(?:www\\.)?webtoons\\.com/(([^/?#]+)/([^/?#]+)/([^/?#]+)/[^/?#]+)/viewer\\?([^#'\\\"]+)",
+            "(?:https?://)?(?:www\\.)?webtoons\\.com/p/community/([^/?#]+)/u/([^/?#]+)"
         ]
     },
     "weebcentral": {
         "domains": [
             "weebcentral.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?weebcentral\\.com(/chapters/(\\w+))",
+            "(?:https?://)?(?:www\\.)?weebcentral\\.com/series/(\\w+)"
         ]
     },
     "weibo": {
         "domains": [
             "weibo.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.|m\\.)?weibo\\.c(?:om|n)/(?:(u|n|p(?:rofile)?)/)?([^/?#]+)(?:/home)?(?:$|#)",
+            "(?:https?://)?(?:www\\.|m\\.)?weibo\\.c(?:om|n)/(?:(u|n|p(?:rofile)?)/)?([^/?#]+)(?:/home)?\\?tabtype=album(?:[:_-]([^&#]+))?",
+            "(?:https?://)?(?:www\\.|m\\.)?weibo\\.c(?:om|n)/(?:(u|n|p(?:rofile)?)/)?([^/?#]+)(?:/home)?\\?tabtype=article",
+            "(?:https?://)?(?:www\\.|m\\.)?weibo\\.c(?:om|n)/(?:(u|n|p(?:rofile)?)/)?([^/?#]+)(?:/home)?\\?tabtype=feed",
+            "(?:https?://)?(?:www\\.|m\\.)?weibo\\.c(?:om|n)/(?:(u|n|p(?:rofile)?)/)?([^/?#]+)(?:/home)?\\?tabtype=home",
+            "(?:https?://)?(?:www\\.|m\\.)?weibo\\.c(?:om|n)/(?:(u|n|p(?:rofile)?)/)?([^/?#]+)(?:/home)?\\?tabtype=newVideo",
+            "(?:https?://)?(?:www\\.|m\\.)?weibo\\.c(?:om|n)/(?:(u|n|p(?:rofile)?)/)?([^/?#]+)(?:/home)?\\?tabtype=video",
+            "(?:https?://)?(?:www\\.|m\\.)?weibo\\.c(?:om|n)/(detail|status|\\d+)/(\\w+)"
         ]
     },
     "whitekitten": {
         "domains": [
             "whitekitten.art"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?whitekitten\\.art/?(?:\\?([^#]*))?$",
+            "(?:https?://)?(?:www\\.)?whitekitten\\.art/posts/(\\d+)"
         ]
     },
     "whyp": {
         "domains": [
             "whyp.it"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?whyp\\.it/collections/(?:([^/?#]+-\\w+)|(\\d+)(?:/[^/?#]+)?)/?(?:\\?([^#]+))?",
+            "(?:https?://)?(?:www\\.)?whyp\\.it/tracks/(?:([^/?#]+-\\w+)|(\\d+)(?:/[^/?#]+)?)/?(?:\\?([^#]+))?",
+            "(?:https?://)?(?:www\\.)?whyp\\.it/users/(?:([^/?#]+-\\w+)|(\\d+)(?:/[^/?#]+)?)/?(?:\\?([^#]+))?"
         ]
     },
     "wikiart": {
         "domains": [
             "wikiart.org"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?wikiart\\.org/([a-z]+)/(?!(?:paintings|artists)-by-)([\\w-]+)/([\\w-]+)",
+            "(?:https?://)?(?:www\\.)?wikiart\\.org/([a-z]+)/(?!\\w+-by-)([\\w-]+)/?$",
+            "(?:https?://)?(?:www\\.)?wikiart\\.org/([a-z]+)/artists-by-([\\w-]+)/([\\w-]+)",
+            "(?:https?://)?(?:www\\.)?wikiart\\.org/([a-z]+)/paintings-by-([\\w-]+)/([\\w-]+)"
         ]
     },
     "wikifeet": {
         "domains": [
             "wikifeet.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)(?:(?:www\\.)?wikifeetx?|men\\.wikifeet)\\.com/([^/?#]+)"
         ]
     },
     "xasiat": {
         "domains": [
             "xasiat.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?xasiat\\.com((?:/(fr|ja))?/(albums/)?categories/[^/?#]+)",
+            "(?:https?://)?(?:www\\.)?xasiat\\.com((?:/(fr|ja))?/(albums/)?models/[^/?#]+)",
+            "(?:https?://)?(?:www\\.)?xasiat\\.com((?:/(fr|ja))?/(albums/)?tags/[^/?#]+)",
+            "(?:https?://)?(?:www\\.)?xasiat\\.com((?:/(fr|ja))?/(search/))([^/?#]+)",
+            "(?:https?://)?(?:www\\.)?xasiat\\.com((?:/(fr|ja))?/albums/(\\d+)/[^/?#]+)",
+            "(?:https?://)?(?:www\\.)?xasiat\\.com((?:/(fr|ja))?/videos/(\\d+)/[^/?#]+)"
         ]
     },
     "xfolio": {
         "domains": [
             "xfolio.jp"
+        ],
+        "url_patterns": [
+            "(?:https?://)?xfolio\\.jp(?:/[^/?#]+)?/portfolio/([^/?#]+)(?:/works)?/?(?:$|\\?|#)",
+            "(?:https?://)?xfolio\\.jp(?:/[^/?#]+)?/portfolio/([^/?#]+)/series/(\\d+)",
+            "(?:https?://)?xfolio\\.jp(?:/[^/?#]+)?/portfolio/([^/?#]+)/works/(\\d+)"
         ]
     },
     "xhamster": {
         "domains": [
             "xhamster.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?((?:[\\w-]+\\.)?xhamster(?:\\d?\\.(?:com|one|desi)|\\.porncache\\.net))(/photos/gallery/[^/?#]+)",
+            "(?:https?://)?((?:[\\w-]+\\.)?xhamster(?:\\d?\\.(?:com|one|desi)|\\.porncache\\.net))/users/([^/?#]+)(?:/photos)?/?(?:$|[?#])"
         ]
     },
     "xvideos": {
         "domains": [
             "xvideos.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?xvideos\\.com/(?:profiles|(?:amateur-|model-)?channels)/([^/?#]+)/?(?:#.*)?$",
+            "(?:https?://)?(?:www\\.)?xvideos\\.com/(?:profiles|(?:amateur-|model-)?channels)/([^/?#]+)/photos/(\\d+)"
         ]
     },
     "yiffverse": {
         "domains": [
             "yiffverse.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?yiffverse\\.com/(?:tag/([^/?#]+))?(?:/?\\?([^#]+))?(?:$|#)",
+            "(?:https?://)?(?:www\\.)?yiffverse\\.com/playlist/(\\d+)",
+            "(?:https?://)?(?:www\\.)?yiffverse\\.com/post/(\\d+)"
         ]
     },
     "yourlesbians": {
         "domains": [
             "yourlesbians.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?yourlesbians\\.com(/album/([^/?#]+)/?)"
         ]
     },
     "zerochan": {
         "domains": [
             "zerochan.net"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?zerochan\\.net/(?!\\d+$)([^?#]+)/?(?:\\?([^#]+))?",
+            "(?:https?://)?(?:www\\.)?zerochan\\.net/(\\d+)"
         ]
     }
 }
