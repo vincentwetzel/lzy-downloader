@@ -13,6 +13,7 @@
 #include <QRegularExpression>
 #include <QTimer>
 #include <QVariantList>
+#include <algorithm>
 #include <chrono>
 #include <utility>
 
@@ -296,6 +297,16 @@ void YtDlpWorker::onProcessFinished(int exitCode, QProcess::ExitStatus exitStatu
         }
 
         if (!m_errorLines.isEmpty()) {
+            const QStringList errorLines = m_errorLines.lines();
+            const bool unavailableStatusResponse = std::any_of(
+                errorLines.cbegin(), errorLines.cend(), [](const QString &line) {
+                    return line.contains(QStringLiteral("not available"), Qt::CaseInsensitive)
+                           && line.contains(QStringLiteral("status code"), Qt::CaseInsensitive);
+                });
+            if (unavailableStatusResponse) {
+                appendMessage(tr("The site reported that this item is unavailable. This may be temporary, or the item may be restricted or removed. "
+                                 "Check that it opens in your browser, then retry. If it keeps failing, check for a yt-dlp update."));
+            }
             appendErrorPreview(m_errorLines.lines());
         } else {
             // Fallback: Use the last few lines of general output if no ERROR: lines were captured

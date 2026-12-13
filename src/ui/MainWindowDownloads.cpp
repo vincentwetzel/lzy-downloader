@@ -340,8 +340,13 @@ void MainWindow::onYtDlpErrorPopup(const QString &id, const QString &errorType, 
     const QString url = itemData.value(QStringLiteral("url")).toString();
     const QVariantMap requestOptions = itemData.value(QStringLiteral("options")).toMap();
     const bool nonInteractive = m_nonInteractiveLaunch || MainWindowHelpers::isNonInteractiveRequest(requestOptions);
+    QString clearUserMessage = userMessage;
+    if (errorType == QStringLiteral("unavailable")) {
+        clearUserMessage = tr("The site reported that this item is unavailable. This may be temporary, or the item may be restricted or removed. "
+                              "Check that it opens in your browser, then retry. If it keeps failing, check for a yt-dlp update.");
+    }
     const QString urlHtml = url.isEmpty() ? QString() : QStringLiteral("<br><br><a href=\"%1\">%1</a>").arg(url.toHtmlEscaped());
-    const QString richUserMessage = userMessage.toHtmlEscaped().replace(QStringLiteral("\n"), QStringLiteral("<br>"));
+    const QString richUserMessage = clearUserMessage.toHtmlEscaped().replace(QStringLiteral("\n"), QStringLiteral("<br>"));
 
     QString cleanError = rawError;
     if (cleanError.startsWith(QStringLiteral("ERROR: "))) {
@@ -404,7 +409,7 @@ void MainWindow::onYtDlpErrorPopup(const QString &id, const QString &errorType, 
         }
     } else {
         if (nonInteractive) {
-            QString diagnostic = userMessage.trimmed();
+            QString diagnostic = clearUserMessage.trimmed();
             if (!cleanError.trimmed().isEmpty() && diagnostic != cleanError.trimmed()) {
                 if (!diagnostic.isEmpty()) {
                     diagnostic += QLatin1Char('\n');

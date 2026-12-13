@@ -265,6 +265,11 @@ only the sections relevant to the change.
   device`, errno/ENOSPC 28, and FFmpeg `-28` are terminal before metadata
   embedding. Recoverable non-zero exits retain a visible “Completed with
   warnings” state; optional impersonation warnings are recommendations.
+  Generic unavailable errors explain that the response may be temporary or
+  reflect restricted/removed content, recommend checking browser access and
+  retrying, and retain the extractor diagnostic for details. Status-code
+  failures include the same guidance in the failed queue row and non-interactive
+  result.
 - `[RateLimit]` diagnostics log the configured shared preset, its effective cap
   in bytes per second (or `unlimited`), and whether the local proxy is active
   at startup and whenever that state changes. Unchanged settings are not logged

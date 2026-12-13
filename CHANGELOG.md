@@ -9,6 +9,10 @@ Older historical changelogs (pre-v1.1.25) can be found in [docs/CHANGELOG_ARCHIV
 
 ## Unreleased
 
+- **Unavailable-media errors:** Explain that an extractor's unavailable response
+  may be temporary or reflect restricted/removed content, suggest checking
+  browser access and retrying, and retain the raw diagnostic for details.
+
 ## [1.2.69] - 2026-12-10
 
 - **Thumbnail caching:** Save remote thumbnails to the app cache asynchronously
