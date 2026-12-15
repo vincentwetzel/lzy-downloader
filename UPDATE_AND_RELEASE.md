@@ -132,8 +132,8 @@ implementation. Use `docs/SPEC.md` as the smoke-test contract, especially for
 playlist fallback, cookie/aria2c recovery, media diagnostics, normalized
 duplicate identity, replacement safety, audio-aware progress, thumbnail
 remuxing, and compact one-bar rows. Also verify quiet native transfers recover
-sizes from `formats`/`.part` data and Discord aggregate progress survives
-video/audio handoff, and queue/history snapshots remain responsive while the
+sizes from `formats`/`.part` data, Discord aggregate progress survives video/audio
+handoff and stays below 100% until manager finalization, and queue/history snapshots remain responsive while the
 latest state is flushed during shutdown.
 
 ### Step 0: Confirm the release checkout
@@ -455,6 +455,7 @@ https://github.com/vincentwetzel/lzy-downloader/releases:
 - [ ] Log retention verified (startup cleanup keeps only the 5 most recent logs)
 - [ ] Temporary-root reconciliation verified (orphan UUID folders are removed asynchronously while stopped/failed IDs, symlinks, non-UUID folders, and the shared root are preserved)
 - [ ] aria2c recovery verified (transient exit codes or a missing expected temporary media output fall back once to native yt-dlp, stale `.info.json` sidecars are removed, and `.part` files remain)
+- [ ] Livestream skipped-fragment warnings with a non-empty final media file still reach sorting/finalization; empty or invalid outputs remain failed, and Discord remains at “Finalizing” until the manager's terminal result
 - [ ] GitHub release published with Windows installer, Linux AppImage, and both macOS DMG assets
 - [ ] `release-*` trigger tag pushed and the `Build and Release` GitHub Actions workflow attached all platform assets to its generated `vMAJOR.MINOR.PATCH.BUILD` release
 - [ ] Browser companion registration verified with the exact production extension ID on Windows, Linux, and macOS; Linux AppImage registration uses a persistent wrapper

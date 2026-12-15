@@ -61,7 +61,7 @@ protected: // Changed from private for testing
     /** Returns whether one output line proves that the media transfer is unusable. */
     bool isIncompleteMediaDiagnosticLine(const QString &line) const;
     /** Checks retained worker diagnostics before allowing a non-zero exit to finalize. */
-    bool hasFatalDownloadDiagnostic() const;
+    bool hasFatalDownloadDiagnostic(bool allowRecoveredLiveFragmentErrors = false) const;
     /** Checks whether retained diagnostics specifically identify incomplete media. */
     bool hasIncompleteMediaDiagnostic() const;
     /** Retries once when the app-managed rate-limit proxy drops its client connection. */

@@ -106,14 +106,25 @@ bool YtDlpWorker::isIncompleteMediaDiagnosticLine(const QString &line) const
     return false;
 }
 
-bool YtDlpWorker::hasFatalDownloadDiagnostic() const
+bool YtDlpWorker::hasFatalDownloadDiagnostic(bool allowRecoveredLiveFragmentErrors) const
 {
-    const auto matches = [](const QString &line) {
-        return fatalDownloadRegex().match(line).hasMatch();
+    const auto recoveredFragmentError = [allowRecoveredLiveFragmentErrors](const QString &line) {
+        return allowRecoveredLiveFragmentErrors
+               && (line.contains(QStringLiteral("Did not get any data blocks"), Qt::CaseInsensitive)
+                   || line.contains(QStringLiteral("fragment not found; Skipping fragment"), Qt::CaseInsensitive));
     };
-    return anyDiagnosticMatches(m_errorLines.lines(), matches) || anyDiagnosticMatches(m_allOutputLines.lines(), [this](const QString &line) {
-        return isIncompleteMediaDiagnosticLine(line);
-    });
+    const auto hasFatal = [&recoveredFragmentError](const QStringList &lines) {
+        return anyDiagnosticMatches(lines, [&recoveredFragmentError](const QString &line) {
+            return !recoveredFragmentError(line) && fatalDownloadRegex().match(line).hasMatch();
+        });
+    };
+    const auto hasIncomplete = [this, &recoveredFragmentError](const QStringList &lines) {
+        return anyDiagnosticMatches(lines, [this, &recoveredFragmentError](const QString &line) {
+            return !recoveredFragmentError(line) && isIncompleteMediaDiagnosticLine(line);
+        });
+    };
+    return hasFatal(m_errorLines.lines()) || hasFatal(m_allOutputLines.lines())
+           || hasIncomplete(m_errorLines.lines()) || hasIncomplete(m_allOutputLines.lines());
 }
 
 bool YtDlpWorker::hasIncompleteMediaDiagnostic() const

@@ -259,8 +259,10 @@ only the sections relevant to the change.
   auxiliary files or unknown-size livestreams; auxiliary
   thumbnails/subtitles/metadata must not replace main-media progress.
 - Buffer process bytes until complete UTF-8 lines and retain a bounded
-  diagnostic tail. A final path is not proof of valid media. Missing fragments,
-  empty data blocks, invalid headers/containers, invalid-input FFmpeg errors,
+  diagnostic tail. A final path is not proof of valid media. For live downloads,
+  yt-dlp's skipped-fragment and empty-data-block diagnostics become completion
+  warnings only when a non-empty final media file exists; retain and finalize it.
+  Invalid headers/containers, invalid-input FFmpeg errors,
   critical unavailable/private/removed/policy diagnostics, `No space left on
   device`, errno/ENOSPC 28, and FFmpeg `-28` are terminal before metadata
   embedding. Recoverable non-zero exits retain a visible “Completed with

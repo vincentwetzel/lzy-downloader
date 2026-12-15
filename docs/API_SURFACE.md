@@ -238,7 +238,9 @@ port is `8765` and the active value is published in `api_port.txt`.
   `cookie_file`; it is passed to yt-dlp as `--cookies` and removed when the
   job reaches a terminal/removal path.
   Webhook payloads may include `overall_progress` for multi-stream jobs and
-  retain terminal completion/cancellation state for bridge consumers.
+  retain terminal completion/cancellation state for bridge consumers. Worker
+  progress at 100% is intermediate; consumers should wait for the manager's
+  terminal `Completed` or `Failed` status before presenting a final result.
 
 ### Browser native-messaging host
 

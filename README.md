@@ -98,7 +98,7 @@ input are reported as incomplete-transfer failures before metadata embedding.
 - 📈 **Transfer progress recovery** — Downloads recover stream sizes from yt-dlp format metadata and use native yt-dlp/aria2 progress output without trusting misleading logical `.part`-file lengths
 - ⚡ **Responsive processing** — Downloader workers, metadata embedding, finalization, thumbnail loading, temporary-file checks, and history/queue-backup writes stay off the GUI thread; row rendering coalesces high-frequency progress updates
 - 📊 **Single-bar progress display** — Active download rows keep progress focused on the current transfer or processing stage without a secondary aggregate bar
-- 🤖 **Stable Discord progress** — The bridge uses backend aggregate progress for multi-stream jobs so Discord percentages do not reset during video/audio handoff
+- 🤖 **Stable Discord progress** — The bridge uses backend aggregate progress for multi-stream jobs, shows finalization below 100%, and marks completion only after the manager finishes post-processing and moving the file
 - 🧱 **Safe destination replacement** — Intentional re-downloads preserve the existing completed file until the verified replacement is in place; failed replacements leave the old file recoverable
 
 ## Installation

@@ -9,6 +9,12 @@ Older historical changelogs (pre-v1.1.25) can be found in [docs/CHANGELOG_ARCHIV
 
 ## Unreleased
 
+## [1.2.70] - 2026-12-15
+
+- **Livestream finalization:** Allow live downloads with skipped or empty
+  fragments to finalize when yt-dlp produced a non-empty final media file, and
+  report the fragment issue as a completion warning. Avoid waiting for a
+  scheduled-live prompt after a waited download has already ended.
 - **Unavailable-media errors:** Explain that an extractor's unavailable response
   may be temporary or reflect restricted/removed content, suggest checking
   browser access and retrying, and retain the raw diagnostic for details.

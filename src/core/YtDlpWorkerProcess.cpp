@@ -46,12 +46,19 @@ void YtDlpWorker::onProcessFinished(int exitCode, QProcess::ExitStatus exitStatu
 
     m_finishEmitted = true;
     const bool normalExit = (exitStatus == QProcess::NormalExit);
-    const bool capturedFinalFileExists = !m_finalFilename.isEmpty() && QFile::exists(m_finalFilename);
+    const QFileInfo capturedFinalFile(m_finalFilename);
+    const bool capturedFinalFileExists = !m_finalFilename.isEmpty() && capturedFinalFile.exists();
+    const bool capturedFinalFileIsNonEmpty = capturedFinalFileExists && capturedFinalFile.size() > 0;
 
     // A printed final path is not sufficient evidence of a usable file. yt-dlp
     // can print that path after producing a partial stream, and FFmpeg may then
     // report an invalid container while trying to repair it.
-    const bool hasFatalDiagnostic = hasFatalDownloadDiagnostic();
+    const bool liveDownload = m_args.contains(QStringLiteral("--wait-for-video"))
+                              || m_args.contains(QStringLiteral("--live-from-start"));
+    const bool allowRecoveredLiveFragmentErrors = liveDownload && capturedFinalFileIsNonEmpty;
+    const bool hasFatalDiagnostic = hasFatalDownloadDiagnostic(allowRecoveredLiveFragmentErrors);
+    const bool recoveredLiveFragmentErrors = allowRecoveredLiveFragmentErrors
+        && hasFatalDownloadDiagnostic() && !hasFatalDiagnostic;
     if (hasFatalDiagnostic) {
         qWarning() << "[YtDlpWorker] Detected a fatal download diagnostic; refusing to finalize the observed path for" << m_id;
     }
@@ -95,7 +102,9 @@ void YtDlpWorker::onProcessFinished(int exitCode, QProcess::ExitStatus exitStatu
         return;
     }
     QString message = success ? tr("Download completed successfully.") : tr("Download failed.");
-    QString postprocessorWarning;
+    QString postprocessorWarning = recoveredLiveFragmentErrors
+        ? tr("The livestream ended with unavailable fragments; the produced media was retained and finalized.")
+        : QString();
     QString exitCodeWarning;
 
     auto createProgressData = [this](const QString& status, int progress) {
@@ -140,7 +149,9 @@ void YtDlpWorker::onProcessFinished(int exitCode, QProcess::ExitStatus exitStatu
     };
 
     // Check if we are waiting for a user prompt (scheduled livestream)
-    if (!success && m_errorEmitted && !m_promptDelayActive) {
+    if (!success && !capturedFinalFileExists
+        && !m_args.contains(QStringLiteral("--wait-for-video"))
+        && m_errorEmitted && !m_promptDelayActive) {
         static const QRegularExpression premiereRegex(
             QStringLiteral("Premieres in|Premiering in|Premiere will begin|live event will begin|is upcoming|Offline \\(expected\\)|Offline expected|waiting for premiere|waiting for livestream|Live in |Starting in "),
             QRegularExpression::CaseInsensitiveOption
@@ -187,6 +198,9 @@ void YtDlpWorker::onProcessFinished(int exitCode, QProcess::ExitStatus exitStatu
         qWarning() << "yt-dlp exited with code" << exitCode
                    << "after producing final media. Continuing finalization for"
                    << m_id << "at" << m_finalFilename;
+    }
+    if (recoveredLiveFragmentErrors) {
+        qWarning() << "[YtDlpWorker] Final media exists after live fragment errors for" << m_id;
     }
 
     if (!m_finalFilename.isEmpty()) {
