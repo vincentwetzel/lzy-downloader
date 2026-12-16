@@ -9,6 +9,10 @@ Older historical changelogs (pre-v1.1.25) can be found in [docs/CHANGELOG_ARCHIV
 
 ## Unreleased
 
+- **Qt SDK:** Migrate CI and the vcpkg manifest baseline to Qt 6.12.1. The
+  application has been built and launched successfully with the Windows MSVC
+  2022 SDK.
+
 ## [1.2.70] - 2026-12-15
 
 - **Livestream finalization:** Allow live downloads with skipped or empty

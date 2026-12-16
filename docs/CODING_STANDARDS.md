@@ -15,8 +15,9 @@ Read the relevant section only.
 - Keep every source file under 500 lines and Markdown under 100 KB. Update
   `CMakeLists.txt` for new source files, Qt modules, or dependencies; preserve
   existing build paths and use target-based CMake.
-- Use Windows/MSVC-compatible code first and retain Qt 6.2 compatibility.
-  Update affected documentation only; do not rewrite
+- Use Windows/MSVC-compatible code first. CI currently builds with Qt 6.12.1;
+  retain Qt 6.2 source compatibility unless the project explicitly raises its
+  minimum. Update affected documentation only; do not rewrite
   `docs/CHANGELOG_ARCHIVE.md`.
 
 ## C++ and Qt

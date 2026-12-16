@@ -227,7 +227,7 @@ must return `True`.
   explicitly requested local diagnostics, not the normal release procedure.
 - Windows GitHub Actions installs NSIS before packaging; local NSIS setup is
   only relevant to explicitly requested packaging diagnostics.
-- Windows and Linux GitHub Actions install the pinned prebuilt Qt 6.10.2 SDK
+- Windows and Linux GitHub Actions install the pinned prebuilt Qt 6.12.1 SDK
   (`win64_msvc2022_64` and `linux_gcc_64`) instead of compiling Qt through vcpkg;
   macOS uses the matching `clang_64` SDK.
 - Python dependencies are installed after Qt setup with the restored Python

@@ -4,7 +4,7 @@
   "description": "Qt desktop video, audio, playlist, and gallery downloader powered by yt-dlp and gallery-dl.",
   "homepage": "https://github.com/vincentwetzel/lzy-downloader",
   "license": "GPL-3.0-or-later",
-  "builtin-baseline": "0b88aacde46a853151730fbe7d0b7ee45f4b6864",
+  "builtin-baseline": "fcc4cf956b3f4f1064e562dedfec708ab0cb6868",
   "dependencies": [
     {
       "name": "qtbase",

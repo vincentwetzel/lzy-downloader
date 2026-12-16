@@ -88,7 +88,7 @@ not automatically use an image merely because it exists in the repository.
 
 3. **Qt 6**
    - Required for building the application. Release CI installs the pinned
-     prebuilt Qt 6.10.2 desktop SDK with `jurplel/install-qt-action`, using
+     prebuilt Qt 6.12.1 desktop SDK with `jurplel/install-qt-action`, using
      `win64_msvc2022_64` on Windows, `linux_gcc_64` on Linux, and `clang_64` on macOS.
    - Qt setup runs before Python dependency setup because the Qt action manages
      its own interpreter internally. The workflow restores Python 3.11 and
@@ -229,7 +229,7 @@ workflow first runs the full reusable headless test suite, then invokes
 `build_release.py` on GitHub-hosted Windows, Linux, Intel macOS, and Apple
 Silicon macOS runners.
 
-Windows and Linux release jobs install the same pinned prebuilt Qt 6.10.2 SDK
+Windows and Linux release jobs install the same pinned prebuilt Qt 6.12.1 SDK
 model used by macOS. This removes the source Qt build that previously consumed
 most of the Windows job, avoids duplicate Debug dependency builds, and keeps
 the release toolchain independent of vcpkg's removed `x-gha` cache backend.

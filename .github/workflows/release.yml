@@ -67,7 +67,7 @@ jobs:
         if: matrix.platform == 'windows' || matrix.platform == 'linux' || matrix.platform == 'macos'
         uses: jurplel/install-qt-action@v4
         with:
-          version: '6.10.2'
+          version: '6.12.1'
           arch: ${{ matrix.qt_arch }}
           cache: true
           install-deps: ${{ matrix.platform == 'linux' }}

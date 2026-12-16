@@ -412,7 +412,7 @@ only the sections relevant to the change.
   refreshes extractor data, rejects reused generated versions, and packages
   the platform. CI release triggers use unique `release-*` tags and publish the
   generated `vMAJOR.MINOR.PATCH.BUILD` tag; manual dispatch validates without
-  publishing. Windows and Linux use the pinned prebuilt Qt 6.10.2 SDK and build
+  publishing. Windows and Linux use the pinned prebuilt Qt 6.12.1 SDK and build
   only the application target in parallel. Linux selects qmake from that SDK,
   deploys dynamic Qt/SQLite with linuxdeploy, caches linuxdeploy under
   `build-release/tooling/`, and emits the AppImage under `build-release/`.

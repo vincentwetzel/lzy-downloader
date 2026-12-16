@@ -33,7 +33,7 @@ jobs:
       - name: Install Qt 6
         uses: jurplel/install-qt-action@v4
         with:
-          version: '6.10.2'
+          version: '6.12.1'
           arch: win64_msvc2022_64
           cache: true
 
