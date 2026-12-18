@@ -227,6 +227,9 @@ only the sections relevant to the change.
   sidecars while preserving media partials. The app-managed rate-limit proxy
   must flush its HTTP error response before closing a failed upstream tunnel so
   clients receive a useful status instead of an empty disconnect.
+- Before each yt-dlp process start, remove stale `.info.json` metadata sidecars
+  and their temporary write files from that job's owned temporary folder;
+  yt-dlp regenerates them, and media partials remain available for resume.
 - SponsorBlock segment removal never delays download admission: video jobs begin
   with the accurate-cut arguments needed to preserve A/V sync, without a
   blocking SponsorBlock API preflight.

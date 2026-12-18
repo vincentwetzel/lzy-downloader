@@ -9,6 +9,9 @@ Older historical changelogs (pre-v1.1.25) can be found in [docs/CHANGELOG_ARCHIV
 
 ## Unreleased
 
+- **Interrupted download resume:** Remove stale yt-dlp metadata sidecars before
+  starting a download attempt, preventing Windows rename failures after restart
+  while preserving resumable media partials.
 - **Qt SDK:** Migrate CI and the vcpkg manifest baseline to Qt 6.12.1. The
   application has been built and launched successfully with the Windows MSVC
   2022 SDK.

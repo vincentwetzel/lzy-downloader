@@ -171,7 +171,7 @@ bool YtDlpWorker::retryWithoutAria2cIfTransientFailure(const QString &diagnostic
 
     if (forbiddenResponseFailure && !m_retriedAria2cForbiddenResponse) {
         m_retriedAria2cForbiddenResponse = true;
-        cleanupMetadataSidecarsForRetry();
+        cleanupMetadataSidecarsBeforeStart();
         if (m_process) {
             m_process->setProperty("accumulated_stderr", QString());
         }
@@ -187,7 +187,7 @@ bool YtDlpWorker::retryWithoutAria2cIfTransientFailure(const QString &diagnostic
 
         QTimer::singleShot(RECOVERY_RETRY_DELAY_MS, this, [this]() {
             if (!m_finishEmitted) {
-                cleanupMetadataSidecarsForRetry();
+                cleanupMetadataSidecarsBeforeStart();
                 start();
             }
         });
@@ -208,7 +208,7 @@ bool YtDlpWorker::retryWithoutAria2cIfTransientFailure(const QString &diagnostic
     removeArgumentAndValue(m_args, QStringLiteral("--external-downloader"));
     removeArgumentAndValue(m_args, QStringLiteral("--external-downloader-args"));
 
-    cleanupMetadataSidecarsForRetry();
+    cleanupMetadataSidecarsBeforeStart();
     if (m_process) {
         m_process->setProperty("accumulated_stderr", QString());
     }
@@ -235,7 +235,7 @@ bool YtDlpWorker::retryWithoutAria2cIfTransientFailure(const QString &diagnostic
             // A short second pass handles Windows scanners or child-process
             // teardown that still held the metadata sidecar during the first
             // cleanup attempt. Media partials are deliberately preserved.
-            cleanupMetadataSidecarsForRetry();
+            cleanupMetadataSidecarsBeforeStart();
             start();
         }
     });
@@ -256,7 +256,7 @@ bool YtDlpWorker::retryForRateLimitProxyDisconnect(const QString &diagnostic)
     }
 
     m_retriedRateLimitProxyDisconnect = true;
-    cleanupMetadataSidecarsForRetry();
+    cleanupMetadataSidecarsBeforeStart();
     if (m_process) {
         m_process->setProperty("accumulated_stderr", QString());
     }
@@ -270,7 +270,7 @@ bool YtDlpWorker::retryForRateLimitProxyDisconnect(const QString &diagnostic)
 
     QTimer::singleShot(RECOVERY_RETRY_DELAY_MS, this, [this]() {
         if (!m_finishEmitted) {
-            cleanupMetadataSidecarsForRetry();
+            cleanupMetadataSidecarsBeforeStart();
             start();
         }
     });

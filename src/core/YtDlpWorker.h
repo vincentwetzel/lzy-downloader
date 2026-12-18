@@ -74,8 +74,8 @@ protected: // Changed from private for testing
      * but yt-dlp cannot find the required media .part output.
      */
     bool retryWithoutAria2cIfTransientFailure(const QString &diagnostic);
-    /** Removes only metadata sidecars that can collide with yt-dlp's atomic JSON write on retry. */
-    void cleanupMetadataSidecarsForRetry();
+    /** Removes stale metadata sidecars before yt-dlp starts; resumable media files are kept. */
+    void cleanupMetadataSidecarsBeforeStart();
     void normalizeAudioThumbnailWhenReady(const QString &path, qint64 previousSize = -1, int attempts = 0);
     QString inferPrimaryStreamStatusFromPath(const QString &path) const;
     QString inferPrimaryStreamStatusFromMetadata(int index) const;
