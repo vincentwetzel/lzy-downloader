@@ -9,6 +9,10 @@ Older historical changelogs (pre-v1.1.25) can be found in [docs/CHANGELOG_ARCHIV
 
 ## Unreleased
 
+- **Binary update flow:** Keep install/update output windows non-modal, let users
+  hide them while operations continue, and close successful runs after a brief
+  completion message by default. The setup window reflects each result, while
+  failed runs retain their output for review.
 - **Interrupted download resume:** Remove stale yt-dlp metadata sidecars before
   starting a download attempt, preventing Windows rename failures after restart
   while preserving resumable media partials.

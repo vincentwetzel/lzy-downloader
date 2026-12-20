@@ -3,6 +3,7 @@
 #include <QDialog>
 #include <QHash>
 #include <QStringList>
+#include <QSet>
 
 class BinariesPage;
 class ConfigManager;
@@ -30,6 +31,9 @@ private:
 
     void refreshStatuses();
     void runUpdateAll();
+    void startNextUpdateAllOperation();
+    void handleBinaryProcessStarted(const QString &binaryName);
+    void handleBinaryProcessFinished(const QString &binaryName, bool succeeded);
     [[nodiscard]] bool needsAttention(const QString &binaryName) const;
     QStringList unresolvedBinaries() const;
     static QStringList normalizedBinaryList(const QStringList &binaryNames);
@@ -42,4 +46,9 @@ private:
     QLabel *m_summaryLabel;
     QPushButton *m_updateAllButton;
     QPushButton *m_laterButton;
+    QStringList m_pendingUpdateAll;
+    QSet<QString> m_runningBinaries;
+    QSet<QString> m_recentlyUpdatedBinaries;
+    QSet<QString> m_failedBinaries;
+    bool m_updateAllRunning = false;
 };

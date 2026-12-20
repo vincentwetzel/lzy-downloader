@@ -13,6 +13,7 @@
 #include <QPushButton>
 #include <QSet>
 #include <QSizePolicy>
+#include <QTimer>
 #include <QVBoxLayout>
 
 namespace {
@@ -217,6 +218,13 @@ MissingBinariesDialog::MissingBinariesDialog(const QStringList &binaryNames,
         runUpdateAll();
     });
 
+    if (m_binariesPage) {
+        connect(m_binariesPage, &BinariesPage::binaryProcessStarted,
+                this, &MissingBinariesDialog::handleBinaryProcessStarted);
+        connect(m_binariesPage, &BinariesPage::binaryProcessFinished,
+                this, &MissingBinariesDialog::handleBinaryProcessFinished);
+    }
+
     refreshStatuses();
     adjustSize();
     resize(sizeHint());
@@ -252,7 +260,15 @@ void MissingBinariesDialog::refreshStatuses()
         const bool updateAvailable = resolved && m_configManager->get(
             QStringLiteral("Binaries"), QStringLiteral("%1_update_available").arg(binaryName), false).toBool();
 
-        if (!resolved) {
+        if (m_runningBinaries.contains(binaryName)) {
+            row.statusLabel->setText(tr("<b><span style='color:%1'>Updating…</span></b><br>"
+                                        "The operation is running in the output window.").arg(attentionColor));
+            if (row.actionButton) row.actionButton->setEnabled(false);
+        } else if (m_failedBinaries.contains(binaryName)) {
+            row.statusLabel->setText(tr("<b><span style='color:%1'>Operation failed</span></b><br>"
+                                        "See the output window for details.").arg(attentionColor));
+            if (row.actionButton) row.actionButton->setEnabled(true);
+        } else if (!resolved) {
             ++missingCount;
             const bool invalidPath = foundBinary.source == QStringLiteral("Invalid Custom");
             row.statusLabel->setText(invalidPath
@@ -284,16 +300,20 @@ void MissingBinariesDialog::refreshStatuses()
                 .arg(attentionColor, updateText, foundBinary.source.toHtmlEscaped(),
                      wrappedPath(foundBinary.path)));
             if (row.actionButton) {
-                row.actionButton->setText(canUpdate ? tr("Update existing") : tr("Manual update..."));
+                row.actionButton->setText(canUpdate ? tr("Update") : tr("Manual update..."));
                 row.actionButton->setToolTip(canUpdate
                     ? tr("Update the detected %1 in its existing location.").arg(binaryName)
                     : tr("Show manual update options for the detected %1.").arg(binaryName));
                 row.actionButton->setVisible(true);
             }
         } else {
-            row.statusLabel->setText(tr("<b><span style='color:%1'>Ready</span></b><br>"
-                                        "<b>Existing binary:</b> %2<br>%3")
-                .arg(readyColor, foundBinary.source.toHtmlEscaped(), wrappedPath(foundBinary.path)));
+            const QString readyText = m_recentlyUpdatedBinaries.contains(binaryName)
+                ? tr("Updated successfully")
+                : tr("Ready");
+            row.statusLabel->setText(tr("<b><span style='color:%1'>%2</span></b><br>"
+                                        "<b>Existing binary:</b> %3<br>%4")
+                .arg(readyColor, readyText.toHtmlEscaped(), foundBinary.source.toHtmlEscaped(),
+                     wrappedPath(foundBinary.path)));
             if (row.actionButton) {
                 row.actionButton->setVisible(false);
             }
@@ -310,7 +330,8 @@ void MissingBinariesDialog::refreshStatuses()
     const bool complete = allBinariesResolved();
     if (m_updateAllButton) {
         m_updateAllButton->setText(complete ? tr("Done") : tr("Update All"));
-        m_updateAllButton->setEnabled(m_binariesPage != nullptr || complete);
+        m_updateAllButton->setEnabled((m_binariesPage != nullptr || complete) &&
+                                      !m_updateAllRunning && m_runningBinaries.isEmpty());
     }
     if (m_summaryLabel) {
         if (complete) {
@@ -341,7 +362,7 @@ void MissingBinariesDialog::refreshStatuses()
 
 void MissingBinariesDialog::runUpdateAll()
 {
-    if (!m_binariesPage) {
+    if (!m_binariesPage || !m_runningBinaries.isEmpty()) {
         return;
     }
 
@@ -367,18 +388,58 @@ void MissingBinariesDialog::runUpdateAll()
         return;
     }
 
+    m_pendingUpdateAll = operations;
+    m_updateAllRunning = true;
     m_updateAllButton->setEnabled(false);
-    m_laterButton->setEnabled(false);
-    for (const QString &binaryName : operations) {
-        const ProcessUtils::FoundBinary foundBinary = ProcessUtils::resolveBinary(binaryName, m_configManager);
-        if (isResolved(foundBinary)) {
-            m_binariesPage->updateBinaryFor(binaryName, false, true);
-        } else {
-            m_binariesPage->installRecommendedBinary(binaryName, true);
-        }
-    }
-    m_laterButton->setEnabled(true);
+    setModal(false);
+    startNextUpdateAllOperation();
     refreshStatuses();
+}
+
+void MissingBinariesDialog::startNextUpdateAllOperation()
+{
+    if (m_pendingUpdateAll.isEmpty()) {
+        m_updateAllRunning = false;
+        if (m_updateAllButton) m_updateAllButton->setEnabled(true);
+        refreshStatuses();
+        return;
+    }
+
+    const QString binaryName = m_pendingUpdateAll.takeFirst();
+    const ProcessUtils::FoundBinary foundBinary = ProcessUtils::resolveBinary(binaryName, m_configManager);
+    if (isResolved(foundBinary)) {
+        m_binariesPage->updateBinaryFor(binaryName, false);
+    } else {
+        m_binariesPage->installRecommendedBinary(binaryName);
+    }
+    if (!m_runningBinaries.contains(binaryName)) {
+        QTimer::singleShot(0, this, [this, binaryName]() {
+            handleBinaryProcessFinished(binaryName, false);
+        });
+    }
+}
+
+void MissingBinariesDialog::handleBinaryProcessStarted(const QString &binaryName)
+{
+    m_runningBinaries.insert(binaryName);
+    m_failedBinaries.remove(binaryName);
+    setModal(false);
+    refreshStatuses();
+}
+
+void MissingBinariesDialog::handleBinaryProcessFinished(const QString &binaryName, bool succeeded)
+{
+    m_runningBinaries.remove(binaryName);
+    if (succeeded) {
+        m_failedBinaries.remove(binaryName);
+        m_recentlyUpdatedBinaries.insert(binaryName);
+    } else {
+        m_failedBinaries.insert(binaryName);
+    }
+    refreshStatuses();
+    if (m_updateAllRunning) {
+        startNextUpdateAllOperation();
+    }
 }
 
 bool MissingBinariesDialog::needsAttention(const QString &binaryName) const

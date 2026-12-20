@@ -29,9 +29,10 @@
 #include <QUrl>
 #include <QVBoxLayout>
 #include <QTextEdit>
+#include <QCheckBox>
+#include <QTimer>
 #include <QTextCursor>
 #include <QTextOption>
-#include <QTimer>
 #include <QPointer>
 #include <QEvent>
 #include <QFile>
@@ -559,7 +560,6 @@ void BinariesPage::updateBinaryFor(const QString &binaryName, bool askForConfirm
     opts.binaryName = binaryName;
     opts.isAlias = false;
     opts.isUpdate = true;
-    opts.closeWhenFinished = closeWhenFinished;
     runProcessWithLog(opts);
 }
 
@@ -833,7 +833,6 @@ void BinariesPage::installRecommendedBinary(const QString &binaryName, bool clos
     opts.followUpProgram = option.extraData.value(QStringLiteral("follow_up_program")).toString();
     opts.followUpArguments = option.extraData.value(QStringLiteral("follow_up_arguments")).toStringList();
     opts.cleanupPath = option.extraData.value(QStringLiteral("cleanup_path")).toString();
-    opts.closeWhenFinished = closeWhenFinished;
     qInfo() << "Running recommended binary installation for" << binaryName << "using" << option.label;
     runProcessWithLog(opts);
 }
@@ -936,32 +935,48 @@ bool BinariesPage::isAppManagedPath(const QString &path) const
 }
 
 void BinariesPage::runProcessWithLog(const ProcessRunOptions &opts) {
-    QDialog progressDialog(this);
-    progressDialog.setWindowTitle(opts.dialogTitle);
-    progressDialog.resize(600, 400);
+    auto *progressDialog = new QDialog(this);
+    progressDialog->setWindowTitle(opts.dialogTitle);
+    progressDialog->setWindowModality(Qt::NonModal);
+    progressDialog->resize(600, 400);
 
-    QVBoxLayout *pLayout = new QVBoxLayout(&progressDialog);
+    QVBoxLayout *pLayout = new QVBoxLayout(progressDialog);
 
-    QTextEdit *outputEdit = new QTextEdit(&progressDialog);
+    QTextEdit *outputEdit = new QTextEdit(progressDialog);
     outputEdit->setReadOnly(true);
     outputEdit->setFontFamily(QStringLiteral("Courier New"));
     outputEdit->setWordWrapMode(QTextOption::WrapAnywhere);
     pLayout->addWidget(outputEdit);
 
-    QDialogButtonBox *pButtons = new QDialogButtonBox(QDialogButtonBox::Close, &progressDialog);
+    auto *keepOpenCheck = new QCheckBox(tr("Keep output window open when finished"), progressDialog);
+    pLayout->addWidget(keepOpenCheck);
+    QDialogButtonBox *pButtons = new QDialogButtonBox(QDialogButtonBox::Close, progressDialog);
     QPushButton *closeBtn = pButtons->button(QDialogButtonBox::Close);
-    closeBtn->setEnabled(false);
+    closeBtn->setText(tr("Hide"));
     pLayout->addWidget(pButtons);
 
-    connect(pButtons, &QDialogButtonBox::rejected, &progressDialog, &QDialog::reject);
+    auto *process = new QProcess(progressDialog);
+    QPointer<QDialog> pDialog(progressDialog);
+    connect(pButtons, &QDialogButtonBox::rejected, progressDialog, [progressDialog, process]() {
+        if (process->state() == QProcess::NotRunning) {
+            progressDialog->deleteLater();
+        } else {
+            progressDialog->hide();
+        }
+    });
 
-    QProcess *process = new QProcess(&progressDialog);
     ProcessUtils::setProcessEnvironment(*process);
     process->setProcessChannelMode(QProcess::MergedChannels);
 
-    connect(&progressDialog, &QDialog::rejected, process, [process, opts]() {
+    connect(progressDialog, &QDialog::rejected, process, [process, progressDialog]() {
+        if (process->state() == QProcess::NotRunning) {
+            progressDialog->deleteLater();
+        } else {
+            progressDialog->hide();
+        }
+    });
+    connect(progressDialog, &QDialog::destroyed, process, [process, opts]() {
         if (process->state() != QProcess::NotRunning) {
-            process->setProperty("cancelled", QVariant(true));
             ProcessUtils::terminateProcessTree(process);
             process->kill();
         }
@@ -1003,8 +1018,6 @@ void BinariesPage::runProcessWithLog(const ProcessRunOptions &opts) {
     }
     const QString fullCommand = commandParts.join(QLatin1Char(' '));
 
-    QPointer<QDialog> pDialog(&progressDialog);
-
     connect(process, &QProcess::readyReadStandardOutput, process, [process, outputEdit, pDialog]() {
         if (!pDialog) return;
         QByteArray buffer = process->property("outputBuffer").toByteArray();
@@ -1020,9 +1033,8 @@ void BinariesPage::runProcessWithLog(const ProcessRunOptions &opts) {
         process->setProperty("outputBuffer", buffer);
     });
 
-    connect(process, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, [this, process, outputEdit, closeBtn, opts, pDialog](int exitCode, QProcess::ExitStatus exitStatus) {
+    connect(process, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, [this, process, outputEdit, closeBtn, keepOpenCheck, opts, pDialog](int exitCode, QProcess::ExitStatus exitStatus) {
         if (!pDialog) return;
-        if (process->property("cancelled").toBool()) return;
         QByteArray buffer = process->property("outputBuffer").toByteArray();
         if (!buffer.isEmpty()) {
             outputEdit->moveCursor(QTextCursor::End);
@@ -1043,7 +1055,7 @@ void BinariesPage::runProcessWithLog(const ProcessRunOptions &opts) {
             return;
         }
 
-        closeBtn->setEnabled(true);
+        closeBtn->setText(tr("Close"));
         const QString logText = outputEdit->toPlainText();
         if (!opts.cleanupPath.isEmpty()) {
             QFile::remove(opts.cleanupPath);
@@ -1089,71 +1101,48 @@ void BinariesPage::runProcessWithLog(const ProcessRunOptions &opts) {
             if (opts.binaryName == QStringLiteral("ffmpeg")) this->refreshBinaryStatus(QStringLiteral("ffprobe"));
             else if (opts.binaryName == QStringLiteral("ffprobe")) this->refreshBinaryStatus(QStringLiteral("ffmpeg"));
 
-            if (!opts.isUpdate && !opts.closeWhenFinished) {
+            if (!opts.isUpdate) {
                 const ProcessUtils::FoundBinary refreshedBinary = ProcessUtils::findBinary(opts.binaryName, m_configManager);
-                if (pDialog) {
-                    if (refreshedBinary.source == QStringLiteral("Not Found") || refreshedBinary.source == QStringLiteral("Invalid Custom")) {
-                        QMessageBox::information(
-                            pDialog,
-                            tr("Install Finished"),
-                            tr("%1 finished installing, but LzyDownloader could not detect it yet.\n\n"
-                               "Use Refresh after closing this dialog. If it is still missing, restart LzyDownloader or use Browse to select the executable.")
-                                .arg(displayName(opts.binaryName)));
-                    } else {
-                        // Check if Windows/Python locked file corruption occurred during success
-                        if (logText.contains(QStringLiteral("Ignoring invalid distribution ~"), Qt::CaseInsensitive)) {
-                            QMessageBox msgBox(pDialog);
-                            msgBox.setWindowTitle(tr("Installation Warning"));
-                            msgBox.setIcon(QMessageBox::Warning);
-                            msgBox.setTextFormat(Qt::RichText);
-                            msgBox.setText(tr("<b>%1 installed, but with Windows locking issues.</b><br><br>"
-                                             "Python reported invalid or locked packaging directories (e.g., <code>~t-dlp</code>) in your environment.<br>"
-                                             "This usually happens when Windows locks folders during active operations, causing silent dependency failures.<br><br>"
-                                             "Would you like LzyDownloader to attempt a clean repair, or switch to the robust standalone version?")
-                                              .arg(displayName(opts.binaryName)));
-                            
-                            QPushButton *repairBtn = msgBox.addButton(tr("Attempt Clean Repair"), QMessageBox::AcceptRole);
-                            QPushButton *standaloneBtn = msgBox.addButton(tr("Switch to Standalone (Recommended)"), QMessageBox::ActionRole);
-                            msgBox.addButton(QMessageBox::Ok);
-                            msgBox.exec();
-                            
-                            if (msgBox.clickedButton() == repairBtn) {
-                                ProcessRunOptions repairOpts = opts;
-                                repairOpts.dialogTitle = tr("Repairing %1").arg(displayName(opts.binaryName));
-                                repairOpts.arguments = {QStringLiteral("install"), QStringLiteral("--force-reinstall"), QStringLiteral("--no-cache-dir"), opts.binaryName};
-                                QTimer::singleShot(100, this, [this, repairOpts]() { runProcessWithLog(repairOpts); });
-                            } else if (msgBox.clickedButton() == standaloneBtn) {
-                                QTimer::singleShot(100, this, [this, opts]() { installBinaryFor(opts.binaryName); });
-                            }
-                        } else {
-                            QMessageBox::information(
-                                pDialog,
-                                tr("Install Successful"),
-                                tr("%1 has been installed and detected successfully.").arg(displayName(opts.binaryName)));
-                        }
-                    }
+                if (refreshedBinary.source == QStringLiteral("Not Found") ||
+                    refreshedBinary.source == QStringLiteral("Invalid Custom")) {
+                    outputEdit->moveCursor(QTextCursor::End);
+                    outputEdit->insertPlainText(tr("\nThe installer finished, but LzyDownloader could not detect %1 yet. "
+                                                    "Restart the app or use Browse to select its executable.\n")
+                                                    .arg(displayName(opts.binaryName)));
                 }
             }
-            if (opts.closeWhenFinished && pDialog) {
-                pDialog->accept();
+
+            emit binaryProcessFinished(opts.binaryName, true);
+
+            if (pDialog && !opts.isUpdate &&
+                logText.contains(QStringLiteral("Ignoring invalid distribution ~"), Qt::CaseInsensitive)) {
+                outputEdit->moveCursor(QTextCursor::End);
+                outputEdit->insertPlainText(tr("\nPython reported a possibly locked or invalid package directory. "
+                                                "Review the output and use the External Tools page if repair is needed.\n"));
+            }
+            if (pDialog && !pDialog->isVisible()) {
+                pDialog->show();
+                pDialog->raise();
+                pDialog->activateWindow();
+            }
+            if (pDialog && !keepOpenCheck->isChecked()) {
+                QTimer::singleShot(2500, pDialog, [pDialog]() {
+                    if (pDialog) pDialog->deleteLater();
+                });
             }
         } else {
             outputEdit->moveCursor(QTextCursor::End);
             outputEdit->insertPlainText(tr("\n--- Process failed with exit code %1. ---\n").arg(exitCode));
-
-            const QString actionName = opts.isUpdate ? tr("update") : tr("installation");
-            if (pDialog && !opts.closeWhenFinished) {
-                if (logText.contains(QStringLiteral("Permission denied"), Qt::CaseInsensitive) || logText.contains(QStringLiteral("Access is denied"), Qt::CaseInsensitive)) {
-                    QMessageBox::warning(pDialog, tr("Permission Denied"),
-                        tr("The %1 of %2 failed due to insufficient permissions.\n\n"
-                           "If you are trying to install or update in a protected system folder (like 'Program Files'), "
-                           "please restart LzyDownloader as Administrator and try again.").arg(actionName, displayName(opts.binaryName)));
-                } else {
-                    QMessageBox::warning(pDialog, tr("Process Failed"), tr("The %1 of %2 failed. Please check the output log.").arg(actionName, displayName(opts.binaryName)));
-                }
+            emit binaryProcessFinished(opts.binaryName, false);
+            if (pDialog && !pDialog->isVisible()) {
+                pDialog->show();
+                pDialog->raise();
+                pDialog->activateWindow();
             }
-            if (opts.closeWhenFinished && pDialog) {
-                pDialog->accept();
+            if (logText.contains(QStringLiteral("Permission denied"), Qt::CaseInsensitive) ||
+                logText.contains(QStringLiteral("Access is denied"), Qt::CaseInsensitive)) {
+                outputEdit->moveCursor(QTextCursor::End);
+                outputEdit->insertPlainText(tr("\nPermission was denied. Updating this binary may require elevated permissions.\n"));
             }
         }
     });
@@ -1167,14 +1156,17 @@ void BinariesPage::runProcessWithLog(const ProcessRunOptions &opts) {
         if (error != QProcess::FailedToStart) {
             return;
         }
-        closeBtn->setEnabled(true);
+        closeBtn->setText(tr("Close"));
         if (!opts.cleanupPath.isEmpty()) {
             QFile::remove(opts.cleanupPath);
         }
         outputEdit->moveCursor(QTextCursor::End);
         outputEdit->insertPlainText(tr("\n--- Process error: %1 ---\n").arg(process->errorString()));
-        if (opts.closeWhenFinished && pDialog) {
-            pDialog->accept();
+        emit binaryProcessFinished(opts.binaryName, false);
+        if (pDialog && !pDialog->isVisible()) {
+            pDialog->show();
+            pDialog->raise();
+            pDialog->activateWindow();
         }
     });
 
@@ -1201,7 +1193,9 @@ void BinariesPage::runProcessWithLog(const ProcessRunOptions &opts) {
 #endif
 
     process->closeWriteChannel();
-    progressDialog.exec();
+    progressDialog->show();
+    progressDialog->raise();
+    emit binaryProcessStarted(opts.binaryName);
 }
 
 void BinariesPage::setBinaryWarning(const QString &binaryName, const QString &details) {

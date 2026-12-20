@@ -444,7 +444,7 @@ void TestUIWidgets::testRequiredToolsDialogDistinguishesExistingUpdates() {
 
     bool foundExistingUpdateAction = false;
     for (QPushButton *button : dialog.findChildren<QPushButton *>()) {
-        if (button->text() == QStringLiteral("Update existing")) {
+        if (button->text() == QStringLiteral("Update")) {
             foundExistingUpdateAction = true;
             break;
         }

@@ -32,6 +32,10 @@ public:
     void setGalleryDlVersion(const QString &version);
     void setYtDlpVersion(const QString &version);
 
+signals:
+    void binaryProcessStarted(const QString &binaryName);
+    void binaryProcessFinished(const QString &binaryName, bool succeeded);
+
 public slots:
     void loadSettings();
 
@@ -62,7 +66,6 @@ private:
         QStringList followUpArguments;
         QString cleanupPath;
         bool isUpdate = false;
-        bool closeWhenFinished = false;
     };
 
     void runProcessWithLog(const ProcessRunOptions &opts);
