@@ -161,7 +161,7 @@ jobs:
             exit 1
           fi
           echo "base=$base_version" >> "$GITHUB_OUTPUT"
-          echo "app=$base_version.${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
+          echo "app=$base_version" >> "$GITHUB_OUTPUT"
 
       - name: Download Build Artifacts
         uses: actions/download-artifact@v4
@@ -193,7 +193,7 @@ jobs:
       - name: Publish Release Assets
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v${{ steps.version.outputs.base }}.${{ github.run_number }}
+          tag_name: v${{ steps.version.outputs.base }}
           target_commitish: ${{ github.sha }}
           files: |
             release-assets/LzyDownloader-Setup-*.exe

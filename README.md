@@ -214,11 +214,12 @@ must return `True`.
 - `VERSION` is the app's `MAJOR.MINOR.PATCH` base. Increment PATCH by one for
   each new release and keep `vcpkg.json`'s three-part base synchronized; change
   MAJOR or MINOR only when requested. `builtin-baseline` remains pinned to the
-  intended vcpkg commit. Local builds use the base value, while GitHub Actions
-  appends its workflow run number for a four-part release version.
+  intended vcpkg commit. Local builds and releases use the three-part base
+  version. GitHub Actions keeps its workflow run number in Windows numeric file
+  metadata for build traceability.
 - To release, increment PATCH by one, then push a unique `release-*` trigger tag.
   GitHub Actions builds the full suite and platform packages, then publishes
-  the generated `vMAJOR.MINOR.PATCH.BUILD` version tag and release. The
+  the `vMAJOR.MINOR.PATCH` version tag and release. The
   workflow runs `build_release.py` on Windows,
   Linux, Intel macOS, and Apple Silicon only after the full headless C++ test
   suite passes. Local `build_release.py` runs are optional diagnostics only.
@@ -253,8 +254,8 @@ must return `True`.
   release commit and a unique `release-*` trigger tag. Pushing the tag starts
   `.github/workflows/release.yml`, which first runs the full headless C++ test
   suite, then builds the Windows installer, Linux AppImage, and
-  Intel/Apple-Silicon macOS DMGs using `VERSION` plus the Actions run number. A
-  final job creates the generated `vMAJOR.MINOR.PATCH.BUILD` tag and attaches
+  Intel/Apple-Silicon macOS DMGs using the three-part version in `VERSION`. A
+  final job creates the matching `vMAJOR.MINOR.PATCH` tag and attaches
   artifacts to that GitHub Release only after all builds pass; local packaging
   is optional diagnostics only.
 

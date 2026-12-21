@@ -13,11 +13,8 @@ endif()
 if(NOT LZY_BUILD_NUMBER MATCHES "^[0-9]+$" OR LZY_BUILD_NUMBER GREATER 65535)
     message(FATAL_ERROR "LZY_BUILD_NUMBER must be an integer from 0 to 65535")
 endif()
-if(LZY_BUILD_NUMBER STREQUAL "0")
-    set(LZY_APP_VERSION "${LZY_VERSION_BASE}")
-else()
-    set(LZY_APP_VERSION "${LZY_VERSION_BASE}.${LZY_BUILD_NUMBER}")
-endif()
+# Keep public and package versions three-part; the build number is for Windows metadata.
+set(LZY_APP_VERSION "${LZY_VERSION_BASE}")
 project(LzyDownloader
     VERSION ${LZY_VERSION_BASE}
     DESCRIPTION "Qt desktop video, audio, playlist, and gallery downloader powered by yt-dlp and gallery-dl"
@@ -537,7 +534,6 @@ lzy_add_test(TestDynamicRateLimitProxy tests/TestDynamicRateLimitProxy.cpp)
 lzy_add_test(TestGlobalDownloadLimiter tests/TestGlobalDownloadLimiter.cpp)
 lzy_add_test(TestStartupWorker tests/TestStartupWorker.cpp)
 lzy_add_test(TestVersioning tests/TestVersioning.cpp)
-target_compile_definitions(TestVersioning PRIVATE LZY_EXPECTED_BUILD_NUMBER=${LZY_BUILD_NUMBER})
 add_dependencies(TestDownloadManager LzyTestFakeYtDlp)
 add_dependencies(TestPlaylistRetry LzyTestFakeYtDlp)
 add_dependencies(TestUrlValidator LzyTestFakeYtDlp)

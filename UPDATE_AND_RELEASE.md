@@ -123,9 +123,10 @@ release-preparation task refreshes extractor lists, writes the changelog and
 release notes, and prepares the commit and trigger-tag commands. Do not run
 `build_release.py` locally as part of the normal release workflow; pushing a
 unique `release-*` trigger tag starts the full-test gate and release matrix.
-GitHub Actions generates and publishes a `vMAJOR.MINOR.PATCH.BUILD` tag using
-its workflow run number. Local builds and headless tests remain useful
-diagnostics, but they do not replace the required release workflow checks.
+GitHub Actions publishes the three-part version in `VERSION` as the `v*` tag.
+The workflow run number is retained only in Windows numeric file metadata.
+Local builds and headless tests remain useful diagnostics, but they do not
+replace the required release workflow checks.
 
 Before preparing a release, review `CHANGELOG.md` and the maintained docs against the
 implementation. Use `docs/SPEC.md` as the smoke-test contract, especially for
@@ -198,11 +199,10 @@ This will update `extractors_yt-dlp.json` and `extractors_gallery-dl.json`. Both
 For each new release, increment the PATCH component in `VERSION` by one before
 preparing the release (for example, `1.2.56` becomes `1.2.57`). Change MAJOR
 or MINOR only when the user requests it. Keep `vcpkg.json` `version-string`
-synchronized with the new base. GitHub
-Actions appends `github.run_number` as the fourth component and uses the
-generated version for the app, Windows resources, installer, AppImage, DMGs,
-and published version tag. Local builds omit the build suffix unless
-`LZY_BUILD_NUMBER` is supplied.
+synchronized with the new base. GitHub Actions uses the three-part version for
+the app, installer, AppImage, DMGs, and published version tag. The workflow run
+number stays in Windows numeric file metadata for traceability and does not
+appear in the app or artifact names.
 
 Keep `vcpkg.json` `version-string` aligned with the three-part `VERSION` base
 and keep its `builtin-baseline` pinned to the intended vcpkg commit. Add the
@@ -211,7 +211,7 @@ Put the GitHub release body in `release-notes/<trigger-tag>.md` and title it
 with the bumped three-part base; if absent, Actions creates a short generated
 description.
 
-The release builder rejects a generated version that is not newer than the
+The release builder rejects a public version that is not newer than the
 newest numeric `v*` release tag. Manual `workflow_dispatch` validates without
 publishing. Actions creates the matching version tag and release from the
 commit referenced by the trigger tag.
@@ -324,10 +324,10 @@ Download History thumbnail decoding.
 ## Release to GitHub
 
 GitHub Actions runs the full headless C++ test suite before building release
-assets when a `release-*` tag is pushed. It generates a four-part app version
-from `VERSION` and the workflow run number, then publishes the corresponding
-`vMAJOR.MINOR.PATCH.BUILD` version tag. The workflow at
-`.github/workflows/release.yml` then runs `python build_release.py` on
+assets when a `release-*` tag is pushed. It uses the three-part version from
+`VERSION` for the app and publishes the corresponding `vMAJOR.MINOR.PATCH`
+tag. The workflow run number is retained in Windows file metadata. The
+`.github/workflows/release.yml` workflow then runs `python build_release.py` on
 `windows-2022`, `ubuntu-22.04`, `macos-15-intel` (Intel), and `macos-15`
 (Apple Silicon). A final publish job uploads the Windows installer, Linux
 AppImage, and both architecture-labelled macOS DMGs only when the test and all
@@ -397,8 +397,7 @@ if ((Test-Path .\CMakeLists.txt) -and
 ```
 
 Pushing the trigger tag starts the `Build and Release` workflow. Actions
-publishes a version tag such as `v1.2.57.123`, where `123` is that workflow
-run's number. Watch the full test
+publishes a version tag such as `v1.2.57`. Watch the full test
 gate, all four platform build jobs, and the final publish job complete, then
 verify the GitHub Release contains:
 
@@ -415,8 +414,8 @@ run's base version and run number to create the matching release manually at
 https://github.com/vincentwetzel/lzy-downloader/releases:
 
 1. Click "Create a new release"
-2. **Tag version:** `v<MAJOR.MINOR.PATCH>.<workflow-run-number>`
-3. **Release title:** `LzyDownloader <generated-version>`
+2. **Tag version:** `v<MAJOR.MINOR.PATCH>`
+3. **Release title:** `LzyDownloader <MAJOR.MINOR.PATCH>`
 4. **Description:** Add release notes.
 5. **Attach Assets:** Upload `LzyDownloader-Setup-<version>.exe`
    - Also attach `LzyDownloader-<version>-x86_64.AppImage` for Linux systems.
@@ -437,7 +436,7 @@ https://github.com/vincentwetzel/lzy-downloader/releases:
 - [ ] SHA-256 manifest is attached for each release build job
 - [ ] The release trigger tag is unique and uses the `release-*` prefix
 - [ ] Active documentation matches the release behavior, including the README, API, architecture, settings, specification, manifest, coding standards, and release guides
-- [ ] GitHub Actions generated one matching four-part app, installer, and release-tag version; artifacts were not manually renamed
+- [ ] GitHub Actions generated one matching three-part app, installer, and release-tag version; Windows file metadata retains the workflow run number
 - [ ] Tag-triggered GitHub Actions full headless test gate completed successfully
 - [ ] Tag-triggered GitHub Actions release matrix and final publish job completed successfully
 - [ ] Slow playlist-probe smoke test passed: ordinary URLs download through the fallback and explicit playlist URLs fail without a direct-download start
@@ -457,7 +456,7 @@ https://github.com/vincentwetzel/lzy-downloader/releases:
 - [ ] aria2c recovery verified (transient exit codes or a missing expected temporary media output fall back once to native yt-dlp, stale `.info.json` sidecars are removed, and `.part` files remain)
 - [ ] Livestream skipped-fragment warnings with a non-empty final media file still reach sorting/finalization; empty or invalid outputs remain failed, and Discord remains at “Finalizing” until the manager's terminal result
 - [ ] GitHub release published with Windows installer, Linux AppImage, and both macOS DMG assets
-- [ ] `release-*` trigger tag pushed and the `Build and Release` GitHub Actions workflow attached all platform assets to its generated `vMAJOR.MINOR.PATCH.BUILD` release
+- [ ] `release-*` trigger tag pushed and the `Build and Release` GitHub Actions workflow attached all platform assets to its generated `vMAJOR.MINOR.PATCH` release
 - [ ] Browser companion registration verified with the exact production extension ID on Windows, Linux, and macOS; Linux AppImage registration uses a persistent wrapper
 - [ ] Queue and Download History persistence verified on a slow filesystem: normal progress/completion remains responsive, writes coalesce to the newest snapshot, and orderly shutdown flushes the final queue state without a live worker thread
 

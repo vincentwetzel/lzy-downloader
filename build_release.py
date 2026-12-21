@@ -178,7 +178,7 @@ def resolve_target_platform(target_name):
 
 
 def parse_semantic_version(version):
-    """Return a comparable release-version tuple for X.Y.Z or X.Y.Z.BUILD."""
+    """Return a comparable release-version tuple for X.Y.Z or legacy X.Y.Z.BUILD."""
     parts = tuple(int(part) for part in version.split("."))
     return parts + (0,) * (4 - len(parts))
 
@@ -257,7 +257,7 @@ def main():
     target_platform = resolve_target_platform(args.target)
     log(f"Release target: {target_platform}", GREEN)
 
-    # 1. Resolve the checked-in three-part base and CI build number.
+    # 1. Resolve the public three-part version and CI build number.
     version_path = Path("VERSION")
     if not version_path.exists():
         log("Error: VERSION file not found!", RED)
@@ -272,7 +272,7 @@ def main():
         log("Error: LZY_BUILD_NUMBER must be an integer from 0 to 65535.", RED)
         sys.exit(1)
 
-    app_version = base_version if build_number == "0" else f"{base_version}.{build_number}"
+    app_version = base_version
     log(f"Detected Application Version: {app_version}", GREEN)
     validate_release_version(app_version)
 

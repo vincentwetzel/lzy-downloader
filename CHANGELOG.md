@@ -9,6 +9,8 @@ Older historical changelogs (pre-v1.1.25) can be found in [docs/CHANGELOG_ARCHIV
 
 ## Unreleased
 
+- **Release versioning:** Publish standard three-part `MAJOR.MINOR.PATCH`
+  versions. Keep the GitHub Actions run number in Windows file metadata only.
 - **Binary update flow:** Keep install/update output windows non-modal, let users
   hide them while operations continue, and close successful runs after a brief
   completion message by default. The setup window reflects each result, while
