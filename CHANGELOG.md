@@ -9,6 +9,8 @@ Older historical changelogs (pre-v1.1.25) can be found in [docs/CHANGELOG_ARCHIV
 
 ## Unreleased
 
+## [1.2.71] - 2026-12-23
+
 - **Startup update checks:** Run updater network requests on a dedicated thread
   so slow Windows system proxy discovery, including WPAD, cannot block the GUI.
 - Download History creates rows around the visible viewport and keeps the last
@@ -37,6 +39,7 @@ Older historical changelogs (pre-v1.1.25) can be found in [docs/CHANGELOG_ARCHIV
 - **Qt SDK:** Migrate CI and the vcpkg manifest baseline to Qt 6.12.1. The
   application has been built and launched successfully with the Windows MSVC
   2022 SDK.
+- **Extractor catalogs:** Refresh the yt-dlp and gallery-dl extractor lists.
 
 ## [1.2.70] - 2026-12-15
 

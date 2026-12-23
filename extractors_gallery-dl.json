@@ -118,16 +118,6 @@
             "(?:https?://)?agn\\.ph/gallery/post/show/(\\d+)"
         ]
     },
-    "ahottie": {
-        "domains": [
-            "ahottie.top"
-        ],
-        "url_patterns": [
-            "(?:https?://)?(?:www\\.)?ahottie\\.top(/albums/(\\w+))",
-            "(?:https?://)?(?:www\\.)?ahottie\\.top/search/?\\?([^#]+)",
-            "(?:https?://)?(?:www\\.)?ahottie\\.top/tags/([^/?#]+)"
-        ]
-    },
     "allporncomic": {
         "domains": [
             "allporncomic.com"
@@ -235,6 +225,15 @@
             "(?:https?://)?(?:www\\.)?aryion\\.com/g4/tags\\.php\\?([^#]+)",
             "(?:https?://)?(?:www\\.)?aryion\\.com/g4/view/(\\d+)",
             "(?:https?://)?(?:www\\.)?aryion\\.com/g4/watch\\.php\\?id=([^&#]+)"
+        ]
+    },
+    "asurascans": {
+        "domains": [
+            "asurascans.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?asurascans\\.com(/comics/[^/?#]+)/?$",
+            "(?:https?://)?(?:www\\.)?asurascans\\.com(/comics/[^/?#]+/chapters?/[^/?#]+)"
         ]
     },
     "audiochan": {
@@ -627,6 +626,17 @@
             "(?:https?://)?(?:www\\.|[a-z]{2}\\.)?erome\\.com/search/?\\?(q=[^#]+)"
         ]
     },
+    "eshuushuu": {
+        "domains": [
+            "e-shuushuu.net"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?e\\-shuushuu\\.net/images/(\\d+)",
+            "(?:https?://)?(?:www\\.)?e\\-shuushuu\\.net/images/top(?:\\?([^&#]+))?",
+            "(?:https?://)?(?:www\\.)?e\\-shuushuu\\.net/recommended(?:\\?([^&#]+))?",
+            "(?:https?://)?(?:www\\.)?e\\-shuushuu\\.net/search\\?([^&#]+)"
+        ]
+    },
     "everia": {
         "domains": [
             "everia.club"
@@ -938,6 +948,16 @@
             "(?:https?://)?(?:www\\.)?hentai2read\\.com(/reader/\\d+(?:-[^/?#]*)?/\\d+)"
         ]
     },
+    "hentaidad": {
+        "domains": [
+            "hentaidad.com"
+        ],
+        "url_patterns": [
+            "(?:https?://)?(?:www\\.)?hentaidad\\.com(/(?!search\\b|hentai/)[\\w-]*)",
+            "(?:https?://)?(?:www\\.)?hentaidad\\.com/hentai/(.+)",
+            "(?:https?://)?(?:www\\.)?hentaidad\\.com/search/?\\?([^#]+)"
+        ]
+    },
     "hentaifoundry": {
         "domains": [
             "hentai-foundry.com"
@@ -1243,9 +1263,10 @@
             "(?:https?://)?(?:www\\.)?instagram\\.com/(?!(?:p|tv|reel|explore|stories)/)([^/?#]+)/saved(?:/all-posts)?/?$",
             "(?:https?://)?(?:www\\.)?instagram\\.com/(?!(?:p|tv|reel|explore|stories)/)([^/?#]+)/saved/([^/?#]+)/([^/?#]+)",
             "(?:https?://)?(?:www\\.)?instagram\\.com/(?!(?:p|tv|reel|explore|stories)/)([^/?#]+)/tagged",
-            "(?:https?://)?(?:www\\.)?instagram\\.com/(?:share()(?:/(?:p|tv|reels?()))?|(?:[^/?#]+/)?(?:p|tv|reels?()))/([^/?#]+)",
+            "(?:https?://)?(?:www\\.)?instagram\\.com/(?:[^/?#]+/)?(?:p|tv|reels?())/([^/?#]+)",
             "(?:https?://)?(?:www\\.)?instagram\\.com/explore/tags/([^/?#]+)",
             "(?:https?://)?(?:www\\.)?instagram\\.com/s(?:tories/(?:highlights/(\\d+)|([^/?#]+)(?:/(\\d+))?)|/(aGlnaGxpZ2h0[^/?#]+)(?:\\?story_media_id=(\\d+))?)",
+            "(?:https?://)?(?:www\\.)?instagram\\.com/share/(?:(?:p|tv|reels?())/)?[^/?#]+",
             "(?:https?://)?(?:www\\.)?instagram\\.com/stories/me/?$()"
         ]
     },
@@ -1384,7 +1405,7 @@
         ],
         "url_patterns": [
             "(?:https?://)?(?:www\\.)?leakgallery\\.com/(?!trending-medias|most-liked|random/medias)([^/?#]+)(?:/(Photos|Videos|All))?(?:/(MostRecent|MostViewed|MostLiked))?/?$",
-            "(?:https?://)?(?:www\\.)?leakgallery\\.com/([^/?#]+)/(\\d+)",
+            "(?:https?://)?(?:www\\.)?leakgallery\\.com/([^/?#]+)/((?:[\\w-]+-)?\\d+)",
             "(?:https?://)?(?:www\\.)?leakgallery\\.com/most-liked",
             "(?:https?://)?(?:www\\.)?leakgallery\\.com/trending-medias(?:/([\\w-]+))?"
         ]
@@ -1458,8 +1479,8 @@
             "members.luscious.net"
         ],
         "url_patterns": [
-            "(?:https?://)?(?:www\\.|members\\.)?luscious\\.net/(?:albums|pictures/c/[^/?#]+/album)/(?:[^/?#]*_)?(\\d+)",
-            "(?:https?://)?(?:www\\.|members\\.)?luscious\\.net/albums/list/?(?:\\?([^#]+))?"
+            "(?:https?://)?(?:www\\.|members\\.)?luscious\\.net/(?:albums|pictures/(?:c/[^/?#]+/)?album)/(?:[^/?#]*_)?(\\d+)",
+            "(?:https?://)?(?:www\\.|members\\.)?luscious\\.net/albums/list(?:/([^?#]+))?/?(?:\\?([^#]+))?"
         ]
     },
     "madokami": {
@@ -2433,6 +2454,15 @@
         "url_patterns": [
             "(?:https?://)?(?:www\\.)?thefap\\.net(/([^/?#]+)-(\\d+)/([^/?#]+)/i(\\d+))",
             "(?:https?://)?(?:www\\.)?thefap\\.net/([^/?#]+)-(\\d+)"
+        ]
+    },
+    "thehentai": {
+        "domains": [
+            "thehentai.net"
+        ],
+        "url_patterns": [
+            "(?:https?://)?((?:en\\.|www\\.)?thehentai\\.net)(/(?:tag|category)/[^/?#]+)(?:/page/(\\d+))?",
+            "(?:https?://)?((?:en\\.|www\\.)?thehentai\\.net)/(?!tag/|category/)([^/?#]+)"
         ]
     },
     "thehentaiworld": {
