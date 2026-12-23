@@ -1147,7 +1147,7 @@ void BinariesPage::runProcessWithLog(const ProcessRunOptions &opts) {
         }
     });
 
-    connect(process, &QProcess::errorOccurred, process, [process, outputEdit, closeBtn, opts, pDialog](QProcess::ProcessError error) {
+    connect(process, &QProcess::errorOccurred, this, [this, process, outputEdit, closeBtn, opts, pDialog](QProcess::ProcessError error) {
         if (!pDialog) return;
         // On Windows, WinGet returns HRESULT-style failure codes with the
         // high bit set. Qt may report those exits as CrashExit and emit

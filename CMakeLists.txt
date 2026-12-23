@@ -354,6 +354,7 @@ add_library(LzyAppLib STATIC
     src/ui/MainWindow.cpp
     src/ui/MainWindowConnections.cpp
     src/ui/MainWindowDownloadConnections.cpp
+    src/ui/MainWindowDownloadRequestConnections.cpp
     src/ui/MainWindowStartupConnections.cpp
     src/ui/MainWindowDiscord.cpp
     src/ui/MainWindowDownloads.cpp
@@ -471,6 +472,8 @@ add_custom_command(TARGET LzyDownloader POST_BUILD
     COMMENT "Copying extractor lists to output directory"
 )
 
+add_custom_target(LzyHeadlessTests)
+
 function(lzy_add_test target_name source_file)
     add_executable(${target_name} tests/BaseTest.cpp ${source_file})
     
@@ -491,6 +494,7 @@ function(lzy_add_test target_name source_file)
     
     lzy_add_qt_windows_deploy(${target_name})
     add_test(NAME ${target_name} COMMAND ${target_name})
+    add_dependencies(LzyHeadlessTests ${target_name})
     # Qt's vcpkg MinGW builds provide the headless qminimal plugin, whereas
     # qoffscreen is not consistently packaged. minimal also supports QWidget
     # tests without requiring a display server.
@@ -519,6 +523,7 @@ lzy_add_test(TestBrowserCookieFile tests/TestBrowserCookieFile.cpp)
 lzy_add_test(TestUrlValidator tests/TestUrlValidator.cpp)
 lzy_add_test(TestSortingManager tests/TestSortingManager.cpp)
 lzy_add_test(TestUIWidgets tests/TestUIWidgets.cpp)
+lzy_add_test(TestDownloadHistoryThumbnails tests/TestDownloadHistoryThumbnails.cpp)
 lzy_add_test(TestProcessUtils tests/TestProcessUtils.cpp)
 lzy_add_test(TestPlaylistRangeDialog tests/TestPlaylistRangeDialog.cpp)
 lzy_add_test(TestDownloadManager tests/TestDownloadManager.cpp)

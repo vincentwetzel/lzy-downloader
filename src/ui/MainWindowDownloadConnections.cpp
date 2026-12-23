@@ -7,40 +7,35 @@
 #include "DownloadHistoryTab.h"
 #include "DownloadHistoryThumbnailPath.h"
 #include "DownloadThumbnailCache.h"
-#include "FormatSelectionDialog.h"
 #include "ui/advanced_settings/BinariesPage.h"
 
 #include "core/version.h"
-#include "core/PlaylistRangeDialog.h"
 #include "core/AppUpdater.h"
 #include "core/ConfigManager.h"
 #include "core/DownloadManager.h"
 #include "core/LocalApiServer.h"
 #include "core/StartupWorker.h"
-#include "core/UrlValidator.h"
 
 #include <QCoreApplication>
+#include <QCryptographicHash>
 #include <QDateTime>
+#include <QDebug>
 #include <QDesktopServices>
 #include <QDir>
-#include <QFile>
 #include <QFileInfo>
-#include <QFileDialog>
 #include <QFutureWatcher>
 #include <QHash>
 #include <QJsonDocument>
 #include <QJsonObject>
-#include <QMessageBox>
-#include <QPushButton>
 #include <QSharedPointer>
 #include <QStatusBar>
 #include <QSystemTrayIcon>
-#include <QThread>
 #include <QTimer>
 #include <QUrl>
 #include <QSet>
 #include <QtConcurrent/QtConcurrentRun>
 #include <chrono>
+#include <utility>
 
 void MainWindow::connectDownloadManagerSignals()
 {
@@ -58,12 +53,31 @@ void MainWindow::connectDownloadManagerSignals()
     QSharedPointer<QMap<QString, HistoryItemData>> historyStates = QSharedPointer<QMap<QString, HistoryItemData>>::create();
     QSharedPointer<QHash<QString, QString>> cachedThumbnailPaths = QSharedPointer<QHash<QString, QString>>::create();
     QSharedPointer<QSet<QString>> thumbnailCopyAttempts = QSharedPointer<QSet<QString>>::create();
+    QSharedPointer<QHash<QString, quint64>> thumbnailGenerations = QSharedPointer<QHash<QString, quint64>>::create();
 
-    auto publishCachedThumbnail = [this, historyStates, cachedThumbnailPaths, thumbnailCopyAttempts](
+    auto publishCachedThumbnail = [this, historyStates, cachedThumbnailPaths, thumbnailCopyAttempts, thumbnailGenerations](
                                       const QString &id, const QString &cacheKey,
-                                      const QString &cachedPath, bool copied) {
+                                      const QString &cachedPath, quint64 generation, bool copied) {
         thumbnailCopyAttempts->remove(cacheKey);
+        bool hasPendingCopy = false;
+        const QString idPrefix = id + QLatin1Char('\0');
+        for (const QString &pendingKey : std::as_const(*thumbnailCopyAttempts)) {
+            if (pendingKey.startsWith(idPrefix)) {
+                hasPendingCopy = true;
+                break;
+            }
+        }
+        if (thumbnailGenerations->value(id) != generation) {
+            if (!historyStates->contains(id) && !hasPendingCopy) {
+                thumbnailGenerations->remove(id);
+            }
+            return;
+        }
         if (!copied) {
+            qWarning() << "[DownloadHistory] Thumbnail cache copy failed for" << id;
+            if (!historyStates->contains(id) && !hasPendingCopy) {
+                thumbnailGenerations->remove(id);
+            }
             return;
         }
 
@@ -79,31 +93,37 @@ void MainWindow::connectDownloadManagerSignals()
         if (auto *historyTab = findChild<DownloadHistoryTab *>(QStringLiteral("downloadHistoryTab"))) {
             historyTab->updateThumbnail(id, cachedPath);
         }
+        if (!historyStates->contains(id) && !hasPendingCopy) {
+            thumbnailGenerations->remove(id);
+        }
     };
 
-    auto cacheThumbnail = [this, historyStates, cachedThumbnailPaths, thumbnailCopyAttempts,
+    auto cacheThumbnail = [this, historyStates, cachedThumbnailPaths, thumbnailCopyAttempts, thumbnailGenerations,
                            publishCachedThumbnail](const QString &id, const QString &originalPath) -> QString {
         if (originalPath.isEmpty()) {
             return originalPath;
         }
-        if (m_nonInteractiveLaunch) {
-            return originalPath;
-        }
+        const QUrl originalUrl(originalPath);
+        const bool isRemoteUrl = !originalUrl.host().isEmpty()
+            && (originalUrl.scheme().compare(QStringLiteral("http"), Qt::CaseInsensitive) == 0
+                || originalUrl.scheme().compare(QStringLiteral("https"), Qt::CaseInsensitive) == 0);
         const QString cacheKey = id + QLatin1Char('\0') + originalPath;
+        if (thumbnailCopyAttempts->contains(cacheKey)) {
+            return QString();
+        }
+        const quint64 generation = thumbnailGenerations->value(id) + 1;
+        thumbnailGenerations->insert(id, generation);
+        if (m_nonInteractiveLaunch) {
+            return DownloadHistoryThumbnailPath::nonInteractiveReference(originalPath);
+        }
         if (cachedThumbnailPaths->contains(cacheKey)) {
             return cachedThumbnailPaths->value(cacheKey);
-        }
-        if (thumbnailCopyAttempts->contains(cacheKey)) {
-            // Keep transient temp paths out of history while the background
-            // copy is pending. The completion callback publishes the cache path.
-            return QString();
         }
 
         const QString cacheDir = QDir(m_configManager->getConfigDir()).filePath(QStringLiteral("thumbnails"));
         QString cacheName = QFileInfo(originalPath).fileName();
-        const QUrl originalUrl(originalPath);
-        const bool isRemoteUrl = originalUrl.scheme().compare(QStringLiteral("http"), Qt::CaseInsensitive) == 0
-            || originalUrl.scheme().compare(QStringLiteral("https"), Qt::CaseInsensitive) == 0;
+        const QString sourceHash = QString::fromLatin1(
+            QCryptographicHash::hash(originalPath.toUtf8(), QCryptographicHash::Sha256).toHex().left(12));
         if (isRemoteUrl) {
             QString suffix = QFileInfo(originalUrl.path()).suffix().toLower();
             static const QSet<QString> imageSuffixes = {
@@ -113,45 +133,32 @@ void MainWindow::connectDownloadManagerSignals()
             if (!imageSuffixes.contains(suffix)) {
                 suffix = QStringLiteral("jpg");
             }
-            cacheName = QStringLiteral("remote-thumbnail.%1").arg(suffix);
+            cacheName = QStringLiteral("remote-thumbnail-%1.%2").arg(sourceHash, suffix);
+        } else {
+            cacheName = QStringLiteral("%1_%2").arg(sourceHash, cacheName);
         }
         const QString cachedPath = QDir(cacheDir).filePath(QStringLiteral("%1_%2").arg(id, cacheName));
         thumbnailCopyAttempts->insert(cacheKey);
 
         if (isRemoteUrl) {
             DownloadThumbnailCache::fetchRemote(originalUrl, cachedPath, this,
-                [id, cacheKey, cachedPath, publishCachedThumbnail](bool saved) {
-                    publishCachedThumbnail(id, cacheKey, cachedPath, saved);
+                [id, cacheKey, cachedPath, generation, publishCachedThumbnail](bool saved) {
+                    publishCachedThumbnail(id, cacheKey, cachedPath, generation, saved);
             });
             return originalPath;
         }
-
         auto *watcher = new QFutureWatcher<bool>(this);
         connect(watcher, &QFutureWatcher<bool>::finished, this,
-                [watcher, id, cachedPath, cacheKey, publishCachedThumbnail]() {
+                [watcher, id, cachedPath, cacheKey, generation, publishCachedThumbnail]() {
             const bool copied = watcher->result();
             watcher->deleteLater();
-            publishCachedThumbnail(id, cacheKey, cachedPath, copied);
+            publishCachedThumbnail(id, cacheKey, cachedPath, generation, copied);
         });
         watcher->setFuture(QtConcurrent::run([cacheDir, originalPath, cachedPath]() {
-            for (int attempt = 0; attempt < 10; ++attempt) {
-                const QFileInfo cachedInfo(cachedPath);
-                const QFileInfo sourceInfo(originalPath);
-                if (cachedInfo.isFile() && cachedInfo.size() > 0) {
-                    return true;
-                }
-                if (sourceInfo.isFile() && sourceInfo.size() > 0 && QDir().mkpath(cacheDir)
-                    && QFile::copy(originalPath, cachedPath)) {
-                    return true;
-                }
-                QThread::msleep(100);
-            }
-            const QFileInfo cachedInfo(cachedPath);
-            return cachedInfo.isFile() && cachedInfo.size() > 0;
+            return DownloadThumbnailCache::copyLocalWhenReady(originalPath, cachedPath, cacheDir);
         }));
         return QString();
     };
-
     connect(m_downloadManager, &DownloadManager::downloadAddedToQueue, this, [this, historyStates, cacheThumbnail](const QVariantMap &itemData) {
         const QString id = itemData.value(QStringLiteral("id")).toString();
         HistoryItemData data;
@@ -182,8 +189,10 @@ void MainWindow::connectDownloadManagerSignals()
         }
 
         QVariantMap updatedItemData = itemData;
-        if (itemData.contains(QStringLiteral("thumbnail_path"))) {
-            const QString originalPath = itemData.value(QStringLiteral("thumbnail_path")).toString();
+        const QString initialThumbnail = itemData.value(QStringLiteral("thumbnail_url"),
+                                                        itemData.value(QStringLiteral("thumbnail_path"))).toString();
+        if (!initialThumbnail.isEmpty()) {
+            const QString originalPath = initialThumbnail;
             const QString finalPath = cacheThumbnail(id, originalPath);
             data.thumbnailPath = finalPath;
             if (!finalPath.isEmpty()) {
@@ -200,6 +209,13 @@ void MainWindow::connectDownloadManagerSignals()
         if (historyStates->contains(id)) {
             if (progressData.contains(QStringLiteral("title"))) {
                 (*historyStates)[id].title = progressData.value(QStringLiteral("title")).toString().trimmed();
+            }
+            const QString thumbnailUrl = progressData.value(QStringLiteral("thumbnail_url")).toString().trimmed();
+            if (!thumbnailUrl.isEmpty()) {
+                const QString stableUrl = cacheThumbnail(id, thumbnailUrl);
+                if (!stableUrl.isEmpty()) {
+                    (*historyStates)[id].thumbnailPath = stableUrl;
+                }
             }
             if (progressData.contains(QStringLiteral("thumbnail_path"))) {
                 const QString originalPath = progressData.value(QStringLiteral("thumbnail_path")).toString();
@@ -254,21 +270,36 @@ void MainWindow::connectDownloadManagerSignals()
         }
     });
 
-    connect(m_downloadManager, &DownloadManager::downloadFinished, this, [this, historyStates, cacheThumbnail](const QString &id, bool success, const QString &message) {
+    connect(m_downloadManager, &DownloadManager::downloadFinished, this, [this, historyStates, thumbnailCopyAttempts, thumbnailGenerations](const QString &id, bool success, const QString &message) {
         Q_UNUSED(message);
         if (success && historyStates->contains(id)) {
             HistoryItemData &historyData = (*historyStates)[id];
-            const QString cachedPath = cacheThumbnail(id, historyData.thumbnailPath);
-            historyData.thumbnailPath = DownloadHistoryThumbnailPath::applyCacheResult(
-                historyData.thumbnailPath, cachedPath);
             if (auto *historyTab = findChild<DownloadHistoryTab*>(QStringLiteral("downloadHistoryTab"))) {
                 historyTab->addHistoryItem(historyData);
             }
         }
         historyStates->remove(id);
+        const QString idPrefix = id + QLatin1Char('\0');
+        bool hasPendingCopy = false;
+        for (const QString &pendingKey : std::as_const(*thumbnailCopyAttempts)) {
+            if (pendingKey.startsWith(idPrefix)) {
+                hasPendingCopy = true;
+                break;
+            }
+        }
+        if (!hasPendingCopy) {
+            thumbnailGenerations->remove(id);
+        }
     });
-    connect(m_downloadManager, &DownloadManager::downloadCancelled, this, [historyStates](const QString &id) {
+    connect(m_downloadManager, &DownloadManager::downloadCancelled, this, [historyStates, thumbnailCopyAttempts, thumbnailGenerations](const QString &id) {
         historyStates->remove(id);
+        const QString idPrefix = id + QLatin1Char('\0');
+        for (const QString &pendingKey : std::as_const(*thumbnailCopyAttempts)) {
+            if (pendingKey.startsWith(idPrefix)) {
+                return;
+            }
+        }
+        thumbnailGenerations->remove(id);
     });
 
     connect(m_downloadManager, &DownloadManager::downloadFinished,
@@ -302,114 +333,7 @@ void MainWindow::connectDownloadManagerSignals()
 
     connectDiscordWebhookSignals();
 
-    // Non-interactive/API requests report duplicate failures through the
-    // webhook signal.  Do not route the same event through the GUI warning
-    // slot, especially when the API is hosted by an already-open GUI process.
-    connect(m_downloadManager, &DownloadManager::duplicateDownloadDetected, this,
-            [this](const QString &url, const QString &reason) {
-                if (!m_nonInteractiveLaunch) {
-                    m_startTab->onDuplicateDownloadDetected(url, reason);
-                }
-            });
-    connect(m_downloadManager, &DownloadManager::nonInteractiveRequestFailed,
-            this, &MainWindow::nonInteractiveRequestFailed);
-    connect(m_downloadManager, &DownloadManager::ytDlpErrorPopupRequested, this, &MainWindow::onYtDlpErrorPopup);
-    connect(m_downloadManager, &DownloadManager::downloadSectionsRequested, this, &MainWindow::onDownloadSectionsRequested);
-
-    connect(m_downloadManager, &DownloadManager::playlistActionRequested, this,
-            [this](const QString &url, int itemCount, const QVariantMap &options, const QList<QVariantMap> &expandedItems) {
-                if (m_nonInteractiveLaunch || MainWindowHelpers::isNonInteractiveRequest(options)) {
-                    qInfo() << "Non-interactive playlist request detected; queueing all playlist items for" << url << "count:" << itemCount;
-                    m_downloadManager->processPlaylistSelection(url, QStringLiteral("Download All"), options, expandedItems);
-                    m_uiBuilder->tabWidget()->setCurrentWidget(m_activeDownloadsTab);
-                    return;
-                }
-
-                QMessageBox msgBox(this);
-                msgBox.setIcon(QMessageBox::Question);
-                msgBox.setWindowTitle(tr("Playlist Detected"));
-                msgBox.setText(tr("This URL contains a playlist with %1 item(s).").arg(itemCount));
-                msgBox.setInformativeText(tr("Do you want to queue every item or just the first one?"));
-
-                QPushButton *downloadAllButton = msgBox.addButton(tr("Download All"), QMessageBox::AcceptRole);
-                QPushButton *downloadPartButton = msgBox.addButton(tr("Download Part..."), QMessageBox::ActionRole);
-                QPushButton *downloadSingleButton = msgBox.addButton(tr("Download Single Item"), QMessageBox::ActionRole);
-                QPushButton *cancelButton = msgBox.addButton(QMessageBox::Cancel);
-
-                msgBox.exec();
-
-                QString action;
-                QList<QVariantMap> itemsToProcess = expandedItems;
-
-                if (msgBox.clickedButton() == downloadAllButton) {
-                    action = QStringLiteral("Download All");
-                } else if (msgBox.clickedButton() == downloadPartButton) {
-                    PlaylistRangeDialog rangeDialog(expandedItems, this);
-                    if (rangeDialog.exec() == QDialog::Accepted) {
-                        itemsToProcess = rangeDialog.getSelectedItems();
-                        if (!itemsToProcess.isEmpty()) {
-                            action = QStringLiteral("Download Part");
-                        } else {
-                            action = QStringLiteral("Cancel");
-                        }
-                    } else {
-                        action = QStringLiteral("Cancel");
-                    }
-                } else if (msgBox.clickedButton() == downloadSingleButton) {
-                    action = QStringLiteral("Download Single Item");
-                } else if (msgBox.clickedButton() == cancelButton) {
-                    action = QStringLiteral("Cancel");
-                }
-
-                m_downloadManager->processPlaylistSelection(url, action, options, itemsToProcess);
-                m_uiBuilder->tabWidget()->setCurrentWidget(m_activeDownloadsTab);
-            });
-
-    connect(m_downloadManager, &DownloadManager::formatSelectionRequested, this,
-            [this](const QString &url, const QVariantMap &options, const QVariantMap &infoDict) {
-                if (m_nonInteractiveLaunch || MainWindowHelpers::isNonInteractiveRequest(options)) {
-                    QVariantMap newOptions = options;
-                newOptions.insert(QStringLiteral("runtime_format_selected"), true);
-                    qInfo() << "Skipping runtime format dialog for non-interactive request:" << url;
-                    enqueueDownloadFromUi(url, newOptions);
-                    return;
-                }
-
-                FormatSelectionDialog dialog(infoDict, options, this);
-                if (dialog.exec() == QDialog::Accepted) {
-                    QStringList selectedFormats = dialog.getSelectedFormatIds();
-                    if (!selectedFormats.isEmpty()) {
-                        for (const QString &formatId : selectedFormats) {
-                            QVariantMap newOptions = options;
-                        newOptions.insert(QStringLiteral("runtime_format_selected"), true);
-                        newOptions.insert(QStringLiteral("format"), formatId);
-                            enqueueDownloadFromUi(url, newOptions);
-                        }
-                        m_uiBuilder->tabWidget()->setCurrentWidget(m_activeDownloadsTab);
-                    }
-                }
-            });
-
-    connect(m_activeDownloadsTab, &ActiveDownloadsTab::cancelDownloadRequested,
-            m_downloadManager, &DownloadManager::cancelDownload);
-    connect(m_activeDownloadsTab, &ActiveDownloadsTab::retryDownloadRequested,
-            m_downloadManager, &DownloadManager::retryDownload);
-    connect(m_activeDownloadsTab, &ActiveDownloadsTab::resumeDownloadRequested,
-            m_downloadManager, &DownloadManager::resumeDownload);
-    connect(m_activeDownloadsTab, &ActiveDownloadsTab::pauseDownloadRequested,
-            m_downloadManager, &DownloadManager::pauseDownload);
-    connect(m_activeDownloadsTab, &ActiveDownloadsTab::unpauseDownloadRequested,
-            m_downloadManager, &DownloadManager::unpauseDownload);
-    connect(m_activeDownloadsTab, &ActiveDownloadsTab::moveDownloadUpRequested,
-            m_downloadManager, &DownloadManager::moveDownloadUp);
-    connect(m_activeDownloadsTab, &ActiveDownloadsTab::moveDownloadDownRequested,
-            m_downloadManager, &DownloadManager::moveDownloadDown);
-    connect(m_activeDownloadsTab, &ActiveDownloadsTab::finishDownloadRequested,
-            m_downloadManager, &DownloadManager::finishDownload);
-    connect(m_activeDownloadsTab, &ActiveDownloadsTab::itemCleared,
-            m_downloadManager, &DownloadManager::onItemCleared);
-
-    connect(m_urlValidator, &UrlValidator::validationFinished, this, &MainWindow::onValidationFinished);
+    connectDownloadRequestUiSignals();
 }
 
 void MainWindow::releaseDeferredStartupBinaryUpdates()

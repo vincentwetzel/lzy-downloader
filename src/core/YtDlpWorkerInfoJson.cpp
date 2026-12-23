@@ -12,6 +12,7 @@
 #include <QJsonObject>
 #include <QRegularExpression>
 #include <QTimer>
+#include <QUrl>
 #include <QVariantList>
 #include <chrono>
 #include <utility>
@@ -19,6 +20,33 @@
 #include "YtDlpWorkerProcessHelpers.h"
 
 using namespace YtDlpWorkerProcessHelpers;
+
+namespace {
+QString thumbnailUrlFromInfo(const QJsonObject &info)
+{
+    QString thumbnailUrl = info.value(QStringLiteral("thumbnail")).toString().trimmed();
+    if (thumbnailUrl.isEmpty()) {
+        const QJsonArray thumbnails = info.value(QStringLiteral("thumbnails")).toArray();
+        for (qsizetype index = thumbnails.size(); index > 0; --index) {
+            const QJsonValue thumbnail = thumbnails.at(index - 1);
+            if (thumbnail.isObject()) {
+                thumbnailUrl = thumbnail.toObject().value(QStringLiteral("url")).toString().trimmed();
+                if (!thumbnailUrl.isEmpty()) {
+                    break;
+                }
+            }
+        }
+    }
+
+    const QUrl url(thumbnailUrl);
+    if (!url.isValid() || url.host().isEmpty()
+        || (url.scheme().compare(QStringLiteral("http"), Qt::CaseInsensitive) != 0
+            && url.scheme().compare(QStringLiteral("https"), Qt::CaseInsensitive) != 0)) {
+        return QString();
+    }
+    return url.toString(QUrl::FullyEncoded);
+}
+}
 
 void YtDlpWorker::readInfoJsonWithRetry() {
     qDebug() << "readInfoJsonWithRetry: Attempting to read info.json. Path:" << m_infoJsonPath << "Retry:" << m_infoJsonRetryCount;
@@ -84,6 +112,10 @@ void YtDlpWorker::readInfoJsonWithRetry() {
     m_infoJsonRetryCount = 0;
 
     QVariantMap updateData;
+    const QString thumbnailUrl = thumbnailUrlFromInfo(obj);
+    if (!thumbnailUrl.isEmpty()) {
+        updateData.insert(QStringLiteral("thumbnail_url"), thumbnailUrl);
+    }
 
     // Store the full metadata for use in onProcessFinished.
     // Important: only replace inferred transfer ordering when info.json actually

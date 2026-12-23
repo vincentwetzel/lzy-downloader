@@ -98,9 +98,11 @@ def run_direct_test_diagnostics(build_dir: Path, config: str, names, env) -> Non
                 log(f"Unable to remove temporary QtTest report '{report_path}': {error}")
 
 
-def cmake_build_command(build_dir: Path, config: str):
+def cmake_build_command(build_dir: Path, config: str, targets=()):
     """Build with a vcpkg setting that matches the existing CMake configure."""
     command = ["cmake", "--build", ".", "--config", config]
+    if targets:
+        command.extend(["--target", *targets])
     cache_path = build_dir / "CMakeCache.txt"
     try:
         cache = cache_path.read_text(encoding="utf-8", errors="replace")
@@ -274,6 +276,13 @@ def main() -> int:
     parser.add_argument("--config", default="Release", help="Build configuration (default: Release)")
     parser.add_argument("--verbose", action="store_true", help="Print verbose CTest output")
     parser.add_argument(
+        "--test",
+        action="append",
+        dest="test_names",
+        metavar="NAME",
+        help="Build and run only this CTest target; may be repeated",
+    )
+    parser.add_argument(
         "--no-build",
         action="store_true",
         help="Skip configure/build and run the existing CTest build tree",
@@ -285,6 +294,9 @@ def main() -> int:
     project_root = Path(__file__).resolve().parent.parent
     build_dir = (project_root / args.build_dir).resolve()
     cache_path = Path(args.suspects_file).resolve() if args.suspects_file else build_dir / ".lzy-test-suspects.json"
+
+    if args.test_names and args.suspects:
+        parser.error("--test and --suspects cannot be used together")
 
     if args.no_build:
         if not build_dir.is_dir() or not (build_dir / "CTestTestfile.cmake").is_file():
@@ -299,12 +311,20 @@ def main() -> int:
             print_summary({}, [], cache_path, build_failed=True)
             return configure_code
 
+    if not args.no_build:
         log(f"Build directory: {build_dir}")
         log(f"Configuration: {args.config}")
-        build_code, _ = run_command(cmake_build_command(build_dir, args.config), build_dir)
+        # A focused target avoids compiling every test executable before a
+        # quick regression check. Let CMake regenerate the tree first so a
+        # newly added test target is available even when CTest's old listing
+        # predates the latest CMakeLists.txt edit.
+        targets_to_build = list(dict.fromkeys(args.test_names or ["LzyHeadlessTests"]))
+        build_code, _ = run_command(
+            cmake_build_command(build_dir, args.config, targets_to_build), build_dir
+        )
         if build_code != 0:
-            log(f"BUILD FAILED with exit code {build_code}; no tests were started.")
-            print_summary({}, [], cache_path, build_failed=True)
+            log(f"BUILD FAILED with exit code {build_code}; tests were not started.")
+            print_summary({}, targets_to_build, cache_path, build_failed=True)
             return build_code
 
     env = os.environ.copy()
@@ -331,6 +351,14 @@ def main() -> int:
             log("No suspects remain; the suite is clean.")
             print_summary({}, [], cache_path)
             return 0
+    elif args.test_names:
+        selected = list(dict.fromkeys(args.test_names))
+        unknown = sorted(set(selected) - set(available))
+        if unknown:
+            log(f"ERROR: unknown CTest target(s): {', '.join(unknown)}")
+            log(f"Available targets: {', '.join(available)}")
+            print_summary({}, [], cache_path, build_failed=True)
+            return 2
 
     ctest = ["ctest", "-C", args.config, "--output-on-failure", "--no-tests=error"]
     if args.verbose:
@@ -361,13 +389,7 @@ def main() -> int:
         if not has_opaque_failure:
             log("CTest already reported QtTest failure details; skipping duplicate diagnostics.")
         else:
-            diagnostic_ctest = [
-                "ctest", "-C", args.config, "--output-on-failure", "-V", "-j", "1",
-                "-R", "^(" + "|".join(sorted(set(failed))) + ")$",
-            ]
-            log("Failure output was opaque; rerunning failed tests for diagnostics.")
-            run_command(diagnostic_ctest, build_dir, env)
-            log("Running failed test executables directly for runtime diagnostics.")
+            log("Failure output was opaque; running failed executables directly for diagnostics.")
             run_direct_test_diagnostics(build_dir, args.config, failed, env)
     try:
         save_suspects(cache_path, failed)

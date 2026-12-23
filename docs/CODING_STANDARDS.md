@@ -114,10 +114,10 @@ Read the relevant section only.
   trees. Use `QT_QPA_PLATFORM=minimal` for headless Qt tests and ensure the
   required Qt platform/runtime DLLs are deployed with Windows test targets.
 - `tests/run_headless_tests.py` configures a missing build tree, builds before
-  CTest, and fails on configuration or build errors,
-  timestamps output, summarizes pass/fail/not-run, reruns failed targets
-  serially with verbose output, invokes failed executables directly when CTest
-  hides loader/runtime diagnostics, and supports `--suspects`.
+  CTest, and fails on configuration or build errors, timestamps output,
+  summarizes pass/fail/not-run, runs CTest serially, invokes failed executables
+  directly when CTest hides loader/runtime diagnostics, and supports
+  `--suspects`. `--test NAME` builds only the focused test target.
   For Visual Studio, preserve the cache-selected vcpkg/MSBuild integration.
 - Before app updates, save resumable state and stop child processes. Release
   packaging must preserve generated-version checks, publication only from

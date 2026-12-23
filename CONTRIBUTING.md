@@ -26,18 +26,21 @@ created with a non-Ninja generator, use `cmake --fresh --preset debug` or
 `tools/configure_debug.ps1`; do not create a parallel debug build tree.
 
 Before submitting a pull request, run the focused tests relevant to your
-change. The full headless test workflow is also run by the reusable GitHub
-Actions workflow on pull requests and the main branches:
+change with `--test NAME`, which builds and runs only those targets. Then run
+the helper once without `--test` for the complete headless test suite; do not
+follow it with separate build and CTest commands. The reusable GitHub Actions
+workflow also runs the full suite on pull requests and the main branches:
 
 ```powershell
 python tests/run_headless_tests.py --build-dir build --config Release
 ```
 
-The helper builds before starting CTest and stops on compilation failure. For
-Visual Studio builds it derives vcpkg manifest/MSBuild properties from the
+The helper builds once before starting CTest and stops on compilation failure.
+For Visual Studio builds it derives vcpkg manifest/MSBuild properties from the
 CMake cache, so direct-Qt and vcpkg-toolchain configurations use their
-corresponding integration mode. Use `--suspects` to rerun only the tests
-recorded as failed by the preceding run.
+corresponding integration mode. Opaque test failures are diagnosed by running
+the failed executables directly, without a second CTest pass. Use `--suspects`
+to rerun only the tests recorded as failed by the preceding run.
 
 When GitHub Actions reports a build or test failure, reproduce it locally
 before editing a workflow. Prefer the closest native Windows toolchain; WSL is
@@ -53,10 +56,10 @@ python .\tests\run_headless_tests.py `
 ```
 
 In WSL/Linux, use the same command with `python3` and a separate build
-directory such as `build-wsl-rerun`. The helper runs CTest serially, reruns
-opaque failures with verbose QtTest diagnostics, and invokes failed test
-executables directly when necessary. After the focused run passes, run the
-same command without `--suspects` and require `Result: PASS`. Native Windows
+directory such as `build-wsl-rerun`. The helper runs CTest serially. For opaque
+failures it launches failed test executables directly with verbose QtTest
+diagnostics, without repeating the CTest pass. After the focused run passes,
+run the same command without `--suspects` and require `Result: PASS`. Native Windows
 remains the decisive check for Windows-specific loader or heap failures; WSL
 validates the portable C++/Qt behavior but cannot reproduce those failures.
 Change workflow configuration only when the failure cannot be reproduced

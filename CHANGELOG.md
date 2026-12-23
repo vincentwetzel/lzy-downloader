@@ -9,6 +9,12 @@ Older historical changelogs (pre-v1.1.25) can be found in [docs/CHANGELOG_ARCHIV
 
 ## Unreleased
 
+- **Download History thumbnails:** Wait for local downloads and conversions
+  before temp cleanup; keep a remote reference for non-interactive history that
+  cannot copy the transient thumbnail.
+- **Headless test runner:** Add focused target selection so a single test can
+  build and run without first building the entire suite; build only test
+  targets in full-suite runs and follow one build with one serial CTest pass.
 - **Release versioning:** Publish standard three-part `MAJOR.MINOR.PATCH`
   versions. Keep the GitHub Actions run number in Windows file metadata only.
 - **Binary update flow:** Keep install/update output windows non-modal, let users

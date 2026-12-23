@@ -59,9 +59,9 @@ only the sections relevant to the change.
   performs the final synchronous flush, and only then permits non-interactive
   `QCoreApplication::quit()`. Download History uses the same off-thread,
   coalesced write pattern for `download_history.json`. Non-interactive launches
-  retain history data without rendering history thumbnails or copying them
-  from download destinations; rendering resumes if the coordinator opens its
-  GUI.
+  retain stable remote thumbnail references without rendering history
+  thumbnails or copying them from download destinations; rendering resumes if
+  the coordinator opens its GUI.
 
 ### 2.2 Instances, settings, and archive
 
@@ -447,9 +447,12 @@ only the sections relevant to the change.
   used with an existing configured tree. It timestamps output, runs Qt tests
   serially because they share plugin, settings, and helper-process state,
   reports pass/fail/not-run totals, and keeps CTest exit-code failures failed.
-  Failed targets are rerun with verbose output and direct executable diagnostics
-  only when output is opaque (or the target timed out/crashed), then stored for
-  `--suspects`. Visual Studio vcpkg-toolchain caches enable manifest mode;
+  Failed targets receive direct executable diagnostics only when output is
+  opaque (or the target timed out/crashed), then are stored for
+  `--suspects`. Repeated `--test NAME` options build and run only focused CTest
+  targets; full runs build a test-target aggregate instead of the desktop app
+  and browser host. The helper should be invoked once instead of chaining a
+  separate build, CTest, and full-runner sequence. Visual Studio vcpkg-toolchain caches enable manifest mode;
   direct-Qt caches disable MSBuild integration. Windows test deployment
   includes `qminimal.dll` and the Qt runtime DLLs required by deployed test
   executables.

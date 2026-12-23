@@ -10,7 +10,7 @@ tasks to the smallest useful reference.
 | Path | Responsibility |
 |---|---|
 | `main.cpp` | Startup, modes, and single-instance wiring |
-| `CMakeLists.txt` | Build graph, targets, Qt modules, deployment hooks |
+| `CMakeLists.txt` | Build graph, targets, Qt modules, deployment hooks, and test-only aggregate |
 | `CMakePresets.json` | Supported local configure/build presets |
 | `build_release.py` | Native release build, packaging, and version checks |
 | `tools/release_packaging.py` | Linux AppImage staging and Qt runtime deployment |
@@ -22,7 +22,7 @@ tasks to the smallest useful reference.
 | `tools/configure_debug.ps1` | Debug configure recovery in `build-debug` |
 | `.github/workflows/tests.yml` | Reusable full headless test workflow for PRs and releases |
 | `.github/workflows/release.yml` | Release CI matrix, artifact collection, and gated publication |
-| `tests/run_headless_tests.py` | Configure/build-before-CTest runner, direct failed-test diagnostics, and `--suspects` cache |
+| `tests/run_headless_tests.py` | Configure/build-before-CTest runner, focused `--test` builds, direct failed-test diagnostics, and `--suspects` cache |
 | `extractors_yt-dlp.json`, `extractors_gallery-dl.json` | Bundled extractor data |
 
 Public/project guidance is in `README.md`, `CONTRIBUTING.md`, `SECURITY.md`,
@@ -71,7 +71,7 @@ Public/project guidance is in `README.md`, `CONTRIBUTING.md`, `SECURITY.md`,
 | Metadata/FFmpeg | `src/core/ArtworkNormalizer.*`, `src/core/MetadataEmbedder.*`, `src/core/YtDlpWorkerFfmpegDiagnostics.cpp`, `src/core/download_pipeline/FfmpegMuxer.*` |
 | Tools/processes | `src/core/ProcessDiagnostics.*`, `src/core/ProcessUtils.*`, `src/core/SmartBinaryResolver.*`, `src/core/BaseBinaryUpdater.*`, `src/core/StartupWorker.*` |
 | API/update/power/logging | `src/core/LocalApiServer.*`, `src/core/AppUpdater.*`, `src/core/PowerInhibitor.*`, `src/utils/LogManager.*` |
-| Main UI | `src/ui/MainWindow.*`, `src/ui/MainWindowConnections.cpp`, `src/ui/MainWindowDownloadConnections.cpp`, `src/ui/MainWindowStartupConnections.cpp`, `src/ui/MainWindowUiBuilder.*`, `src/ui/CoordinatorWindowActivation.*`, `src/ui/StartTab.*`, `src/ui/ActiveDownloadsTab.*`, `src/ui/DownloadItemWidget.cpp`, `src/ui/DownloadItemWidgetProgress.cpp`, `src/ui/DownloadItemWidgetIcons.h`, `src/ui/DownloadHistoryTab.*`, `src/ui/DownloadHistoryStorage.*`, `src/ui/DownloadHistoryThumbnailPath.h` |
+| Main UI | `src/ui/MainWindow.*`, `src/ui/MainWindowConnections.cpp`, `src/ui/MainWindowDownloadConnections.cpp`, `src/ui/MainWindowDownloadRequestConnections.cpp`, `src/ui/MainWindowStartupConnections.cpp`, `src/ui/MainWindowUiBuilder.*`, `src/ui/CoordinatorWindowActivation.*`, `src/ui/StartTab.*`, `src/ui/ActiveDownloadsTab.*`, `src/ui/DownloadItemWidget.cpp`, `src/ui/DownloadItemWidgetProgress.cpp`, `src/ui/DownloadItemWidgetIcons.h`, `src/ui/DownloadHistoryTab.*`, `src/ui/DownloadHistoryStorage.*`, `src/ui/DownloadHistoryThumbnailPath.h`, `src/ui/DownloadThumbnailCache.h` |
 | Settings UI | `src/ui/advanced_settings/*`, `src/ui/MissingBinariesDialog.*` |
 
 ## Regression-test index
@@ -82,7 +82,7 @@ paths/headless Qt. Main focused files are:
 | Concern | Test |
 |---|---|
 | Manager/probe/gallery/playlist | `TestDownloadManager.cpp`, `TestPlaylistRetry.cpp`, `FakeYtDlp.cpp`, `TestGalleryDlArgsBuilder.cpp`, `TestPlaylistExpansionParser.cpp` |
-| UI/startup responsiveness | `TestUIWidgets.cpp`, `TestCoordinatorWindowActivation.cpp`, `TestStartupWorker.cpp` |
+| UI/startup responsiveness and history thumbnails | `TestUIWidgets.cpp`, `TestDownloadHistoryThumbnails.cpp`, `TestCoordinatorWindowActivation.cpp`, `TestStartupWorker.cpp` |
 | Audio artwork normalization and edge-region regression coverage (JPEG fixture) | `TestArtworkNormalizer.cpp` |
 | Queue/archive/temp/replacement | `TestDownloadQueueManager.cpp`, `TestDownloadQueueState.cpp`, `TestDownloadTempCleanup.cpp`, `TestFileReplacement.cpp` |
 | Cross-process worker admission and writable-state fallback | `TestGlobalDownloadLimiter.cpp` |

@@ -88,6 +88,7 @@ private:
     void connectAppUpdaterSignals();
     void scheduleInitialSetup();
     void connectDownloadManagerSignals();
+    void connectDownloadRequestUiSignals();
     void connectDiscordWebhookSignals();
     void connectStartupWorkerSignals();
     void queueDirectCliDownload();

@@ -177,13 +177,36 @@ through libuv-based tooling.
 
 ### Testing
 
-Qt test sources and fixtures live in the top-level `tests/` directory. Test executables are registered through CMake and can be run with CTest. The current suite includes argument builders, playlist parsing and fallback, download-manager behavior, worker progress/recovery, persistence, cross-process worker-slot admission, API, sorting, UI, URL, and end-to-end coverage. For headless Windows/CI runs, the helper configures a missing build tree and builds before testing (or uses an existing configured tree with `--no-build`), timestamps streamed output, runs CTest serially for deterministic Qt/plugin/process state, prints a final summary, and stores failed tests in the build tree. Opaque failures receive an additional verbose CTest and direct-executable diagnostic pass. Visual Studio builds use a single MSBuild project worker during this build step to avoid concurrent vcpkg writes. The runner also selects Qt's `minimal` platform and derives vcpkg integration from the CMake cache:
+Qt test sources and fixtures live in the top-level `tests/` directory. CMake
+registers each test executable with CTest. The suite covers argument building,
+downloads, recovery, persistence, API behavior, sorting, UI, and end-to-end
+flows.
+
+For headless Windows and CI runs, the helper configures a missing build tree,
+builds the test-target aggregate once, and runs CTest serially. It does not build
+the desktop app or browser host as part of test setup. A build failure stops
+before tests start. Opaque test failures receive direct-executable diagnostics
+without rerunning CTest. Visual Studio builds use one MSBuild project worker to
+avoid concurrent vcpkg writes. The runner selects Qt's `minimal` platform and
+derives vcpkg integration from the CMake cache:
 
 ```bash
 python tests/run_headless_tests.py --build-dir build --config Release
 ```
 
-Use `python tests/run_headless_tests.py --build-dir build --config Release --suspects` to rerun only tests recorded as failing by the previous run. The default cache is `build/.lzy-test-suspects.json`.
+Run the helper once for a normal full validation; it performs the build and
+CTest pass itself. To build and run one focused test without building every
+test target, use:
+
+```bash
+python tests/run_headless_tests.py --build-dir build --config Release --test TestDownloadHistoryThumbnails
+```
+
+Repeat `--test NAME` for additional focused targets. `--suspects` reruns only
+tests recorded as failing by the previous run, after building the test-target
+aggregate. `--no-build` skips the build when the existing tree already contains
+the required test executables. The default suspects cache is
+`build/.lzy-test-suspects.json`.
 
 For GitHub Actions failures, reproduce the failing target locally before
 changing CI configuration. Use a separate Windows or WSL build directory,

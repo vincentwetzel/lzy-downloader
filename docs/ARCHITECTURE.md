@@ -113,7 +113,7 @@ replacement. Temp cleanup owns root resolution and guarded UUID-folder removal.
 
 | Component | Owns |
 |---|---|
-| `MainWindow.*`, `MainWindowConnections.cpp`, `MainWindowDownloadConnections.cpp`, `MainWindowStartupConnections.cpp`, `MainWindowUiBuilder.*` | Shell, tabs, footer, global actions, deferred startup checks and secondary-tab construction, external-tool update handoff, webhook wiring |
+| `MainWindow.*`, `MainWindowConnections.cpp`, `MainWindowDownloadConnections.cpp`, `MainWindowDownloadRequestConnections.cpp`, `MainWindowStartupConnections.cpp`, `MainWindowUiBuilder.*` | Shell, tabs, footer, global actions, deferred startup checks and secondary-tab construction, external-tool update handoff, webhook wiring |
 | `CoordinatorWindowActivation.*` | Cross-platform coordinator window reveal, including native Windows restore/foreground handling |
 | `StartTab.*`, `StartTabUiBuilder.cpp`, `start_tab/*` | URL submission, clipboard, playlist/runtime selection, startup-safe command preview and saved cookie-warning state |
 | `ActiveDownloadsTab.*`, `DownloadItemWidget.cpp`, `DownloadItemWidgetProgress.cpp`, `DownloadItemWidgetIcons.h` | Download rows, thumbnails, async owned-temp checks, compact layout, one focused progress bar, actions, and newest-row visibility |
@@ -128,8 +128,10 @@ replacement. Temp cleanup owns root resolution and guarded UUID-folder removal.
 ### Tests and release support
 
 `tests/` links `LzyAppLib`, registers tests with `lzy_add_test(...)`, and runs
-with Qt's `minimal` platform plugin. `tests/run_headless_tests.py` owns
-configure/build-before-CTest execution, timestamped output, serial and direct-executable
+with Qt's `minimal` platform plugin. `LzyHeadlessTests` aggregates test
+executables without building the desktop app or browser host.
+`tests/run_headless_tests.py` owns configure/build-before-CTest execution,
+focused target builds, timestamped output, serial execution and direct-executable
 diagnostics for failed targets, summaries, and the failed-test cache.
 `CMakeLists.txt`
 owns the build graph; `CMakePresets.json` owns supported local configure
