@@ -2,6 +2,7 @@
 #include "ConfigManager.h"
 #include "DownloadTempCleanup.h"
 #include "FileReplacement.h"
+#include "GalleryFiles.h"
 #include "SortingManager.h"
 #include "ArchiveManager.h"
 
@@ -189,48 +190,9 @@ bool removeUuidTempDirectory(const QString &id, const DownloadItem &item, const 
         : QFileInfo(item.tempFilePath).absoluteDir().absolutePath();
     return DownloadTempCleanup::removeOwnedDirectory(id, candidatePath);
     }
-bool copyDirectoryRecursivelyInternal(const QString &sourceDir, const QString &destDir) {
-    const QDir source(sourceDir);
-    if (!source.exists()) {
-        qWarning() << "copyDirectoryRecursively: source does not exist:" << sourceDir;
-        return false;
-    }
-    const QDir dest(destDir);
-    if (!dest.exists()) {
-        if (!dest.mkpath(QStringLiteral("."))) {
-            qWarning() << "copyDirectoryRecursively: failed to create dest dir:" << destDir;
-            return false;
-        }
-    }
-    bool success = true;
-    const QFileInfoList entries = source.entryInfoList(QDir::NoDotAndDotDot | QDir::Dirs | QDir::Files);
-    for (const QFileInfo &entry : entries) {
-        const QString srcPath = entry.absoluteFilePath();
-        const QString dstPath = dest.absoluteFilePath(entry.fileName());
-        if (entry.isDir()) {
-            if (!copyDirectoryRecursivelyInternal(srcPath, dstPath)) {
-                success = false;
-            }
-        } else {
-            if (QFile::exists(dstPath)) {
-                if (!QFile::remove(dstPath)) {
-                    qWarning() << "copyDirectoryRecursively: failed to remove existing file:" << dstPath;
-                }
-            }
-            if (!QFile::copy(srcPath, dstPath)) {
-                qWarning() << "copyDirectoryRecursively: failed to copy" << srcPath << "to" << dstPath;
-                success = false;
-            }
-        }
-    }
-    return success;
-    }
 } // namespace
 DownloadFinalizer::DownloadFinalizer(ConfigManager *configManager, SortingManager *sortingManager, ArchiveManager *archiveManager, QObject *parent)
     : QObject(parent), m_configManager(configManager), m_sortingManager(sortingManager), m_archiveManager(archiveManager) {
-}
-bool DownloadFinalizer::copyDirectoryRecursively(const QString &sourceDir, const QString &destDir) {
-    return copyDirectoryRecursivelyInternal(sourceDir, destDir);
 }
 void DownloadFinalizer::finalize(const QString &id, DownloadItem item) {
     qDebug() << "Starting finalize for id:" << id;
@@ -354,6 +316,7 @@ void DownloadFinalizer::finalize(const QString &id, DownloadItem item) {
         bool success = false;
         QString message;
         QString finalPath = destPath;
+        QString galleryPreview;
 
         bool isFullPlaylistDownload = item.options.value(QStringLiteral("is_full_playlist_download"), false).toBool();
         if (downloadType == QStringLiteral("audio") && isFullPlaylistDownload) {
@@ -387,6 +350,8 @@ void DownloadFinalizer::finalize(const QString &id, DownloadItem item) {
                 return;
             }
 
+            const QString preview = GalleryFiles::previewRelativePath(galleryTempDir);
+            if (!preview.isEmpty()) galleryPreview = QDir(finalDir).filePath(preview);
             const QFileInfoList entries = galleryTempDir.entryInfoList(QDir::NoDotAndDotDot | QDir::Dirs | QDir::Files);
             if (entries.size() == 1) {
                 const QFileInfo &entry = entries.first();
@@ -407,7 +372,7 @@ void DownloadFinalizer::finalize(const QString &id, DownloadItem item) {
                     }
                 } else {
                     QDir srcDir(entry.absoluteFilePath());
-                    if (QDir().rename(entry.absoluteFilePath(), newDestPath) || (copyDirectoryRecursivelyInternal(entry.absoluteFilePath(), newDestPath) && srcDir.removeRecursively())) {
+                    if (QDir().rename(entry.absoluteFilePath(), newDestPath) || (GalleryFiles::copyDirectory(entry.absoluteFilePath(), newDestPath) && srcDir.removeRecursively())) {
                         finalPath = newDestPath;
                         success = true;
                         message = DownloadFinalizer::tr("Gallery download completed → %1").arg(QDir::toNativeSeparators(finalDir));
@@ -431,7 +396,7 @@ void DownloadFinalizer::finalize(const QString &id, DownloadItem item) {
                     if (!QDir().rename(entry.absoluteFilePath(), dstPath)) {
                         if (entry.isDir()) {
                             QDir tempDir(entry.absoluteFilePath());
-                            if (!copyDirectoryRecursivelyInternal(entry.absoluteFilePath(), dstPath) || !tempDir.removeRecursively()) allMoved = false;
+                            if (!GalleryFiles::copyDirectory(entry.absoluteFilePath(), dstPath) || !tempDir.removeRecursively()) allMoved = false;
                         } else {
                             if (!QFile::copy(entry.absoluteFilePath(), dstPath) || !QFile::remove(entry.absoluteFilePath())) allMoved = false;
                         }
@@ -488,9 +453,11 @@ void DownloadFinalizer::finalize(const QString &id, DownloadItem item) {
             archiveManager->closeDatabase();
         }
 
-        QMetaObject::invokeMethod(QCoreApplication::instance(), [self, id, success, message, finalPath]() {
+        QMetaObject::invokeMethod(QCoreApplication::instance(), [self, id, success, message, finalPath, galleryPreview]() {
             if (!self) return;
             if (success) {
+                if (!galleryPreview.isEmpty())
+                    emit self->progressUpdated(id, {{QStringLiteral("gallery_preview"), galleryPreview}});
                 emit self->finalPathReady(id, finalPath);
                 emit self->finalizationComplete(id, true, message);
             } else {

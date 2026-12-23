@@ -148,9 +148,10 @@ Owns the `download_history.json` display cache and history-row presentation.
 `addHistoryItem()`, `updateThumbnail()`, and `clearHistory()` coalesce atomic
 background saves; `updateThumbnail(id, thumbnailPath)` updates a matching
 completed row after its cached image becomes available. Destruction waits for
-the active save and writes any pending snapshot. Local thumbnail decoding is
-performed off the GUI thread and returned through a
-guarded queued callback.
+the active save and writes any pending snapshot. `allocateCachePath()` tracks
+in-flight cache files and `releaseCachePaths()` makes completed, unused files
+eligible for cleanup. Local thumbnail decoding is performed off the GUI thread
+and returned through a guarded queued callback.
 
 ### [PowerInhibitor](../src/core/PowerInhibitor.h)
 

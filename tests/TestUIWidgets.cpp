@@ -351,7 +351,9 @@ void TestUIWidgets::testDownloadHistoryUpdatesThumbnailAfterAsyncCacheCopy()
 
     DownloadHistoryTab tab;
     tab.setObjectName(QStringLiteral("downloadHistoryTab"));
+    tab.show();
     tab.loadHistory(historyPath);
+    QTRY_VERIFY(tab.findChild<QLabel *>(QStringLiteral("thumbnailLabel")));
     tab.updateThumbnail(QStringLiteral("completed-id"), thumbnailPath);
 
     QLabel *thumbnailLabel = nullptr;

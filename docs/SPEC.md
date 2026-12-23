@@ -59,9 +59,9 @@ only the sections relevant to the change.
   performs the final synchronous flush, and only then permits non-interactive
   `QCoreApplication::quit()`. Download History uses the same off-thread,
   coalesced write pattern for `download_history.json`. Non-interactive launches
-  retain stable remote thumbnail references without rendering history
-  thumbnails or copying them from download destinations; rendering resumes if
-  the coordinator opens its GUI.
+  retain stable remote thumbnail or finalized gallery media references without
+  rendering thumbnails or copying them from download destinations; rendering
+  resumes if the coordinator opens its GUI.
 
 ### 2.2 Instances, settings, and archive
 
@@ -128,8 +128,8 @@ remains authoritative for the detailed behavior.
   selected. Its initial visibility reflects the saved setting before the first
   UI refresh, so configured users do not see a transient warning at startup.
 - Build Sorting Rules and Advanced Settings on first selection. Load Download
-  History data asynchronously at startup, then create its rows after startup
-  checks finish; selecting the tab starts rendering earlier if needed.
+  History data asynchronously at startup. Opening the tab renders the visible
+  rows.
 - Clipboard auto-paste uses bundled downloader extractor URL patterns, with a
   domain fallback only when an extractor has no usable pattern. Unmatched
   clipboard URLs do not switch tabs or enqueue; users can still enter and
@@ -154,13 +154,15 @@ remains authoritative for the detailed behavior.
   row is created updates that row and the persisted history
   record asynchronously; while a local copy is pending, retain the existing
   usable thumbnail URL/path instead of storing a transient download-temp path.
-  Image decoding and cache copies never block the GUI thread. Render all
-  history rows in small timed batches so large histories do not monopolize the
-  GUI event loop. Size rows to the viewport width and wrapped text. When the
-  list overflows, end the scroll range at the last rendered row plus the normal
-  layout margin. Recalculate the range after resizing or history changes and
-  preserve the scroll position when batched rendering finishes. Bound
-  thumbnail decoding to a small worker pool.
+  Gallery previews use a downloaded image or, when available, a video frame
+  from the finalized gallery output. Legacy entries can use their final media
+  file as a preview source. Construct interactive rows only around the
+  viewport. Wrapped row heights determine the scroll range through the last
+  entry after resizing. Decode previews off-thread in a bounded pool.
+  After committing history, delete superseded or evicted app-owned covers
+  that have no retained or in-flight references. Clear History follows the
+  same rule. On startup, reconcile interrupted copies bearing the current
+  cache naming format after successfully reading history.
 - Every row has one detailed `ProgressLabelBar` for the active transfer or
   processing stage. Use default palette styling for queued/indeterminate,
   light blue for transfer, teal for processing, and green for completed. Paint

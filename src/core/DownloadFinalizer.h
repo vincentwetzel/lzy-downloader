@@ -22,8 +22,6 @@ signals:
     void finalPathReady(const QString &id, const QString &path);
 
 private:
-    bool copyDirectoryRecursively(const QString &sourceDir, const QString &destDir);
-
     ConfigManager *m_configManager;
     SortingManager *m_sortingManager;
     ArchiveManager *m_archiveManager;

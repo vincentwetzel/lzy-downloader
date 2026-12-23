@@ -105,6 +105,7 @@ The item lifecycle and its pause/stop/retry/finalization branches are mapped in
 | `YtDlpWorkerDiagnostics.cpp` | Fatal/incomplete-media, disk-full, and bounded recovery classification |
 | `YtDlpWorkerTransfers.cpp` | Transfer-stage inference, including combined-source audio |
 | `YtDlpLiveStatus.h` | Explicit premiere/upcoming diagnostic mapping |
+| `GalleryFiles.*` | Gallery output copying, representative media selection, and scaled image or video previews |
 | `GalleryDlWorker.*` | gallery-dl process and gallery output handling |
 | `DownloadFinalizer.*` | Background verification, sorting, replacement, terminal cleanup, and worker-thread archive update |
 | `MetadataEmbedder.*` | Worker-thread metadata/thumbnail rewrite, cancellation, tracked `attached_pic` remux, and bounded FFmpeg stage progress/timing; audio sidecar normalization is coordinated by the yt-dlp worker before native embedding |
@@ -120,7 +121,7 @@ The item lifecycle and its pause/stop/retry/finalization branches are mapped in
 | `CoordinatorWindowActivation.*` | Cross-platform coordinator window reveal, including native Windows restore/foreground handling |
 | `StartTab.*`, `StartTabUiBuilder.cpp`, `start_tab/*` | URL submission, clipboard, playlist/runtime selection, startup-safe command preview and saved cookie-warning state |
 | `ActiveDownloadsTab.*`, `DownloadItemWidget.cpp`, `DownloadItemWidgetProgress.cpp`, `DownloadItemWidgetIcons.h` | Download rows, thumbnails, async owned-temp checks, compact layout, one focused progress bar, actions, and newest-row visibility |
-| `DownloadHistoryTab.*`, `DownloadHistoryStorage.*`, `DownloadHistoryThumbnailPath.h` | Asynchronous `download_history.json` loading, deferred timed row rendering, viewport-sized Qt layouts, display cache, atomic coalesced saves, bounded off-thread thumbnail decoding, and retention of usable thumbnail references while cache copies are pending |
+| `DownloadHistoryTab.*`, `DownloadHistoryList.*`, `DownloadHistoryStorage.*`, `DownloadHistoryThumbnailPath.h` | Asynchronous `download_history.json` loading, viewport-only interactive rows, coalesced saves, reference-aware cache cleanup and bounded off-thread thumbnail decoding |
 | `advanced_settings/*`, `MissingBinariesDialog.*` | Settings pages, templates, and consolidated binary setup/provisioning |
 | `LocalApiServer.*`, `integration/LocalApiEndpoint.h` | Authenticated localhost enqueue/status/cancel, aggregate progress, tracked-job signals, and app-local port discovery |
 | `integration/BrowserNativeMessagingHost.cpp`, `integration/BrowserNativeHostRegistration.*`, `integration/BrowserCookieFile.*` | Bounded cross-platform Chrome native-messaging bridge and registration, plus request-scoped cookie-file ownership; requests the coordinator's Local API and relays allowlisted operations |

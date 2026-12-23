@@ -456,7 +456,8 @@ LzyDownloader/
 │   │   │   ├── StartTabUrlHandler.h/cpp # Manages URL input and clipboard
 │   │   │   └── StartTabCommandPreviewUpdater.h/cpp # Updates command preview
 │   │   ├── ActiveDownloadsTab.h/cpp # Progress Tab
-│   │   ├── DownloadHistoryTab.h/cpp # Download History cache and rows
+│   │   ├── DownloadHistoryTab.h/cpp # Download History persistence and cache ownership
+│   │   ├── DownloadHistoryList.h/cpp # Viewport-only history row rendering
 │   │   ├── DownloadItemWidget.cpp # Download row shell/actions
 │   │   ├── DownloadItemWidgetProgress.cpp # Progress-bar rendering
 │   │   ├── MainWindowConnections.cpp # Main-window signal wiring

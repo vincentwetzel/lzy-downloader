@@ -54,11 +54,9 @@ void MainWindow::setupUI()
 
     m_startTab = new StartTab(m_configManager, m_extractorJsonParser, this);
     m_activeDownloadsTab = new ActiveDownloadsTab(m_configManager, this);
-    DownloadHistoryTab *downloadHistoryTab = new DownloadHistoryTab(this);
+    DownloadHistoryTab *downloadHistoryTab = new DownloadHistoryTab(this, m_configManager);
     downloadHistoryTab->setObjectName(QStringLiteral("downloadHistoryTab"));
-    // Load history data off-thread and defer row construction until startup
-    // checks have completed. A large history can otherwise occupy the GUI
-    // thread while its rows and thumbnails are constructed.
+    // Load the records now and create interactive rows on first selection.
     downloadHistoryTab->setRenderingEnabled(false);
     downloadHistoryTab->loadHistoryAsync(
         QDir(m_configManager->getConfigDir()).filePath(QStringLiteral("download_history.json")));

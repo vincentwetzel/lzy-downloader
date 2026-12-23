@@ -3,6 +3,9 @@
 #include "DownloadHistoryTab.h"
 
 namespace DownloadHistoryStorage {
-QList<HistoryItemData> loadHistoryFromPath(const QString &path);
-void saveHistoryToPath(const QString &path, const QList<HistoryItemData> &items);
+constexpr int MAX_ITEMS = 500;
+LoadedHistory loadHistoryFromPath(const QString &path);
+bool saveHistoryToPath(const QString &path, const QList<HistoryItemData> &items);
+QSet<QString> pruneCache(const QString &directory, QSet<QString> retiredPaths, const QSet<QString> &retainedPaths,
+                         const QString &currentSession);
 }

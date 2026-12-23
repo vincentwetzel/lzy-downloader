@@ -1,6 +1,5 @@
 #include "MainWindow.h"
 #include "AdvancedSettingsTab.h"
-#include "DownloadHistoryTab.h"
 #include "StartTab.h"
 #include "core/ConfigManager.h"
 #include "core/StartupWorker.h"
@@ -10,7 +9,6 @@
 #include <QProgressDialog>
 #include <QStatusBar>
 #include <QThread>
-#include <QTimer>
 
 void MainWindow::connectStartupWorkerSignals()
 {
@@ -86,11 +84,6 @@ void MainWindow::connectStartupWorkerSignals()
             m_startTab->setStartupChecksFinished(true);
         }
         showStartupBinarySetupIfReady();
-        if (auto *historyTab = findChild<DownloadHistoryTab *>(QStringLiteral("downloadHistoryTab"))) {
-            QTimer::singleShot(0, historyTab, [historyTab]() {
-                historyTab->setRenderingEnabled(true);
-            });
-        }
     });
     connect(m_startupWorker, &StartupWorker::ytDlpVersionFetched, this, &MainWindow::setYtDlpVersion);
     connect(m_startupWorker, &StartupWorker::galleryDlVersionFetched, this, [this](const QString &version) {

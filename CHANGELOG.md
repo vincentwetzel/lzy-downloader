@@ -9,17 +9,12 @@ Older historical changelogs (pre-v1.1.25) can be found in [docs/CHANGELOG_ARCHIV
 
 ## Unreleased
 
-- **Download History startup:** Begin rendering history rows after startup
-  checks finish, while keeping history file loading asynchronous. Opening the
-  tab earlier starts row rendering immediately.
-- **Download History scrolling:** Remove excess scroll space after the last
-  entry by sizing rows to the viewport and wrapped text. Keep the scroll range
-  correct after window resizing or history updates.
-- **Download History responsiveness:** Render all entries in small timed
-  batches and decode thumbnails through a small low-priority worker pool.
-- **Download History thumbnails:** Wait for local downloads and conversions
-  before temp cleanup; keep a remote reference for non-interactive history that
-  cannot copy the transient thumbnail.
+- Download History creates rows around the visible viewport and keeps the last
+  row aligned with the scrollbar after maximizing and restoring the window.
+- Gallery history previews use an image from the completed gallery or a video
+  frame when FFmpeg is available. Clear History, eviction at 500 entries, and
+  cover replacement clean up unused app-owned cache files after history saves,
+  while retained and in-flight covers remain available.
 - **Headless test runner:** Add focused target selection so a single test can
   build and run without first building the entire suite; build only test
   targets in full-suite runs and follow one build with one serial CTest pass.

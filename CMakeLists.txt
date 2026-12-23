@@ -285,6 +285,8 @@ add_library(LzyAppLib STATIC
     src/core/ArtworkNormalizer.cpp
     src/core/BaseBinaryUpdater.cpp
     src/core/ConfigManager.cpp
+    src/core/GalleryFiles.cpp
+    src/core/GalleryFiles.h
     src/core/DownloadFinalizer.cpp
     src/core/DynamicRateLimitProxy.cpp
     src/core/DynamicRateLimitProxy.h
@@ -342,6 +344,8 @@ add_library(LzyAppLib STATIC
     src/ui/ActiveDownloadsTab.cpp
     src/ui/AdvancedSettingsTab.cpp
     src/ui/CoordinatorWindowActivation.cpp
+    src/ui/DownloadHistoryList.cpp
+    src/ui/DownloadHistoryList.h
     src/ui/DownloadHistoryTab.cpp
     src/ui/DownloadHistoryThumbnailPath.h
     src/ui/DownloadThumbnailCache.h

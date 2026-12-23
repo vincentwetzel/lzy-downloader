@@ -12,12 +12,12 @@
 #include "core/version.h"
 #include "core/AppUpdater.h"
 #include "core/ConfigManager.h"
+#include "core/GalleryFiles.h"
 #include "core/DownloadManager.h"
 #include "core/LocalApiServer.h"
 #include "core/StartupWorker.h"
 
 #include <QCoreApplication>
-#include <QCryptographicHash>
 #include <QDateTime>
 #include <QDebug>
 #include <QDesktopServices>
@@ -55,29 +55,25 @@ void MainWindow::connectDownloadManagerSignals()
     QSharedPointer<QSet<QString>> thumbnailCopyAttempts = QSharedPointer<QSet<QString>>::create();
     QSharedPointer<QHash<QString, quint64>> thumbnailGenerations = QSharedPointer<QHash<QString, quint64>>::create();
 
-    auto publishCachedThumbnail = [this, historyStates, cachedThumbnailPaths, thumbnailCopyAttempts, thumbnailGenerations](
-                                      const QString &id, const QString &cacheKey,
+    auto *historyTab = findChild<DownloadHistoryTab *>(QStringLiteral("downloadHistoryTab"));
+    auto releaseIfFinished = [historyTab, historyStates, cachedThumbnailPaths, thumbnailCopyAttempts,
+                              thumbnailGenerations](const QString &id) {
+        if (historyStates->contains(id)) return;
+        const QString prefix = id + QLatin1Char('\0');
+        for (const auto &key : std::as_const(*thumbnailCopyAttempts))
+            if (key.startsWith(prefix)) return;
+        cachedThumbnailPaths->removeIf([&prefix](auto it) { return it.key().startsWith(prefix); });
+        thumbnailGenerations->remove(id);
+        historyTab->releaseCachePaths(id);
+    };
+
+    auto publishCachedThumbnail = [this, historyTab, historyStates, cachedThumbnailPaths, thumbnailCopyAttempts,
+                                   thumbnailGenerations, releaseIfFinished](const QString &id, const QString &cacheKey,
                                       const QString &cachedPath, quint64 generation, bool copied) {
         thumbnailCopyAttempts->remove(cacheKey);
-        bool hasPendingCopy = false;
-        const QString idPrefix = id + QLatin1Char('\0');
-        for (const QString &pendingKey : std::as_const(*thumbnailCopyAttempts)) {
-            if (pendingKey.startsWith(idPrefix)) {
-                hasPendingCopy = true;
-                break;
-            }
-        }
-        if (thumbnailGenerations->value(id) != generation) {
-            if (!historyStates->contains(id) && !hasPendingCopy) {
-                thumbnailGenerations->remove(id);
-            }
-            return;
-        }
-        if (!copied) {
-            qWarning() << "[DownloadHistory] Thumbnail cache copy failed for" << id;
-            if (!historyStates->contains(id) && !hasPendingCopy) {
-                thumbnailGenerations->remove(id);
-            }
+        if (!copied || thumbnailGenerations->value(id) != generation) {
+            if (!copied) qWarning() << "[DownloadHistory] Thumbnail cache copy failed for" << id;
+            releaseIfFinished(id);
             return;
         }
 
@@ -90,16 +86,12 @@ void MainWindow::connectDownloadManagerSignals()
                 });
             }
         }
-        if (auto *historyTab = findChild<DownloadHistoryTab *>(QStringLiteral("downloadHistoryTab"))) {
-            historyTab->updateThumbnail(id, cachedPath);
-        }
-        if (!historyStates->contains(id) && !hasPendingCopy) {
-            thumbnailGenerations->remove(id);
-        }
+        historyTab->updateThumbnail(id, cachedPath);
+        releaseIfFinished(id);
     };
 
-    auto cacheThumbnail = [this, historyStates, cachedThumbnailPaths, thumbnailCopyAttempts, thumbnailGenerations,
-                           publishCachedThumbnail](const QString &id, const QString &originalPath) -> QString {
+    auto cacheThumbnail = [this, historyTab, cachedThumbnailPaths, thumbnailCopyAttempts, thumbnailGenerations,
+                           publishCachedThumbnail](const QString &id, const QString &originalPath, bool gallery = false) -> QString {
         if (originalPath.isEmpty()) {
             return originalPath;
         }
@@ -120,24 +112,9 @@ void MainWindow::connectDownloadManagerSignals()
             return cachedThumbnailPaths->value(cacheKey);
         }
 
-        const QString cacheDir = QDir(m_configManager->getConfigDir()).filePath(QStringLiteral("thumbnails"));
-        QString cacheName = QFileInfo(originalPath).fileName();
-        const QString sourceHash = QString::fromLatin1(
-            QCryptographicHash::hash(originalPath.toUtf8(), QCryptographicHash::Sha256).toHex().left(12));
-        if (isRemoteUrl) {
-            QString suffix = QFileInfo(originalUrl.path()).suffix().toLower();
-            static const QSet<QString> imageSuffixes = {
-                QStringLiteral("jpg"), QStringLiteral("jpeg"), QStringLiteral("png"),
-                QStringLiteral("webp"), QStringLiteral("gif"), QStringLiteral("avif")
-            };
-            if (!imageSuffixes.contains(suffix)) {
-                suffix = QStringLiteral("jpg");
-            }
-            cacheName = QStringLiteral("remote-thumbnail-%1.%2").arg(sourceHash, suffix);
-        } else {
-            cacheName = QStringLiteral("%1_%2").arg(sourceHash, cacheName);
-        }
-        const QString cachedPath = QDir(cacheDir).filePath(QStringLiteral("%1_%2").arg(id, cacheName));
+        const QString suffix = QFileInfo(isRemoteUrl ? originalUrl.path() : originalPath).suffix().toLower();
+        const QString cachedPath = historyTab->allocateCachePath(id, gallery ? QStringLiteral("jpg") : suffix);
+        const QString cacheDir = QFileInfo(cachedPath).path();
         thumbnailCopyAttempts->insert(cacheKey);
 
         if (isRemoteUrl) {
@@ -154,7 +131,15 @@ void MainWindow::connectDownloadManagerSignals()
             watcher->deleteLater();
             publishCachedThumbnail(id, cacheKey, cachedPath, generation, copied);
         });
-        watcher->setFuture(QtConcurrent::run([cacheDir, originalPath, cachedPath]() {
+        const QString ffmpeg = gallery
+            ? m_configManager->get(QStringLiteral("Binaries"), QStringLiteral("ffmpeg_path")).toString() : QString();
+        watcher->setFuture(QtConcurrent::run([cacheDir, originalPath, cachedPath, gallery, ffmpeg]() {
+            if (gallery) {
+                const auto preview = GalleryFiles::readPreview(originalPath, ffmpeg);
+                QSaveFile output(cachedPath);
+                return !preview.isNull() && QDir().mkpath(cacheDir) && output.open(QIODevice::WriteOnly)
+                    && preview.save(&output, "JPG") && output.commit();
+            }
             return DownloadThumbnailCache::copyLocalWhenReady(originalPath, cachedPath, cacheDir);
         }));
         return QString();
@@ -209,6 +194,11 @@ void MainWindow::connectDownloadManagerSignals()
         if (historyStates->contains(id)) {
             if (progressData.contains(QStringLiteral("title"))) {
                 (*historyStates)[id].title = progressData.value(QStringLiteral("title")).toString().trimmed();
+            }
+            const QString galleryPreview = progressData.value(QStringLiteral("gallery_preview")).toString();
+            if (!galleryPreview.isEmpty()) {
+                (*historyStates)[id].galleryPreviewPath = galleryPreview;
+                (*historyStates)[id].thumbnailPath = cacheThumbnail(id, galleryPreview, true);
             }
             const QString thumbnailUrl = progressData.value(QStringLiteral("thumbnail_url")).toString().trimmed();
             if (!thumbnailUrl.isEmpty()) {
@@ -270,37 +260,18 @@ void MainWindow::connectDownloadManagerSignals()
         }
     });
 
-    connect(m_downloadManager, &DownloadManager::downloadFinished, this, [this, historyStates, thumbnailCopyAttempts, thumbnailGenerations](const QString &id, bool success, const QString &message) {
-        Q_UNUSED(message);
-        if (success && historyStates->contains(id)) {
-            HistoryItemData &historyData = (*historyStates)[id];
-            if (auto *historyTab = findChild<DownloadHistoryTab*>(QStringLiteral("downloadHistoryTab"))) {
-                historyTab->addHistoryItem(historyData);
-            }
-        }
+    connect(m_downloadManager, &DownloadManager::downloadFinished, this,
+            [historyTab, historyStates, releaseIfFinished](const QString &id, bool success, const QString &) {
+        if (success && historyStates->contains(id)) historyTab->addHistoryItem(historyStates->value(id));
         historyStates->remove(id);
-        const QString idPrefix = id + QLatin1Char('\0');
-        bool hasPendingCopy = false;
-        for (const QString &pendingKey : std::as_const(*thumbnailCopyAttempts)) {
-            if (pendingKey.startsWith(idPrefix)) {
-                hasPendingCopy = true;
-                break;
-            }
-        }
-        if (!hasPendingCopy) {
-            thumbnailGenerations->remove(id);
-        }
+        releaseIfFinished(id);
     });
-    connect(m_downloadManager, &DownloadManager::downloadCancelled, this, [historyStates, thumbnailCopyAttempts, thumbnailGenerations](const QString &id) {
+    auto forgetDownload = [historyStates, releaseIfFinished](const QString &id) {
         historyStates->remove(id);
-        const QString idPrefix = id + QLatin1Char('\0');
-        for (const QString &pendingKey : std::as_const(*thumbnailCopyAttempts)) {
-            if (pendingKey.startsWith(idPrefix)) {
-                return;
-            }
-        }
-        thumbnailGenerations->remove(id);
-    });
+        releaseIfFinished(id);
+    };
+    connect(m_downloadManager, &DownloadManager::downloadCancelled, this, forgetDownload);
+    connect(m_downloadManager, &DownloadManager::downloadRemovedFromQueue, this, forgetDownload);
 
     connect(m_downloadManager, &DownloadManager::downloadFinished,
             m_activeDownloadsTab, &ActiveDownloadsTab::onDownloadFinished);

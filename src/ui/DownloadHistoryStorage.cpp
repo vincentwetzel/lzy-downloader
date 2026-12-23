@@ -5,13 +5,19 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QFile>
+#include <QFileInfo>
+#include <QDir>
+#include <QUuid>
+#include <QDirIterator>
 #include <QSaveFile>
 
-QList<HistoryItemData> DownloadHistoryStorage::loadHistoryFromPath(const QString &path)
+LoadedHistory DownloadHistoryStorage::loadHistoryFromPath(const QString &path)
 {
+    LoadedHistory loaded;
     QFile file(path);
     if (!file.open(QIODevice::ReadOnly)) {
-        return {};
+        loaded.readable = !file.exists();
+        return loaded;
     }
 
     QJsonParseError parseError;
@@ -21,18 +27,23 @@ QList<HistoryItemData> DownloadHistoryStorage::loadHistoryFromPath(const QString
         return {};
     }
 
-    QList<HistoryItemData> items;
     if (!doc.isArray()) {
-        return items;
+        return {};
     }
 
+    loaded.readable = true;
     const QJsonArray arr = doc.array();
-    items.reserve(arr.size());
+    loaded.items.reserve(qMin<qsizetype>(arr.size(), MAX_ITEMS));
     for (const QJsonValue &value : arr) {
         if (!value.isObject()) {
             continue;
         }
 
+        if (loaded.items.size() == MAX_ITEMS) {
+            loaded.trimmed = true;
+            loaded.trimmedPaths.insert(value.toObject().value(QStringLiteral("thumbnailPath")).toString());
+            continue;
+        }
         const QJsonObject obj = value.toObject();
         HistoryItemData data;
         data.id = obj.value(QStringLiteral("id")).toString();
@@ -45,16 +56,17 @@ QList<HistoryItemData> DownloadHistoryStorage::loadHistoryFromPath(const QString
         if (totalBytes.isDouble() || totalBytes.isNull()) {
             data.totalBytes = totalBytes.toVariant().toLongLong();
         }
+        data.galleryPreviewPath = obj.value(QStringLiteral("galleryPreviewPath")).toString();
         data.duration = obj.value(QStringLiteral("duration")).toString();
-        items.append(std::move(data));
+        loaded.items.append(std::move(data));
     }
-    return items;
+    return loaded;
 }
 
-void DownloadHistoryStorage::saveHistoryToPath(const QString &path, const QList<HistoryItemData> &items)
+bool DownloadHistoryStorage::saveHistoryToPath(const QString &path, const QList<HistoryItemData> &items)
 {
     if (path.isEmpty()) {
-        return;
+        return false;
     }
 
     QJsonArray arr;
@@ -68,14 +80,54 @@ void DownloadHistoryStorage::saveHistoryToPath(const QString &path, const QList<
         obj[QStringLiteral("thumbnailPath")] = data.thumbnailPath;
         obj[QStringLiteral("totalBytes")] = data.totalBytes;
         obj[QStringLiteral("duration")] = data.duration;
+        if (!data.galleryPreviewPath.isEmpty()) obj[QStringLiteral("galleryPreviewPath")] = data.galleryPreviewPath;
         arr.append(obj);
     }
 
     QSaveFile file(path);
-    if (file.open(QIODevice::WriteOnly)) {
-        file.write(QJsonDocument(arr).toJson());
-        if (!file.commit()) {
-            qWarning() << "Failed to commit download history to" << path;
+    const QByteArray json = QJsonDocument(arr).toJson();
+    if (!file.open(QIODevice::WriteOnly) || file.write(json) != json.size() || !file.commit()) {
+        qWarning() << "Failed to save download history:" << file.errorString();
+        return false;
+    }
+    return true;
+}
+
+QSet<QString> DownloadHistoryStorage::pruneCache(const QString &directory, QSet<QString> retiredPaths,
+                                                const QSet<QString> &retainedPaths, const QString &currentSession)
+{
+    if (retiredPaths.isEmpty() && currentSession.isEmpty()) return {};
+    const QFileInfo root(directory);
+    if (!root.isDir() || root.isSymLink() || root.isJunction()) return {};
+
+    // Recover copies left between a cache write and its completion callback on an interrupted run.
+    // Older releases did not mark their cache files. Only retire those by explicit reference.
+    if (!currentSession.isEmpty()) {
+        QDirIterator entries(directory, {QStringLiteral("*_history-*")}, QDir::Files | QDir::NoSymLinks);
+        while (entries.hasNext()) {
+            const QString path = entries.next();
+            const QString stem = entries.fileInfo().completeBaseName();
+            if (stem.size() == 81 && stem.mid(36, 9) == QStringLiteral("_history-")
+                && !QUuid(stem.mid(45)).isNull() && stem.mid(45) != currentSession)
+                retiredPaths.insert(path);
         }
     }
+    QSet<QString> failed;
+    QSet<QString> retainedNames;
+    for (const QString &path : retainedPaths) {
+        retainedNames.insert(QFileInfo(path).fileName().toCaseFolded());
+    }
+    for (const QString &path : retiredPaths) {
+        const QFileInfo candidate(path);
+        const QString name = candidate.fileName();
+        if (!candidate.isAbsolute() || name.size() < 38 || name.at(36) != QLatin1Char('_')
+            || QUuid(name.left(36)).isNull() || retainedNames.contains(name.toCaseFolded())
+            || QFileInfo(candidate.absolutePath()) != root || candidate.isSymLink()
+            || !candidate.isFile()) continue;
+        if (!QFile::remove(QDir(directory).filePath(name))) {
+            failed.insert(path);
+            qWarning() << "Unable to remove retired history thumbnail";
+        }
+    }
+    return failed;
 }

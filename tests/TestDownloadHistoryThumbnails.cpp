@@ -1,5 +1,7 @@
 #include "BaseTest.h"
 #include "core/ConfigManager.h"
+#include "core/GalleryFiles.h"
+#include "ui/DownloadHistoryStorage.h"
 #include "core/YtDlpWorker.h"
 #include "ui/DownloadHistoryTab.h"
 #include "ui/DownloadHistoryThumbnailPath.h"
@@ -16,9 +18,12 @@
 #include <QLayout>
 #include <QMetaObject>
 #include <QNetworkProxy>
-#include <QScrollArea>
+#include <QTableWidget>
+#include <QUuid>
 #include <QScrollBar>
 #include <QSignalSpy>
+#include <QProcess>
+#include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QTcpServer>
 #include <QTcpSocket>
@@ -136,7 +141,9 @@ private slots:
         historyFile.close();
 
         DownloadHistoryTab tab;
+        tab.show();
         tab.loadHistory(historyPath);
+        QTRY_VERIFY(tab.findChild<QLabel *>(QStringLiteral("thumbnailLabel")));
         QLabel *thumbnailLabel = nullptr;
         for (QLabel *label : tab.findChildren<QLabel *>()) {
             if (label->size() == QSize(120, 68)) {
@@ -154,7 +161,7 @@ private slots:
     {
         const QString historyPath = QDir(getTempDir()).filePath(QStringLiteral("history.json"));
         QJsonArray items;
-        for (int i = 0; i < 24; ++i) {
+        for (int i = 0; i < 500; ++i) {
             QJsonObject item;
             item.insert(QStringLiteral("id"), QString::number(i));
             item.insert(QStringLiteral("title"),
@@ -172,39 +179,174 @@ private slots:
         tab.show();
         tab.loadHistoryAsync(historyPath);
 
-        auto *scrollArea = tab.findChild<QScrollArea *>();
-        QVERIFY(scrollArea);
-        auto *layout = scrollArea->widget()->layout();
-        QVERIFY(layout);
-        auto *scrollBar = scrollArea->verticalScrollBar();
-        QTRY_COMPARE(layout->count(), items.size());
-        QWidget *lastRow = layout->itemAt(layout->count() - 1)->widget();
-        QVERIFY(lastRow);
-        for (const int width : {940, 560, 1100}) {
-            tab.resize(width, 980);
-            QTRY_VERIFY(scrollBar->maximum() > 0);
-            QTRY_COMPARE(scrollArea->widget()->width(), scrollArea->viewport()->width());
-            QTRY_COMPARE(scrollArea->widget()->height() - lastRow->geometry().bottom() - 1,
-                         layout->contentsMargins().bottom());
-            scrollBar->setValue(scrollBar->maximum());
-            QCOMPARE(scrollArea->viewport()->height() - lastRow->mapTo(scrollArea->viewport(), QPoint(0, lastRow->height())).y(),
-                     layout->contentsMargins().bottom());
+        auto *list = tab.findChild<QTableWidget *>();
+        QVERIFY(list);
+        QTRY_COMPARE(list->rowCount(), 500);
+        QTRY_VERIFY(list->cellWidget(0, 0));
+        QVERIFY(tab.findChildren<QLabel *>(QStringLiteral("thumbnailLabel")).size() < 20);
+        auto *bar = list->verticalScrollBar();
+        for (const QSize size : {QSize(1280, 980), QSize(560, 420), QSize(940, 680)}) {
+            tab.resize(size);
+            list->scrollToBottom();
+            QTRY_VERIFY(list->cellWidget(499, 0));
+            QTRY_COMPARE(bar->value(), bar->maximum());
+            QWidget *last = list->cellWidget(499, 0);
+            QTRY_COMPARE(last->mapTo(list->viewport(), QPoint(0, last->height())).y(), list->viewport()->height());
+            QWidget *frame = last->layout()->itemAt(0)->widget();
+            QCOMPARE(last->height() - frame->geometry().bottom() - 1, last->layout()->contentsMargins().bottom());
         }
-
-        const int previousMaximum = scrollBar->maximum();
-        tab.addHistoryItem(HistoryItemData{QStringLiteral("new-item"), QStringLiteral("New item")});
-        QTRY_COMPARE(layout->count(), items.size() + 1);
-        QTRY_VERIFY(scrollBar->maximum() > previousMaximum);
-        QTRY_COMPARE(scrollArea->widget()->height() - lastRow->geometry().bottom() - 1,
-                     layout->contentsMargins().bottom());
         tab.clearHistory();
-        QTRY_COMPARE(scrollBar->maximum(), 0);
-        QTRY_COMPARE(scrollArea->widget()->width(), scrollArea->viewport()->width());
+        QTRY_COMPARE(bar->maximum(), 0);
         tab.addHistoryItem(HistoryItemData{QStringLiteral("only-item"), QStringLiteral("Only item")});
-        QTRY_COMPARE(layout->count(), 1);
-        QCoreApplication::processEvents();
-        QCOMPARE(scrollBar->maximum(), 0);
+        QTRY_COMPARE(list->rowCount(), 1);
+        QCOMPARE(bar->maximum(), 0);
     }
+
+    void evictionAndClearRetireOnlyUnreferencedCacheFiles()
+    {
+        QTemporaryDir temp;
+        QVERIFY(temp.isValid());
+        QDir root(temp.path());
+        QVERIFY(root.mkdir(QStringLiteral("thumbnails")));
+        const QString path = root.filePath(QStringLiteral("download_history.json"));
+        const auto cacheFile = [&root]() {
+            return root.filePath(QStringLiteral("thumbnails/") + QUuid::createUuid().toString(QUuid::WithoutBraces)
+                                 + QStringLiteral("_cover.jpg"));
+        };
+        const QString evicted = cacheFile(), shared = cacheFile(), unrelated = cacheFile();
+        const QString original = root.filePath(QFileInfo(cacheFile()).fileName());
+        for (const QString &name : {evicted, shared, unrelated, original}) {
+            QFile file(name);
+            QVERIFY(file.open(QIODevice::WriteOnly));
+        }
+        QList<HistoryItemData> items;
+        for (int i = 0; i < 500; ++i) {
+            HistoryItemData item;
+            item.id = QString::number(i);
+            item.thumbnailPath = i == 499 ? evicted : i == 0 ? original : shared;
+            items.append(item);
+        }
+        QVERIFY(DownloadHistoryStorage::saveHistoryToPath(path, items));
+        DownloadHistoryTab tab;
+        tab.setRenderingEnabled(false);
+        tab.loadHistoryAsync(path);
+        tab.addHistoryItem({QStringLiteral("new"), QStringLiteral("New")});
+        QTRY_VERIFY(!QFile::exists(evicted));
+        const auto saved = DownloadHistoryStorage::loadHistoryFromPath(path).items;
+        QCOMPARE(saved.size(), 500);
+        QCOMPARE(saved.first().id, QStringLiteral("new"));
+        tab.updateThumbnail(QStringLiteral("1"), original);
+        QVERIFY(QFile::exists(shared));
+        const QString pending = tab.allocateCachePath(QStringLiteral("pending"), QStringLiteral("jpg"));
+        QFile copy(pending);
+        QVERIFY(copy.open(QIODevice::WriteOnly));
+        copy.close();
+        tab.clearHistory();
+        QTRY_VERIFY(!QFile::exists(shared));
+        QVERIFY(QFile::exists(pending));
+        tab.releaseCachePaths(QStringLiteral("pending"));
+        QTRY_VERIFY(!QFile::exists(pending));
+        QVERIFY(QFile::exists(original));
+        QVERIFY(QFile::exists(unrelated));
+        QCOMPARE(DownloadHistoryStorage::loadHistoryFromPath(path).items.size(), 0);
+    }
+
+    void galleryPreviewUsesImageFromThisDownload()
+    {
+        QTemporaryDir temp;
+        QDir root(temp.path());
+        QVERIFY(root.mkpath(QStringLiteral("download/nested")));
+        QImage photo(24, 16, QImage::Format_RGB32);
+        photo.fill(Qt::blue);
+        QVERIFY(photo.save(root.filePath(QStringLiteral("unrelated.png"))));
+        QDir download(root.filePath(QStringLiteral("download")));
+        QVERIFY(GalleryFiles::previewRelativePath(download).isEmpty());
+        QVERIFY(photo.save(download.filePath(QStringLiteral("nested/photo.png"))));
+        QCOMPARE(GalleryFiles::previewRelativePath(download), QStringLiteral("nested/photo.png"));
+    }
+    void legacyAndFinalizedGalleryImagesRenderWithoutCacheCopies()
+    {
+        QTemporaryDir temp;
+        QVERIFY(temp.isValid());
+        QDir root(temp.path());
+        QVERIFY(root.mkdir(QStringLiteral("thumbnails")));
+        const QString source = root.filePath(QStringLiteral("thumbnails/") + QUuid::createUuid().toString(QUuid::WithoutBraces)
+                                             + QStringLiteral("_photo.png"));
+        QImage photo(90, 60, QImage::Format_RGB32);
+        photo.fill(Qt::red);
+        QVERIFY(photo.save(source));
+        HistoryItemData legacy;
+        legacy.filePath = source;
+        legacy.id = QStringLiteral("legacy");
+        HistoryItemData gallery;
+        gallery.id = QStringLiteral("gallery");
+        gallery.filePath = root.path();
+        gallery.galleryPreviewPath = source;
+        const QString path = root.filePath(QStringLiteral("history.json"));
+        QVERIFY(DownloadHistoryStorage::saveHistoryToPath(path, {legacy, gallery}));
+        DownloadHistoryTab tab;
+        tab.resize(800, 400);
+        tab.show();
+        tab.loadHistoryAsync(path);
+        QTRY_COMPARE(tab.findChildren<QLabel *>(QStringLiteral("thumbnailLabel")).size(), 2);
+        for (auto *label : tab.findChildren<QLabel *>(QStringLiteral("thumbnailLabel")))
+            QTRY_VERIFY(!label->pixmap(Qt::ReturnByValue).isNull());
+        tab.clearHistory();
+        tab.saveHistory();
+        QVERIFY(QFile::exists(source));
+    }
+
+    void videoOnlyGalleryUsesFrameWhenFfmpegIsAvailable()
+    {
+        const QString ffmpeg = QStandardPaths::findExecutable(QStringLiteral("ffmpeg"));
+        if (ffmpeg.isEmpty()) QSKIP("FFmpeg is required for the video preview fixture");
+        QTemporaryDir temp;
+        QVERIFY(temp.isValid());
+        QDir root(temp.path());
+        const QString path = root.filePath(QStringLiteral("clip.mp4"));
+        QProcess generator;
+        generator.setStandardInputFile(QProcess::nullDevice());
+        generator.setStandardOutputFile(QProcess::nullDevice());
+        generator.setStandardErrorFile(QProcess::nullDevice());
+        generator.start(ffmpeg, {QStringLiteral("-f"), QStringLiteral("lavfi"), QStringLiteral("-i"),
+            QStringLiteral("color=c=blue:s=320x180"), QStringLiteral("-frames:v"), QStringLiteral("1"),
+            QStringLiteral("-c:v"), QStringLiteral("mpeg4"), path});
+        QVERIFY2(generator.waitForFinished(5000), qPrintable(generator.errorString()));
+        QCOMPARE(generator.exitCode(), 0);
+        QCOMPARE(GalleryFiles::previewRelativePath(root), QStringLiteral("clip.mp4"));
+        const QImage preview = GalleryFiles::readPreview(path, ffmpeg);
+        QVERIFY(!preview.isNull());
+        QVERIFY(preview.width() <= 120 && preview.height() <= 68);
+    }
+
+    void interruptedSessionCopiesAreReconciledAfterRestart()
+    {
+        QTemporaryDir temp;
+        QVERIFY(temp.isValid());
+        QDir root(temp.path());
+        QVERIFY(root.mkdir(QStringLiteral("thumbnails")));
+        const QString path = root.filePath(QStringLiteral("history.json"));
+        QString retained, orphan;
+        {
+            DownloadHistoryTab tab;
+            tab.loadHistory(path);
+            retained = tab.allocateCachePath(QStringLiteral("finished"), QStringLiteral("jpg"));
+            orphan = tab.allocateCachePath(QStringLiteral("interrupted"), QStringLiteral("jpg"));
+            for (const QString &name : {retained, orphan}) {
+                QFile file(name);
+                QVERIFY(file.open(QIODevice::WriteOnly));
+            }
+            HistoryItemData item;
+            item.id = QStringLiteral("finished");
+            item.thumbnailPath = retained;
+            tab.addHistoryItem(item);
+        }
+        DownloadHistoryTab restarted;
+        restarted.loadHistoryAsync(path);
+        QTRY_VERIFY(!QFile::exists(orphan));
+        QVERIFY(QFile::exists(retained));
+    }
+
 };
 
 QTEST_MAIN(TestDownloadHistoryThumbnails)

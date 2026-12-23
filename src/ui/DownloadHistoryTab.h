@@ -1,13 +1,14 @@
 #pragma once
 
-#include <QWidget>
-#include <QString>
 #include <QList>
-#include <QFutureWatcher>
+#include <QMultiHash>
+#include <QSet>
 #include <QThreadPool>
+#include <QWidget>
 
-class QVBoxLayout;
-class QScrollArea;
+class DownloadHistoryList;
+class ConfigManager;
+template<class T> class QFutureWatcher;
 
 struct HistoryItemData {
     QString id;
@@ -18,45 +19,54 @@ struct HistoryItemData {
     QString thumbnailPath;
     qint64 totalBytes = 0;
     QString duration;
+    QString galleryPreviewPath;
+};
+
+struct LoadedHistory {
+    QList<HistoryItemData> items;
+    QSet<QString> trimmedPaths;
+    bool readable = false;
+    bool trimmed = false;
 };
 
 class DownloadHistoryTab : public QWidget {
     Q_OBJECT
 public:
-    explicit DownloadHistoryTab(QWidget *parent = nullptr);
+    explicit DownloadHistoryTab(QWidget *parent = nullptr, ConfigManager *config = nullptr);
     ~DownloadHistoryTab() override;
 
     void loadHistory(const QString &filePath);
+    void saveHistory();
     void loadHistoryAsync(const QString &filePath);
-    void saveHistory() const;
     void updateThumbnail(const QString &id, const QString &thumbnailPath);
     void setRenderingEnabled(bool enabled);
+    QString allocateCachePath(const QString &id, const QString &suffix);
+    void releaseCachePaths(const QString &id);
 
 public slots:
     void addHistoryItem(const HistoryItemData &data);
     void clearHistory();
 
 private:
+    void beginLoad(const QString &path);
+    void finishPendingLoad();
+    void finishLoad(LoadedHistory loaded);
     void saveHistoryAsync();
-    void startHistorySave(const QString &path, const QList<HistoryItemData> &items);
-    void rebuildHistoryRows();
-    void appendHistoryRows(int generation);
+    void startWrite(bool writeJson = true);
+    void collectWriteResult();
+    void flushWrites();
 
-    QScrollArea *m_scrollArea;
-    QWidget *m_scrollWidget;
-    QVBoxLayout *m_listLayout;
-
+    QThreadPool m_thumbnailPool;
     QString m_historyFilePath;
     QList<HistoryItemData> m_historyItems;
-    QList<HistoryItemData> m_historyRenderItems;
-    int m_historyRenderIndex = 0;
-    int m_historyRenderTarget = 0;
-    int m_historyRenderedCount = 0;
-    int m_historyRenderGeneration = 0;
+    DownloadHistoryList *m_list;
+    const QString m_cacheSession;
+    QMultiHash<QString, QString> m_activeCachePaths;
+    QSet<QString> m_retiredPaths;
     bool m_renderingEnabled = true;
-    QThreadPool m_thumbnailPool;
-    QFutureWatcher<void> *m_historySaveWatcher = nullptr;
-    bool m_hasPendingHistorySave = false;
-    QString m_pendingHistoryPath;
-    QList<HistoryItemData> m_pendingHistoryItems;
+    bool m_clearDuringLoad = false;
+    bool m_dirty = false;
+    bool m_checkInterruptedCopies = false;
+    QFutureWatcher<LoadedHistory> *m_load = nullptr;
+    QFutureWatcher<QSet<QString>> *m_writer = nullptr;
 };
