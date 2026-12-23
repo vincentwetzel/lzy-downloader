@@ -34,6 +34,7 @@ Public/project guidance is in `README.md`, `CONTRIBUTING.md`, `SECURITY.md`,
 |---|---|
 | `docs/SPEC.md` | Stable functional/runtime/UI requirements |
 | `docs/ARCHITECTURE.md` | System flow and component ownership |
+| `docs/STATE_FLOW.md` | Download item lifecycle and transition map |
 | `docs/SETTINGS.md` | `QSettings` keys, defaults, and validation |
 | `docs/API_SURFACE.md` | Public methods, signals, and API boundaries |
 | `docs/CODING_STANDARDS.md` | C++/Qt, security, and test conventions |

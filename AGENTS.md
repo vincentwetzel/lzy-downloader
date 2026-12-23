@@ -6,6 +6,7 @@ read the whole documentation set by default.
 | Task | Reference |
 |---|---|
 | Behavior, pipeline, recovery, or UI | `docs/SPEC.md` |
+| Download item lifecycle and transitions | `docs/STATE_FLOW.md` |
 | Ownership or file location | `docs/ARCHITECTURE.md`, `docs/FILE_MANIFEST.md` |
 | Settings schema | `docs/SETTINGS.md` |
 | Methods, signals, or Local API | `docs/API_SURFACE.md` |
@@ -14,9 +15,10 @@ read the whole documentation set by default.
 
 `README.md` is the user-facing overview; `CONTRIBUTING.md` is the contributor
 workflow. Canonical ownership is: `SPEC` = behavior, `SETTINGS` = schema,
-`API_SURFACE` = interfaces, `ARCHITECTURE` = responsibilities, and
-`CODING_STANDARDS` = implementation rules. `docs/CHANGELOG_ARCHIVE.md` is
-historical and must not be edited.
+`API_SURFACE` = interfaces, `ARCHITECTURE` = responsibilities,
+`STATE_FLOW` = lifecycle overview, and `CODING_STANDARDS` = implementation
+rules. `STATE_FLOW` summarizes transitions; `SPEC` remains authoritative for
+behavior. `docs/CHANGELOG_ARCHIVE.md` is historical and must not be edited.
 
 ## Boundary
 

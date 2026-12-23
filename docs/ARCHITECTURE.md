@@ -76,6 +76,9 @@ Download History display cache.
 `DownloadFinalizer` verifies, sorts, embeds metadata, and moves/copies output.
 `FileReplacement` protects an existing destination during intentional
 replacement. Temp cleanup owns root resolution and guarded UUID-folder removal.
+The item lifecycle and its pause/stop/retry/finalization branches are mapped in
+[`STATE_FLOW.md`](STATE_FLOW.md); detailed behavioral contracts remain in
+[`SPEC.md`](SPEC.md).
 
 ## Component ownership
 

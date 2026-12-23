@@ -86,6 +86,9 @@ only the sections relevant to the change.
 
 ### 2.3 Queue, retry, and replacement
 
+See [`STATE_FLOW.md`](STATE_FLOW.md) for a lifecycle overview; this section
+remains authoritative for the detailed behavior.
+
 - Queue rows are emitted immediately. Video/audio rows start as
   `Checking for playlist...`; gallery rows start as `Queued`; single items
   become `Queued` and playlists replace the placeholder with entries in batches

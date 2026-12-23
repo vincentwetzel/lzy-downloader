@@ -418,6 +418,7 @@ embedding, and accurate cuts re-encode audio with bounded post-processing.
 
 See [docs/FILE_MANIFEST.md](docs/FILE_MANIFEST.md) for paths,
 [docs/API_SURFACE.md](docs/API_SURFACE.md) for interfaces,
+[docs/STATE_FLOW.md](docs/STATE_FLOW.md) for download lifecycle transitions,
 [docs/SPEC.md](docs/SPEC.md) for requirements, and
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for data flow.
 
