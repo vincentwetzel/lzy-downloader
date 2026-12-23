@@ -94,6 +94,7 @@ void StartTabCommandPreviewUpdater::refreshCommandPreview()
 
     options.insert(QStringLiteral("type"), downloadType);
     options.insert(QStringLiteral("playlist_logic"), m_uiBuilder->playlistLogicCombo()->currentData());
+    options.insert(QStringLiteral("command_preview"), true);
 
     if (!m_ytDlpArgsBuilder) {
         qCritical() << "CRITICAL ERROR: m_ytDlpArgsBuilder is null in updateCommandPreview!";

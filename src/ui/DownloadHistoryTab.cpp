@@ -23,30 +23,69 @@
 #include <QCoreApplication>
 #include <QMetaObject>
 #include <QPointer>
+#include <QResizeEvent>
+#include <QScrollBar>
+#include <QShowEvent>
 #include <QTimer>
 #include <QThread>
+#include <QRunnable>
+#include <QThreadPool>
 #include <QtConcurrent/QtConcurrentRun>
+#include <functional>
 #include <utility>
+
+namespace {
+constexpr int HISTORY_RENDER_BATCH_SIZE = 2;
+constexpr int HISTORY_RENDER_INTERVAL_MS = 16;
+
+void decodeAndApplyThumbnail(QThreadPool *pool, const QString &thumbnailPath,
+                             QLabel *thumbnailLabel, std::function<QImage()> decode)
+{
+    if (!pool || !thumbnailLabel) {
+        return;
+    }
+
+    QPointer<QLabel> label(thumbnailLabel);
+    QCoreApplication *application = QCoreApplication::instance();
+    pool->start(QRunnable::create([thumbnailPath, label, application, decode = std::move(decode)]() {
+        QImage image = decode();
+        if (!image.isNull()) {
+            image = image.scaled(QSize(120, 68), Qt::KeepAspectRatio, Qt::SmoothTransformation);
+        }
+        if (!application) {
+            return;
+        }
+        QMetaObject::invokeMethod(application, [label, image, thumbnailPath]() {
+            if (!label || label->property("thumbnailPath").toString() != thumbnailPath) {
+                return;
+            }
+            if (!image.isNull()) {
+                label->setPixmap(QPixmap::fromImage(image));
+            } else {
+                label->setText(QObject::tr("No Image"));
+            }
+        }, Qt::QueuedConnection);
+    }), static_cast<int>(QThread::LowestPriority));
+}
+}
 
 // A widget to represent a single history item
 class DownloadHistoryItemWidget : public QFrame {
 public:
-    explicit DownloadHistoryItemWidget(const HistoryItemData &data, QWidget *parent = nullptr)
-        : QFrame(parent) {
+    explicit DownloadHistoryItemWidget(const HistoryItemData &data, QThreadPool *thumbnailPool,
+                                       QWidget *parent = nullptr)
+        : QFrame(parent), m_thumbnailPool(thumbnailPool) {
         setProperty("historyId", data.id);
         setFrameShape(QFrame::StyledPanel);
         setFrameShadow(QFrame::Raised);
         setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
-        
         QHBoxLayout *mainLayout = new QHBoxLayout(this);
-        
         // Thumbnail
         QLabel *thumbnailLabel = new QLabel(this);
         thumbnailLabel->setObjectName(QStringLiteral("thumbnailLabel"));
         thumbnailLabel->setProperty("thumbnailPath", data.thumbnailPath);
         thumbnailLabel->setFixedSize(120, 68);
         thumbnailLabel->setAlignment(Qt::AlignCenter);
-        
         if (!data.thumbnailPath.isEmpty()) {
             if (data.thumbnailPath.startsWith(QStringLiteral("http://")) || data.thumbnailPath.startsWith(QStringLiteral("https://"))) {
                 QNetworkAccessManager *manager = qApp->findChild<QNetworkAccessManager*>(QStringLiteral("sharedThumbnailManager"));
@@ -60,14 +99,11 @@ public:
                 request.setTransferTimeout(15000);
                 QNetworkReply *reply = manager->get(request);
                 connect(reply, &QNetworkReply::finished, reply, &QNetworkReply::deleteLater);
-                connect(reply, &QNetworkReply::finished, this, [thumbnailLabel, reply]() {
+                connect(reply, &QNetworkReply::finished, this, [this, thumbnailLabel, reply, thumbnailPath = data.thumbnailPath]() {
                     if (reply->error() == QNetworkReply::NoError) {
-                        QPixmap pixmap;
-                        if (pixmap.loadFromData(reply->readAll())) {
-                            thumbnailLabel->setPixmap(pixmap.scaled(120, 68, Qt::KeepAspectRatio, Qt::SmoothTransformation));
-                        } else {
-                            thumbnailLabel->setText(tr("No Image"));
-                        }
+                        const QByteArray imageData = reply->readAll();
+                        decodeAndApplyThumbnail(m_thumbnailPool, thumbnailPath, thumbnailLabel,
+                                                [imageData]() { return QImage::fromData(imageData); });
                     } else {
                         thumbnailLabel->setText(tr("No Image"));
                     }
@@ -80,20 +116,19 @@ public:
         } else {
             thumbnailLabel->setText(tr("No Image"));
         }
-        
         mainLayout->addWidget(thumbnailLabel);
-        
         // Info Layout
         QVBoxLayout *infoLayout = new QVBoxLayout();
-        
         QLabel *titleLabel = new QLabel(data.title.isEmpty() ? tr("Unknown Title") : data.title, this);
+        titleLabel->setMinimumWidth(0);
         titleLabel->setTextFormat(Qt::PlainText);
         QFont titleFont = titleLabel->font();
         titleFont.setBold(true);
         titleLabel->setFont(titleFont);
         titleLabel->setWordWrap(true);
-        
         QLabel *urlLabel = new QLabel(this);
+        urlLabel->setMinimumWidth(0);
+        urlLabel->setWordWrap(true);
         const QUrl sourceUrl(data.url);
         const bool canOpenSourceUrl = sourceUrl.isValid()
             && !sourceUrl.scheme().isEmpty()
@@ -116,28 +151,22 @@ public:
         QFont urlFont = urlLabel->font();
         urlFont.setPointSize(qMax(8, urlFont.pointSize() - 1));
         urlLabel->setFont(urlFont);
-        
         QString sizeStr = data.totalBytes > 0 ? tr("%1 MB").arg(QString::number(data.totalBytes / (1024.0 * 1024.0), 'f', 2)) : tr("Unknown Size");
-        
         QString detailsText;
         if (!data.duration.isEmpty()) {
             detailsText = tr("%1 • %2 • %3").arg(data.timestamp, sizeStr, data.duration);
         } else {
             detailsText = tr("%1 • %2").arg(data.timestamp, sizeStr);
         }
-        
         QLabel *detailsLabel = new QLabel(detailsText, this);
 
         infoLayout->addWidget(titleLabel);
         infoLayout->addWidget(urlLabel);
         infoLayout->addWidget(detailsLabel);
         infoLayout->addStretch();
-        
-        mainLayout->addLayout(infoLayout);
-        
+        mainLayout->addLayout(infoLayout, 1);
         // Action Buttons
         QVBoxLayout *actionLayout = new QVBoxLayout();
-        
         QPushButton *openFileBtn = new QPushButton(tr("Open File"), this);
         openFileBtn->setToolTip(tr("Open the downloaded file"));
         connect(openFileBtn, &QPushButton::clicked, this, [data, this]() {
@@ -162,21 +191,6 @@ public:
         mainLayout->addLayout(actionLayout);
     }
 
-    ~DownloadHistoryItemWidget() override
-    {
-        // QThread::create() workers are owned by this row. Wait for any
-        // outstanding file read before QObject tears down the label and its
-        // queued callbacks. This is normally only a few milliseconds, while
-        // preventing a Windows heap corruption during rapid row teardown.
-        while (!m_thumbnailThreads.isEmpty()) {
-            QThread *thread = m_thumbnailThreads.takeLast();
-            if (thread->isRunning()) {
-                thread->requestInterruption();
-                thread->wait();
-            }
-        }
-    }
-
     void updateThumbnail(const QString &thumbnailPath)
     {
         if (thumbnailPath.isEmpty()) {
@@ -195,39 +209,21 @@ public:
 private:
     void loadThumbnailAsync(const QString &thumbnailPath, QLabel *thumbnailLabel)
     {
-        QPointer<QLabel> label(thumbnailLabel);
-        QPointer<QCoreApplication> application(QCoreApplication::instance());
-        QThread *thread = QThread::create([thumbnailPath, label, application]() {
+        decodeAndApplyThumbnail(m_thumbnailPool, thumbnailPath, thumbnailLabel, [thumbnailPath]() {
             QImageReader reader(thumbnailPath);
             reader.setAutoTransform(true);
-            const QImage image = reader.read();
-            if (!application || !label) {
-                return;
-            }
-            QMetaObject::invokeMethod(application.data(), [label, image, thumbnailPath]() {
-                if (!label || label->property("thumbnailPath").toString() != thumbnailPath) {
-                    return;
-                }
-                if (!image.isNull()) {
-                    label->setPixmap(QPixmap::fromImage(image).scaled(120, 68, Qt::KeepAspectRatio, Qt::SmoothTransformation));
-                } else {
-                    label->setText(QObject::tr("No Image"));
-                }
-            }, Qt::QueuedConnection);
+            return reader.read();
         });
-        thread->setParent(this);
-        m_thumbnailThreads.append(thread);
-        QObject::connect(thread, &QThread::finished, this, [this, thread]() {
-            m_thumbnailThreads.removeOne(thread);
-        });
-        QObject::connect(thread, &QThread::finished, thread, &QObject::deleteLater);
-        thread->start();
     }
 
-    QList<QThread *> m_thumbnailThreads;
+    QThreadPool *m_thumbnailPool;
 };
 
 DownloadHistoryTab::DownloadHistoryTab(QWidget *parent) : QWidget(parent) {
+    m_thumbnailPool.setMaxThreadCount(2);
+    m_thumbnailPool.setThreadPriority(QThread::LowestPriority);
+    m_thumbnailPool.setExpiryTimeout(30000);
+
     QVBoxLayout *mainLayout = new QVBoxLayout(this);
     
     // Controls Layout
@@ -245,17 +241,16 @@ DownloadHistoryTab::DownloadHistoryTab(QWidget *parent) : QWidget(parent) {
     mainLayout->addLayout(controlsLayout);
     
     m_scrollArea = new QScrollArea(this);
-    m_scrollArea->setWidgetResizable(true);
+    m_scrollArea->setWidgetResizable(false);
+    m_scrollArea->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     m_scrollArea->setFrameShape(QFrame::NoFrame);
-    
     m_scrollWidget = new QWidget(m_scrollArea);
     m_listLayout = new QVBoxLayout(m_scrollWidget);
     m_listLayout->setAlignment(Qt::AlignTop);
     m_listLayout->setSpacing(8);
-    m_listLayout->addStretch();
     
     m_scrollArea->setWidget(m_scrollWidget);
-    mainLayout->addWidget(m_scrollArea);
+    mainLayout->addWidget(m_scrollArea, 1);
 
     m_historySaveWatcher = new QFutureWatcher<void>(this);
     connect(m_historySaveWatcher, &QFutureWatcher<void>::finished, this, [this]() {
@@ -308,7 +303,15 @@ void DownloadHistoryTab::setRenderingEnabled(bool enabled)
         rebuildHistoryRows();
     } else {
         m_historyRenderItems.clear();
-        m_historyRenderIndex = -1;
+        m_historyRenderIndex = 0;
+        m_historyRenderTarget = 0;
+        m_historyRenderedCount = 0;
+        m_historyRenderScheduled = false;
+        m_scrollArea->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
+        m_scrollArea->setMinimumHeight(0);
+        m_scrollArea->setMaximumHeight(QWIDGETSIZE_MAX);
+        m_scrollWidget->setMinimumHeight(0);
+        m_scrollWidget->setMaximumHeight(QWIDGETSIZE_MAX);
         QLayoutItem *item;
         while ((item = m_listLayout->takeAt(0)) != nullptr) {
             if (item->widget()) {
@@ -316,13 +319,13 @@ void DownloadHistoryTab::setRenderingEnabled(bool enabled)
             }
             delete item;
         }
-        m_listLayout->addStretch();
+        updateHistoryContentHeight();
     }
 }
-
 void DownloadHistoryTab::rebuildHistoryRows()
 {
     ++m_historyRenderGeneration;
+    m_historyRenderScheduled = false;
     if (!m_renderingEnabled) {
         return;
     }
@@ -334,11 +337,24 @@ void DownloadHistoryTab::rebuildHistoryRows()
         }
         delete item;
     }
-    m_listLayout->addStretch();
-    
     m_historyRenderItems = m_historyItems;
-    m_historyRenderIndex = m_historyRenderItems.size() - 1;
-    appendHistoryRows(m_historyRenderGeneration);
+    m_historyRenderIndex = 0;
+    m_historyRenderedCount = 0;
+    m_historyRenderTarget = m_historyRenderItems.size();
+    m_scrollArea->setMinimumHeight(0);
+    m_scrollArea->setMaximumHeight(QWIDGETSIZE_MAX);
+    m_scrollWidget->setMinimumHeight(0);
+    m_scrollWidget->setMaximumHeight(QWIDGETSIZE_MAX);
+    // Reserve the scrollbar width before rows are measured so wrapped titles
+    // do not all reflow when the growing history first becomes scrollable.
+    m_scrollArea->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOn);
+    if (m_historyRenderTarget > 0) {
+        m_historyRenderScheduled = true;
+        appendHistoryRows(m_historyRenderGeneration);
+    } else {
+        m_scrollArea->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
+        updateHistoryContentHeight();
+    }
 }
 
 void DownloadHistoryTab::appendHistoryRows(int generation)
@@ -347,17 +363,63 @@ void DownloadHistoryTab::appendHistoryRows(int generation)
         return;
     }
 
-    m_scrollWidget->setUpdatesEnabled(false);
-    for (int count = 0; count < 8 && m_historyRenderIndex >= 0; ++count, --m_historyRenderIndex) {
-        auto *itemWidget = new DownloadHistoryItemWidget(m_historyRenderItems[m_historyRenderIndex], m_scrollWidget);
-        m_listLayout->insertWidget(0, itemWidget);
+    for (int count = 0;
+         count < HISTORY_RENDER_BATCH_SIZE && m_historyRenderIndex < m_historyRenderTarget;
+         ++count, ++m_historyRenderIndex) {
+        auto *itemWidget = new DownloadHistoryItemWidget(
+            m_historyRenderItems[m_historyRenderIndex], &m_thumbnailPool, m_scrollWidget);
+        m_listLayout->insertWidget(m_historyRenderedCount, itemWidget);
+        ++m_historyRenderedCount;
     }
-    m_scrollWidget->setUpdatesEnabled(true);
-
-    if (m_historyRenderIndex >= 0) {
-        QTimer::singleShot(1, this, [this, generation]() { appendHistoryRows(generation); });
+    updateHistoryContentHeight();
+    if (m_historyRenderIndex < m_historyRenderTarget) {
+        QTimer::singleShot(HISTORY_RENDER_INTERVAL_MS, this,
+                           [this, generation]() { appendHistoryRows(generation); });
     } else {
+        m_historyRenderScheduled = false;
         m_historyRenderItems.clear();
+        updateHistoryContentHeight();
+        QTimer::singleShot(0, this, [this, generation]() {
+            if (generation == m_historyRenderGeneration
+                && m_scrollArea->verticalScrollBar()->maximum() == 0) {
+                m_scrollArea->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
+            }
+        });
+    }
+}
+
+void DownloadHistoryTab::updateHistoryContentHeight()
+{
+    const int contentWidth = qMax(0, m_scrollArea->viewport()->width());
+    m_scrollWidget->resize(contentWidth, m_scrollWidget->height());
+    m_listLayout->activate();
+    const auto margins = m_listLayout->contentsMargins();
+    int contentHeight = margins.top() + margins.bottom();
+    int rowCount = 0;
+    for (int index = 0; index < m_listLayout->count(); ++index) {
+        QWidget *row = m_listLayout->itemAt(index)->widget();
+        if (row) {
+            contentHeight += row->sizeHint().height();
+            ++rowCount;
+        }
+    }
+    contentHeight += qMax(0, rowCount - 1) * qMax(0, m_listLayout->spacing());
+    m_scrollWidget->resize(contentWidth, qMax(0, contentHeight));
+}
+
+void DownloadHistoryTab::resizeEvent(QResizeEvent *event)
+{
+    QWidget::resizeEvent(event);
+    if (!m_historyRenderScheduled) {
+        updateHistoryContentHeight();
+    }
+}
+
+void DownloadHistoryTab::showEvent(QShowEvent *event)
+{
+    QWidget::showEvent(event);
+    if (!m_historyRenderScheduled) {
+        updateHistoryContentHeight();
     }
 }
 
@@ -417,25 +479,37 @@ void DownloadHistoryTab::addHistoryItem(const HistoryItemData &data) {
     saveHistoryAsync();
 
     if (m_renderingEnabled) {
-        DownloadHistoryItemWidget *itemWidget = new DownloadHistoryItemWidget(data, m_scrollWidget);
+        DownloadHistoryItemWidget *itemWidget = new DownloadHistoryItemWidget(
+            data, &m_thumbnailPool, m_scrollWidget);
         // Insert at index 0 so newest items appear at the top
         m_listLayout->insertWidget(0, itemWidget);
+        ++m_historyRenderedCount;
     }
 
-    while (m_renderingEnabled && m_listLayout->count() > 501) { // 500 max widgets + 1 stretch
-        QLayoutItem *item = m_listLayout->takeAt(m_listLayout->count() - 2);
+    while (m_renderingEnabled && m_listLayout->count() > 500) {
+        QLayoutItem *item = m_listLayout->takeAt(m_listLayout->count() - 1);
         if (item && item->widget()) {
             item->widget()->deleteLater();
         }
         delete item;
+        m_historyRenderedCount = qMax(0, m_historyRenderedCount - 1);
+    }
+    if (m_renderingEnabled) {
+        if (!m_historyRenderScheduled) {
+            updateHistoryContentHeight();
+        }
     }
 }
 
 void DownloadHistoryTab::clearHistory() {
     ++m_historyRenderGeneration;
     m_historyRenderItems.clear();
-    m_historyRenderIndex = -1;
+    m_historyRenderIndex = 0;
+    m_historyRenderTarget = 0;
+    m_historyRenderedCount = 0;
+    m_historyRenderScheduled = false;
     m_historyItems.clear();
+    m_scrollArea->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
     saveHistoryAsync();
     
     m_scrollWidget->setUpdatesEnabled(false);
@@ -446,6 +520,6 @@ void DownloadHistoryTab::clearHistory() {
         }
         delete item;
     }
-    m_listLayout->addStretch();
     m_scrollWidget->setUpdatesEnabled(true);
+    updateHistoryContentHeight();
 }

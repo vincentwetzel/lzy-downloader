@@ -275,26 +275,9 @@ void StartTabDownloadActions::updateDynamicUI() {
             || missing(QStringLiteral("ffprobe"));
         ytDlpOnlyMissing = missing(QStringLiteral("yt-dlp"));
     } else {
-        const QStringList requiredYt = {QStringLiteral("yt-dlp"), QStringLiteral("ffmpeg"), QStringLiteral("ffprobe"), QStringLiteral("deno")};
-        for (const QString &bin : requiredYt) {
-            const QString source = ProcessUtils::findBinary(bin, m_configManager).source;
-            if (source == QStringLiteral("Not Found") || source == QStringLiteral("Invalid Custom")) {
-                hasMissingYt = true;
-                break;
-            }
-        }
-
-        const QStringList requiredGallery = {QStringLiteral("gallery-dl"), QStringLiteral("ffmpeg"), QStringLiteral("ffprobe")};
-        for (const QString &bin : requiredGallery) {
-            const QString source = ProcessUtils::findBinary(bin, m_configManager).source;
-            if (source == QStringLiteral("Not Found") || source == QStringLiteral("Invalid Custom")) {
-                hasMissingGallery = true;
-                break;
-            }
-        }
-
-        const QString ytSource = ProcessUtils::findBinary(QStringLiteral("yt-dlp"), m_configManager).source;
-        ytDlpOnlyMissing = ytSource == QStringLiteral("Not Found") || ytSource == QStringLiteral("Invalid Custom");
+        // The first real status arrives from StartupWorker after the window is
+        // shown. Do not synchronously launch version probes from this initial
+        // GUI setup path just to decorate the download type labels.
     }
 
     auto updateItemText = [this](const QString &dataValue, const QString &baseText, bool isMissing) {

@@ -56,8 +56,12 @@ void MainWindow::setupUI()
     m_activeDownloadsTab = new ActiveDownloadsTab(m_configManager, this);
     DownloadHistoryTab *downloadHistoryTab = new DownloadHistoryTab(this);
     downloadHistoryTab->setObjectName(QStringLiteral("downloadHistoryTab"));
-    downloadHistoryTab->setRenderingEnabled(!m_nonInteractiveLaunch);
-    downloadHistoryTab->loadHistoryAsync(QDir(m_configManager->getConfigDir()).filePath(QStringLiteral("download_history.json")));
+    // Load history data off-thread, but defer creating its widgets until the
+    // user opens the tab. A large history can otherwise occupy the GUI thread
+    // while its rows and thumbnails are constructed.
+    downloadHistoryTab->setRenderingEnabled(false);
+    downloadHistoryTab->loadHistoryAsync(
+        QDir(m_configManager->getConfigDir()).filePath(QStringLiteral("download_history.json")));
     auto *sortingPlaceholder = new QWidget(this);
     auto *advancedSettingsPlaceholder = new QWidget(this);
 
@@ -88,8 +92,10 @@ void MainWindow::setupUI()
         }
         showMissingBinariesDialog(missingBinaries);
     });
-    connect(m_uiBuilder->tabWidget(), &QTabWidget::currentChanged, this, [this](int index) {
-        if (index == 3) {
+    connect(m_uiBuilder->tabWidget(), &QTabWidget::currentChanged, this, [this, downloadHistoryTab](int index) {
+        if (index == 2) {
+            downloadHistoryTab->setRenderingEnabled(true);
+        } else if (index == 3) {
             ensureSortingTab();
         } else if (index == 4) {
             ensureAdvancedSettingsTab();
@@ -139,16 +145,6 @@ void MainWindow::ensureSortingTab()
     }
     m_sortingTab = new SortingTab(m_configManager, this);
     replaceLazyTab(3, m_sortingTab);
-}
-
-void MainWindow::preloadSecondaryTabs()
-{
-    QTimer::singleShot(250, this, [this]() {
-        ensureAdvancedSettingsTab();
-        QTimer::singleShot(0, this, [this]() {
-            ensureSortingTab();
-        });
-    });
 }
 
 void MainWindow::setupTrayIcon()

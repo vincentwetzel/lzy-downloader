@@ -81,12 +81,12 @@ static void resolveAndValidateBinaries(ConfigManager *configManager, StartupWork
         const QString autoKey = binary + QStringLiteral("_auto_detected");
         const QString savedPath = configManager->get(QStringLiteral("Binaries"), configKey).toString();
         const bool isAutoDetected = configManager->get(QStringLiteral("Binaries"), autoKey, true).toBool();
-        
+
         // Temporarily clear the saved path if auto-detected, so resolveBinary() performs a full discovery scan
         if (isAutoDetected) {
             configManager->set(QStringLiteral("Binaries"), configKey, QString());
         }
-        
+
         const ProcessUtils::FoundBinary foundBinary = ProcessUtils::resolveBinary(binary, configManager);
         
         if (foundBinary.source == QStringLiteral("Not Found") || foundBinary.source == QStringLiteral("Invalid Custom")) {

@@ -3,7 +3,6 @@
 #include "MainWindowHelpers.h"
 #include "MainWindowUiBuilder.h"
 #include "CoordinatorWindowActivation.h"
-#include "DownloadHistoryTab.h"
 
 #include "core/AppUpdater.h"
 #include "core/ConfigManager.h"
@@ -112,12 +111,8 @@ MainWindow::MainWindow(ExtractorJsonParser *extractorJsonParser, QWidget *parent
     }
     queueDirectCliDownload();
 
-    // Build secondary tabs after show() returns so they are ready by the time
-    // the user first opens them, without putting their construction on the
-    // click path.
-    if (!m_nonInteractiveLaunch) {
-        preloadSecondaryTabs();
-    }
+    // Sorting and advanced settings are constructed only when selected. Their
+    // models and controls can be expensive on machines with large settings.
 }
 
 MainWindow::~MainWindow() {
@@ -155,10 +150,6 @@ void MainWindow::activateCoordinatorUi()
     // Keep the existing queue and workers; this process has simply gained an
     // interactive surface after starting as an automation coordinator.
     m_nonInteractiveLaunch = false;
-    preloadSecondaryTabs();
-    if (auto *historyTab = findChild<DownloadHistoryTab *>(QStringLiteral("downloadHistoryTab"))) {
-        historyTab->setRenderingEnabled(true);
-    }
     CoordinatorWindowActivation::activate(*this);
     qInfo() << "[MainWindow] Coordinator UI show requested."
             << "exit_after=" << m_configManager->get(QStringLiteral("General"), QStringLiteral("exit_after"), false).toBool()

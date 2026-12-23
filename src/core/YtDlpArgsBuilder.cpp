@@ -237,6 +237,20 @@ QStringList YtDlpArgsBuilder::build(ConfigManager *configManager, const QString 
         return {};
     }
     QStringList rawArgs;
+    const bool commandPreview = options.value(QStringLiteral("command_preview"), false).toBool();
+    const auto findBinaryForArguments = [configManager, commandPreview](const QString &name) {
+        if (!commandPreview) {
+            return ProcessUtils::findBinary(name, configManager);
+        }
+
+        // Command previews run on the GUI thread. Use the last known path and
+        // never trigger resolver version probes while rendering the preview.
+        ProcessUtils::FoundBinary binary;
+        binary.path = configManager->get(
+            QStringLiteral("Binaries"), name + QStringLiteral("_path")).toString().trimmed();
+        binary.source = binary.path.isEmpty() ? QStringLiteral("Not Found") : QStringLiteral("Configured");
+        return binary;
+    };
     const QString dynamicRateLimitProxy = options.value(QStringLiteral("rate_limit_proxy")).toString();
 
     // --- Basic arguments ---
@@ -451,7 +465,7 @@ QStringList YtDlpArgsBuilder::build(ConfigManager *configManager, const QString 
             forceKeyframesAtCuts = true;
         }
     }
-    const ProcessUtils::FoundBinary aria2Binary = ProcessUtils::findBinary(QStringLiteral("aria2c"), configManager);
+    const ProcessUtils::FoundBinary aria2Binary = findBinaryForArguments(QStringLiteral("aria2c"));
     if (!isLivestream && !isLiveReplay && !isPlaylistExpansion && configManager->get(QStringLiteral("Metadata"), QStringLiteral("use_aria2c"), false).toBool() && aria2Binary.source != QLatin1String("Not Found") && aria2Binary.source != QLatin1String("Invalid Custom")) {
         QString aria2cPath = aria2Binary.path;
         QStringList aria2Args;
@@ -649,7 +663,7 @@ QStringList YtDlpArgsBuilder::build(ConfigManager *configManager, const QString 
     }
 
     // --- JS Runtime ---
-    ProcessUtils::FoundBinary denoBinary = ProcessUtils::findBinary(QStringLiteral("deno"), configManager);
+    ProcessUtils::FoundBinary denoBinary = findBinaryForArguments(QStringLiteral("deno"));
     if (denoBinary.source != QLatin1String("Not Found")) {
         rawArgs << QStringLiteral("--js-runtimes") << QStringLiteral("deno:%1").arg(denoBinary.path);
     }
@@ -676,7 +690,7 @@ QStringList YtDlpArgsBuilder::build(ConfigManager *configManager, const QString 
 
     // --- Custom ffmpeg path ---
     // yt-dlp needs the directory containing ffmpeg and ffprobe
-    QString ffmpegPath = ProcessUtils::findBinary(QStringLiteral("ffmpeg"), configManager).path;
+    QString ffmpegPath = findBinaryForArguments(QStringLiteral("ffmpeg")).path;
     if (ffmpegPath != QLatin1String("ffmpeg")) { // Only add if we found a specific path
         rawArgs << QStringLiteral("--ffmpeg-location") << QFileInfo(ffmpegPath).path();
     }

@@ -78,7 +78,6 @@ private:
     void setupUI();
     void ensureAdvancedSettingsTab();
     void ensureSortingTab();
-    void preloadSecondaryTabs();
     void replaceLazyTab(int index, QWidget *tab);
     void setupTrayIcon();
     void checkBinaries();

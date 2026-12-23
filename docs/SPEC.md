@@ -124,6 +124,9 @@ only the sections relevant to the change.
 - The Start tab shows the browser-cookie setup warning only when no browser is
   selected. Its initial visibility reflects the saved setting before the first
   UI refresh, so configured users do not see a transient warning at startup.
+- Build Sorting Rules and Advanced Settings on first selection. Load Download
+  History data asynchronously at startup and create its rows only when the tab
+  is selected.
 - Clipboard auto-paste uses bundled downloader extractor URL patterns, with a
   domain fallback only when an extractor has no usable pattern. Unmatched
   clipboard URLs do not switch tabs or enqueue; users can still enter and
@@ -146,9 +149,11 @@ only the sections relevant to the change.
   copied after the row is created updates that row and the persisted history
   record asynchronously; while a local copy is pending, retain the existing
   usable thumbnail URL/path instead of storing a transient download-temp path.
-  Local image decoding and cache copies never block the GUI thread. History
-  rows are created in small batches to keep large histories from blocking
-  startup.
+  Image decoding and cache copies never block the GUI thread. Render all
+  history rows in small timed batches so large histories do not monopolize the
+  GUI event loop. Keep the scroll range aligned with the rendered rows and
+  do not reset the scroll position when batched rendering finishes. Bound
+  thumbnail decoding to a small worker pool.
 - Every row has one detailed `ProgressLabelBar` for the active transfer or
   processing stage. Use default palette styling for queued/indeterminate,
   light blue for transfer, teal for processing, and green for completed. Paint
