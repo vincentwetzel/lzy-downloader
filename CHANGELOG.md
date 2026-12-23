@@ -9,6 +9,9 @@ Older historical changelogs (pre-v1.1.25) can be found in [docs/CHANGELOG_ARCHIV
 
 ## Unreleased
 
+- **Download History startup:** Begin rendering history rows after startup
+  checks finish, while keeping history file loading asynchronous. Opening the
+  tab earlier starts row rendering immediately.
 - **Download History scrolling:** Remove excess scroll space after the last
   entry by sizing rows to the viewport and wrapped text. Keep the scroll range
   correct after window resizing or history updates.

@@ -125,8 +125,8 @@ only the sections relevant to the change.
   selected. Its initial visibility reflects the saved setting before the first
   UI refresh, so configured users do not see a transient warning at startup.
 - Build Sorting Rules and Advanced Settings on first selection. Load Download
-  History data asynchronously at startup and create its rows only when the tab
-  is selected.
+  History data asynchronously at startup, then create its rows after startup
+  checks finish; selecting the tab starts rendering earlier if needed.
 - Clipboard auto-paste uses bundled downloader extractor URL patterns, with a
   domain fallback only when an extractor has no usable pattern. Unmatched
   clipboard URLs do not switch tabs or enqueue; users can still enter and

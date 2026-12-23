@@ -56,9 +56,9 @@ void MainWindow::setupUI()
     m_activeDownloadsTab = new ActiveDownloadsTab(m_configManager, this);
     DownloadHistoryTab *downloadHistoryTab = new DownloadHistoryTab(this);
     downloadHistoryTab->setObjectName(QStringLiteral("downloadHistoryTab"));
-    // Load history data off-thread, but defer creating its widgets until the
-    // user opens the tab. A large history can otherwise occupy the GUI thread
-    // while its rows and thumbnails are constructed.
+    // Load history data off-thread and defer row construction until startup
+    // checks have completed. A large history can otherwise occupy the GUI
+    // thread while its rows and thumbnails are constructed.
     downloadHistoryTab->setRenderingEnabled(false);
     downloadHistoryTab->loadHistoryAsync(
         QDir(m_configManager->getConfigDir()).filePath(QStringLiteral("download_history.json")));
