@@ -61,12 +61,12 @@ MissingBinariesDialog::MissingBinariesDialog(const QStringList &binaryNames,
         "QLabel#columnHeader { color: palette(text); font-size: 11px; font-weight: bold; }"
         "QLabel#toolName { color: palette(text); font-size: 15px; font-weight: 600; }"
         "QLabel#statusLabel { color: palette(text); font-size: 12px; }"
-        "QPushButton#primaryActionButton { background: palette(highlight); color: palette(highlighted-text); border: 0; "
-        "border-radius: 6px; padding: 8px 14px; font-weight: 600; }"
-        "QPushButton#primaryActionButton:hover { background: palette(highlight); }"
-        "QPushButton#primaryActionButton:pressed { background: palette(highlight); }"
+        "QPushButton#primaryActionButton { background: palette(highlight); color: palette(highlighted-text); "
+        "border: 2px solid palette(highlight); border-radius: 6px; padding: 7px 13px; font-weight: 600; }"
+        "QPushButton#primaryActionButton:hover { border-color: palette(text); }"
+        "QPushButton#primaryActionButton:pressed { background: palette(mid); border-color: palette(text); }"
         "QPushButton#primaryActionButton:disabled { background: palette(button); color: palette(placeholder-text); }"
-        "QPushButton#secondaryActionButton { background: palette(button); color: palette(button-text); border: 1px solid palette(mid); "
+        "QPushButton#secondaryActionButton { background: palette(button); color: palette(button-text); border: 1px solid palette(text); "
         "border-radius: 6px; padding: 8px 14px; }"
         "QPushButton#secondaryActionButton:hover { background: palette(alternate-base); border-color: palette(highlight); }"
         "QPushButton#secondaryActionButton:pressed { background: palette(mid); }"
@@ -242,7 +242,9 @@ bool MissingBinariesDialog::allBinariesResolved() const
 
 void MissingBinariesDialog::refreshStatuses()
 {
-    ProcessUtils::clearCache();
+    // Keep the shared resolution cache warm. Clearing it here makes every
+    // status refresh synchronously run each binary's --version command on the
+    // GUI thread (up to five seconds per binary).
     int missingCount = 0;
     int updateCount = 0;
     int manualUpdateCount = 0;
@@ -391,7 +393,6 @@ void MissingBinariesDialog::runUpdateAll()
     m_pendingUpdateAll = operations;
     m_updateAllRunning = true;
     m_updateAllButton->setEnabled(false);
-    setModal(false);
     startNextUpdateAllOperation();
     refreshStatuses();
 }
@@ -423,7 +424,6 @@ void MissingBinariesDialog::handleBinaryProcessStarted(const QString &binaryName
 {
     m_runningBinaries.insert(binaryName);
     m_failedBinaries.remove(binaryName);
-    setModal(false);
     refreshStatuses();
 }
 

@@ -386,8 +386,12 @@ only the sections relevant to the change.
   new installation or existing-binary upgrade and offers **Update All** for the
   supported automatic actions; manual-only updates remain visible and actionable
   in that same checklist. Binary install/update output windows are non-modal, so
-  the checklist stays usable. Successful operations update their checklist row
-  and close the output window after a short success message unless the user
+  the checklist stays usable. The setup checklist retains its application-modal
+  state until it closes; active output windows stay above it while their process
+  runs. Checklist status refreshes reuse cached binary resolutions rather than
+  synchronously probing executable versions on the GUI thread. Successful
+  operations update their checklist row and close the output window after a
+  short success message unless the user
   selects **Keep output window open when finished**; failed operations leave the
   output available for inspection. Startup completion must not depend on a successful
   binary version probe: bundled extractor metadata is initialized after every

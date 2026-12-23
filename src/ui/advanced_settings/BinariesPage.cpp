@@ -938,6 +938,7 @@ void BinariesPage::runProcessWithLog(const ProcessRunOptions &opts) {
     auto *progressDialog = new QDialog(this);
     progressDialog->setWindowTitle(opts.dialogTitle);
     progressDialog->setWindowModality(Qt::NonModal);
+    progressDialog->setWindowFlag(Qt::WindowStaysOnTopHint, true);
     progressDialog->resize(600, 400);
 
     QVBoxLayout *pLayout = new QVBoxLayout(progressDialog);
@@ -1055,6 +1056,7 @@ void BinariesPage::runProcessWithLog(const ProcessRunOptions &opts) {
             return;
         }
 
+        pDialog->setWindowFlag(Qt::WindowStaysOnTopHint, false);
         closeBtn->setText(tr("Close"));
         const QString logText = outputEdit->toPlainText();
         if (!opts.cleanupPath.isEmpty()) {
@@ -1156,6 +1158,7 @@ void BinariesPage::runProcessWithLog(const ProcessRunOptions &opts) {
         if (error != QProcess::FailedToStart) {
             return;
         }
+        pDialog->setWindowFlag(Qt::WindowStaysOnTopHint, false);
         closeBtn->setText(tr("Close"));
         if (!opts.cleanupPath.isEmpty()) {
             QFile::remove(opts.cleanupPath);

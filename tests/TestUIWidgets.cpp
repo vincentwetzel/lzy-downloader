@@ -442,6 +442,10 @@ void TestUIWidgets::testRequiredToolsDialogDistinguishesExistingUpdates() {
     MissingBinariesDialog dialog({QStringLiteral("yt-dlp")}, config, &page,
                                  {{QStringLiteral("yt-dlp"), QStringLiteral("Test update")}});
 
+    QCOMPARE(dialog.windowModality(), Qt::ApplicationModal);
+    QVERIFY(dialog.styleSheet().contains(QStringLiteral("border: 2px solid palette(highlight)")));
+    QVERIFY(dialog.styleSheet().contains(QStringLiteral("border: 1px solid palette(text)")));
+
     bool foundExistingUpdateAction = false;
     for (QPushButton *button : dialog.findChildren<QPushButton *>()) {
         if (button->text() == QStringLiteral("Update")) {
