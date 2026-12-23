@@ -60,6 +60,9 @@ flushes terminal state before `QCoreApplication::quit()`.
 
 `DownloadManager` registers a row immediately, resolves request-versus-persisted
 playlist policy, then expands a playlist or starts a dedicated worker thread.
+Eligible no-video yt-dlp failures and unsupported gallery-dl extractor failures
+can pivot once to the alternate worker when its bundled extractor data matches
+the URL; the queue ID and active row are preserved.
 Completion handling snapshots the item before emitting progress or invoking
 post-processing, because those callbacks may synchronously remove or replace
 the active row; the manager revalidates ownership before starting finalization.
@@ -94,7 +97,7 @@ The item lifecycle and its pause/stop/retry/finalization branches are mapped in
 | `DownloadQueueState.*` | Atomic `downloads_backup.json` save/load/restore, including path-based worker saves |
 | `DownloadQueueManagerCleanup.cpp`, `DownloadTempCleanup.*` | Async orphan reconciliation and guarded temp cleanup |
 | `FileReplacement.*` | Verified destination replacement and rollback |
-| `DownloadManager.*`, `DownloadManagerWorkers.cpp` | Scheduling, shutdown/worker-thread lifecycle, terminal classification, power, video quality warnings |
+| `DownloadManager.*`, `DownloadManagerPivot.cpp`, `DownloadManagerWorkers.cpp` | Scheduling, one-time extractor-checked worker pivots, shutdown/worker-thread lifecycle, terminal classification, power, video quality warnings |
 | `DownloadManagerPlaylist.cpp`, `PlaylistExpansionWorker.*`, `PlaylistExpansionParser.*` | Read-only probing, item selection, placeholders, thumbnails, playlist metadata, fallback |
 | `YtDlpArgsBuilder.*` | Settings/options to yt-dlp/aria2c arguments and replay-safe live classification |
 | `GalleryDlArgsBuilder.*` | Settings/options to gallery-dl arguments, including the shared local rate-limit proxy |

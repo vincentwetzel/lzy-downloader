@@ -9,6 +9,10 @@ Older historical changelogs (pre-v1.1.25) can be found in [docs/CHANGELOG_ARCHIV
 
 ## Unreleased
 
+- **Download type auto-pivot:** Retry eligible video/audio failures with
+  `gallery-dl` when yt-dlp reports no video and bundled extractor data matches
+  the URL; retry gallery extractor failures once with yt-dlp. Preserve the job
+  ID and expose the corrected type and gallery preview in Active Downloads.
 - **GitHub Actions:** Update the Windows MSVC setup, Linux cache, and release
   artifact actions to Node.js 24-compatible versions.
 

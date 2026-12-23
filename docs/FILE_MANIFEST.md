@@ -62,7 +62,7 @@ Public/project guidance is in `README.md`, `CONTRIBUTING.md`, `SECURITY.md`,
 
 | Area | Paths |
 |---|---|
-| Queue/archive/persistence | `src/core/DownloadManager.*`, `src/core/DownloadQueueManager*.cpp`, `src/core/DownloadQueueState.*`, `src/core/ArchiveManager.*` |
+| Queue/archive/persistence | `src/core/DownloadManager.*`, `src/core/DownloadManagerPivot.cpp`, `src/core/DownloadQueueManager*.cpp`, `src/core/DownloadQueueState.*`, `src/core/ArchiveManager.*` |
 | Cross-process worker admission | `src/core/GlobalDownloadLimiter.*` |
 | Shared live rate limiting | `src/core/DynamicRateLimitProxy.*`, `src/core/DownloadManager.*` |
 | Runtime coordination | `src/core/RuntimeCoordinator.*`, `main.cpp` |
@@ -82,8 +82,8 @@ paths/headless Qt. Main focused files are:
 
 | Concern | Test |
 |---|---|
-| Manager/probe/gallery/playlist | `TestDownloadManager.cpp`, `TestPlaylistRetry.cpp`, `FakeYtDlp.cpp`, `TestGalleryDlArgsBuilder.cpp`, `TestPlaylistExpansionParser.cpp` |
-| UI/startup responsiveness, history thumbnails and scroll bounds | `TestUIWidgets.cpp`, `TestDownloadHistoryThumbnails.cpp`, `TestCoordinatorWindowActivation.cpp`, `TestStartupWorker.cpp` |
+| Manager/probe/gallery/playlist | `TestDownloadManager.cpp`, `TestDownloadManagerPivot.cpp`, `TestPlaylistRetry.cpp`, `FakeYtDlp.cpp`, `TestGalleryDlArgsBuilder.cpp`, `TestPlaylistExpansionParser.cpp` |
+| UI/startup responsiveness, history thumbnails and scroll bounds | `TestUIWidgets.cpp`, `TestDownloadItemWidgetPivot.cpp`, `TestDownloadHistoryThumbnails.cpp`, `TestCoordinatorWindowActivation.cpp`, `TestStartupWorker.cpp` |
 | Audio artwork normalization and edge-region regression coverage (JPEG fixture) | `TestArtworkNormalizer.cpp` |
 | Queue/archive/temp/replacement | `TestDownloadQueueManager.cpp`, `TestDownloadQueueState.cpp`, `TestDownloadTempCleanup.cpp`, `TestFileReplacement.cpp` |
 | Cross-process worker admission and writable-state fallback | `TestGlobalDownloadLimiter.cpp` |

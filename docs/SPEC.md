@@ -146,6 +146,9 @@ remains authoritative for the detailed behavior.
   playlist transitions preserve them. Remote and local thumbnail decoding and
   scaling happen off the GUI thread, with stale results ignored. Each row shows
   a compact, palette-aware video, audio, or gallery type icon beside its title.
+  When a job pivots to another worker type, update that row's icon; completed
+  gallery output can provide its active-row preview as well as its history
+  cover. A per-job pivot does not change the Start tab's type for later jobs.
 - Dialog-style popups, including message boxes and file dialogs, expose close
   and modal behavior without a minimize button.
 - Download History keeps up to 500 completed entries, newest additions first.
@@ -291,6 +294,17 @@ remains authoritative for the detailed behavior.
   retrying, and retain the extractor diagnostic for details. Status-code
   failures include the same guidance in the failed queue row and non-interactive
   result.
+- When a yt-dlp video/audio worker fails with `Unsupported URL`, `No video
+  formats found`, or `no video in this post`, the manager may pivot once to
+  gallery-dl if the bundled gallery-dl extractor data matches the URL. When
+  gallery-dl fails with `No suitable extractor`, it may pivot once to yt-dlp if
+  yt-dlp extractor data matches; the retry type is video. A pivot preserves the
+  queue ID and item state, updates the existing row, and re-enters the normal
+  queue. Missing extractor data, unsupported URLs, unmatched diagnostics, and
+  failures after one pivot follow ordinary failure handling. Target binary
+  availability remains the worker's responsibility; a missing optional tool
+  produces its normal actionable terminal failure. No host-specific rules are
+  used.
 - `[RateLimit]` diagnostics log the configured shared preset, its effective cap
   in bytes per second (or `unlimited`), and whether the local proxy is active
   at startup and whenever that state changes. Unchanged settings are not logged

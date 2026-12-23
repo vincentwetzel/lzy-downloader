@@ -5,6 +5,7 @@
 #include "MetadataEmbedder.h"
 #include <QThread>
 #include <QDebug>
+
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -175,6 +176,10 @@ void DownloadManager::onWorkerFinished(const QString &id, bool success, const QS
 
 
     if (!success) {
+        if (tryPivotDownload(id, message, false)) {
+            return;
+        }
+
         DownloadItem item = m_activeItems.take(id);
         item.options.insert(QStringLiteral("is_failed"), true);
         m_queueManager->m_pausedItems.insert(id, item);
@@ -322,6 +327,10 @@ void DownloadManager::onGalleryDlWorkerFinished(const QString &id, bool success,
 
 
     if (!success) {
+        if (tryPivotDownload(id, message, true)) {
+            return;
+        }
+
         DownloadItem item = m_activeItems.take(id);
         item.options.insert(QStringLiteral("is_failed"), true);
         m_queueManager->m_pausedItems.insert(id, item);
@@ -343,26 +352,6 @@ void DownloadManager::onGalleryDlWorkerFinished(const QString &id, bool success,
 
     m_finalizer->finalize(id, item);
     emitDownloadStats();
-}
-
-void DownloadManager::onYtDlpErrorDetected(const QString &id, const QString &errorType, const QString &userMessage, const QString &rawError) {
-    if (!m_activeItems.contains(id)) {
-        qWarning() << "onYtDlpErrorDetected called for inactive/unknown ID:" << id;
-        return;
-    }
-
-    // Pass the item data to the UI to allow for actions like retrying or opening the URL.
-    QVariantMap itemData;
-    const DownloadItem &item = m_activeItems.value(id);
-    itemData.insert(QStringLiteral("id"), item.id);
-    itemData.insert(QStringLiteral("url"), item.url);
-    itemData.insert(QStringLiteral("options"), item.options);
-    itemData.insert(QStringLiteral("playlistIndex"), item.playlistIndex);
-
-    // Forward to UI for popup display
-    QMetaObject::invokeMethod(this, [this, id, errorType, userMessage, rawError, itemData]() {
-        emit ytDlpErrorPopupRequested(id, errorType, userMessage, rawError, itemData);
-    }, Qt::QueuedConnection);
 }
 
 void DownloadManager::onMetadataEmbedded(const QString &id, bool success, const QString &error) {

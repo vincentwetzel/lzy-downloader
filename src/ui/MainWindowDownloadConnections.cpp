@@ -191,11 +191,14 @@ void MainWindow::connectDownloadManagerSignals()
 
     connect(m_downloadManager, &DownloadManager::downloadProgress, this, [this, historyStates, cacheThumbnail](const QString &id, const QVariantMap &progressData) {
         QVariantMap updatedProgress = progressData;
+        const QString galleryPreview = progressData.value(QStringLiteral("gallery_preview")).toString();
+        if (!galleryPreview.isEmpty()) {
+            updatedProgress.insert(QStringLiteral("thumbnail_path"), galleryPreview);
+        }
         if (historyStates->contains(id)) {
             if (progressData.contains(QStringLiteral("title"))) {
                 (*historyStates)[id].title = progressData.value(QStringLiteral("title")).toString().trimmed();
             }
-            const QString galleryPreview = progressData.value(QStringLiteral("gallery_preview")).toString();
             if (!galleryPreview.isEmpty()) {
                 (*historyStates)[id].galleryPreviewPath = galleryPreview;
                 (*historyStates)[id].thumbnailPath = cacheThumbnail(id, galleryPreview, true);

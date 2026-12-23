@@ -5,6 +5,7 @@
 #include <QMap>
 #include <QTimer>
 #include <QJsonArray>
+#include <QPointer>
 #include "ConfigManager.h"
 #include "DownloadItem.h"
 #include "PowerInhibitor.h"
@@ -17,12 +18,14 @@ class DownloadFinalizer;
 class DownloadQueueManager;
 class DownloadQueueState;
 class DynamicRateLimitProxy;
+class ExtractorJsonParser;
 
 class DownloadManager : public QObject {
     Q_OBJECT
 
 public:
-    explicit DownloadManager(ConfigManager *configManager, QObject *parent = nullptr);
+    explicit DownloadManager(ConfigManager *configManager, QObject *parent = nullptr,
+                             ExtractorJsonParser *extractorJsonParser = nullptr);
     ~DownloadManager();
 
     enum DuplicateStatus {
@@ -120,8 +123,10 @@ private:
                               const QVariantMap &options,
                               const QString &placeholderId,
                               bool forcePlaylistItems);
+    bool tryPivotDownload(const QString &id, const QString &failureMessage, bool fromGallery);
 
     ConfigManager *m_configManager;
+    QPointer<ExtractorJsonParser> m_extractorJsonParser;
     SortingManager *m_sortingManager;
     ArchiveManager *m_archiveManager;
     DownloadFinalizer *m_finalizer;

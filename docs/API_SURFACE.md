@@ -65,7 +65,10 @@ Public methods:
   invalid values use `Ask`, while non-interactive requests force all items.
   Probe arguments honor the same policy: ask mode expands explicit playlist
   URLs for selection, all mode forces per-entry expansion, and single mode
-  expands playlist-only URLs before selecting one entry.
+  expands playlist-only URLs before selecting one entry. Eligible yt-dlp
+  no-video failures can pivot once to gallery-dl, and `No suitable extractor`
+  gallery failures can pivot once to yt-dlp, when bundled extractor data
+  matches the URL; the existing job ID and row are retained.
 - `void cancelDownload(const QString &id)`, `pauseDownload(const QString &id)`,
   `unpauseDownload(const QString &id)` — control a queued or active item.
 - `void restartDownloadWithOptions(const QVariantMap &itemData)`,

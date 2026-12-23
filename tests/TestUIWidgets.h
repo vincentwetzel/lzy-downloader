@@ -17,6 +17,8 @@ private slots:
     void testDownloadItemWidgetCoalescesHighFrequencyProgress();
     void testDownloadItemWidgetKeepsActionsVisibleWhenNarrow();
     void testDownloadItemWidgetShowsMediaTypeIcon();
+    void testDownloadItemWidgetUpdatesMediaTypeAfterPivot();
+    void testDownloadItemWidgetLoadsGalleryPreviewAfterCompletion();
     void testDownloadItemWidgetLoadsRemoteThumbnail();
     void testAdvancedSettingsSectionsUseNaturalSpacing();
     void testBinariesPageUsesNaturalScrollDocument();

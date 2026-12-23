@@ -11,14 +11,17 @@
 #include "PowerInhibitor.h"
 #include "DynamicRateLimitProxy.h"
 #include "PlaylistExpansionWorker.h"
+#include "utils/ExtractorJsonParser.h"
 #include <QDebug>
 #include <QMetaObject>
 #include <QProcess>
 #include <QThread>
 #include <QTimer>
 
-DownloadManager::DownloadManager(ConfigManager *configManager, QObject *parent) : QObject(parent),
-    m_configManager(configManager), m_archiveManager(nullptr), m_sleepMode(NoSleep),
+DownloadManager::DownloadManager(ConfigManager *configManager, QObject *parent,
+                                 ExtractorJsonParser *extractorJsonParser) : QObject(parent),
+    m_configManager(configManager), m_extractorJsonParser(extractorJsonParser),
+    m_archiveManager(nullptr), m_sleepMode(NoSleep),
     m_queuedDownloadsCount(0), m_activeDownloadsCount(0), m_completedDownloadsCount(0), m_errorDownloadsCount(0),
     m_isShuttingDown(false), m_rateLimitProxy(new DynamicRateLimitProxy(this))
 {

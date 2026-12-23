@@ -9,12 +9,15 @@
 #include "core/DownloadQueueManager.h"
 #include "core/ConfigManager.h"
 #include "core/PlaylistExpansionWorker.h"
+#include "utils/ExtractorJsonParser.h"
 
 // To access DownloadManager's private slot onPlaylistExpanded for testing
 class TestableDownloadManager : public DownloadManager {
 public:
-    explicit TestableDownloadManager(ConfigManager *configManager, QObject *parent = nullptr)
-        : DownloadManager(configManager, parent), m_configManager(configManager) {}
+    explicit TestableDownloadManager(ConfigManager *configManager,
+                                     QObject *parent = nullptr,
+                                     ExtractorJsonParser *extractorJsonParser = nullptr)
+        : DownloadManager(configManager, parent, extractorJsonParser), m_configManager(configManager) {}
 
     void emitPlaylistExpansion(const QString &url, const QVariantMap &options,
                                const QList<QVariantMap> &items) {
@@ -67,6 +70,8 @@ private slots:
     void testFinalizationDoesNotBlockGuiThread();
     void testCompletionStateSaveDoesNotBlockGuiThread();
     void testQueueIdleUsesManagerState();
+    void testWorkerFailurePivotsDownloadType();
+    void testWorkerFailurePivotIsLimitedToOneAttempt();
 
 private:
     DownloadManager *m_manager = nullptr;

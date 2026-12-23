@@ -72,7 +72,7 @@ input are reported as incomplete-transfer failures before metadata embedding.
 - 🎵 **Audio Extraction** — Extract audio as MP3, M4A, opus, or other formats
 - 📋 **Playlist Support** - Download entire playlists, search results, only the first item, or a selected range of expanded playlist entries
 - 🔢 **Playlist Filename Prefixes** - Audio playlist files use zero-padded index prefixes by default (for example, `01 - Title.opus`), with an explicit opt-out in Download Options
-- 🖼️ **Gallery Support** — Download image galleries from supported sites (e.g., Instagram, Twitter) via `gallery-dl`
+- 🖼️ **Gallery Support** — Download image galleries from supported sites (e.g., Instagram, Twitter) via `gallery-dl`; eligible video/audio and gallery requests can pivot once to the alternate supported extractor based on tool diagnostics
 - 🎨 **Advanced Settings** — Quality selection, format filtering, SponsorBlock integration, metadata embedding
 - 🎛️ **Runtime Format Selection** — Optionally prompt for specific video/audio qualities on every download, supporting multiple simultaneous format selections for the same media
 - 🔄 **App Updates** — Checks validated GitHub Releases for newer installers, saves unfinished downloads, stops downloader processes, and automatically restarts the app after installation

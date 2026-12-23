@@ -60,7 +60,7 @@ MainWindow::MainWindow(ExtractorJsonParser *extractorJsonParser, QWidget *parent
             << "server=" << QCoreApplication::arguments().contains(QStringLiteral("--server"))
             << "exit_after=" << m_configManager->get(QStringLiteral("General"), QStringLiteral("exit_after"), false).toBool();
 
-    m_downloadManager = new DownloadManager(m_configManager, this);
+    m_downloadManager = new DownloadManager(m_configManager, this, m_extractorJsonParser);
     const QStringList repoUrls = {
         QStringLiteral("https://api.github.com/repos/vincentwetzel/lzy-downloader"),
         QStringLiteral("https://api.github.com/repos/vincentwetzel/MediaDownloader")

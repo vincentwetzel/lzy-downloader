@@ -57,6 +57,7 @@ void DownloadItemWidget::setupUi() {
 
     // Thumbnail label on the left side
     m_thumbnailLabel = new QLabel(this);
+    m_thumbnailLabel->setObjectName(QStringLiteral("downloadThumbnail"));
     m_thumbnailLabel->setFixedSize(80, 60);
     m_thumbnailLabel->setStyleSheet(QStringLiteral("QLabel { background-color: palette(mid); border-radius: 4px; }"));
     m_thumbnailLabel->setAlignment(Qt::AlignCenter);
@@ -77,14 +78,14 @@ void DownloadItemWidget::setupUi() {
     m_titleLabel->setToolTip(tr("The URL or title of the media being downloaded."));
 
     const MediaTypePresentation mediaType = mediaTypePresentation(m_itemData);
-    QLabel *typeIconLabel = new QLabel(this);
-    typeIconLabel->setObjectName(QStringLiteral("downloadTypeIcon"));
-    typeIconLabel->setPixmap(createMediaTypeIcon(mediaType.key, mediaType.color).pixmap(18, 18));
-    typeIconLabel->setFixedSize(20, 20);
-    typeIconLabel->setAlignment(Qt::AlignCenter);
-    typeIconLabel->setToolTip(tr("Download type: %1").arg(mediaType.label));
-    typeIconLabel->setAccessibleName(typeIconLabel->toolTip());
-    typeIconLabel->setAttribute(Qt::WA_TransparentForMouseEvents);
+    m_typeIconLabel = new QLabel(this);
+    m_typeIconLabel->setObjectName(QStringLiteral("downloadTypeIcon"));
+    m_typeIconLabel->setPixmap(createMediaTypeIcon(mediaType.key, mediaType.color).pixmap(18, 18));
+    m_typeIconLabel->setFixedSize(20, 20);
+    m_typeIconLabel->setAlignment(Qt::AlignCenter);
+    m_typeIconLabel->setToolTip(tr("Download type: %1").arg(mediaType.label));
+    m_typeIconLabel->setAccessibleName(m_typeIconLabel->toolTip());
+    m_typeIconLabel->setAttribute(Qt::WA_TransparentForMouseEvents);
 
     QString displayTitle = initialTitle.isEmpty() ? url : initialTitle;
     QString escapedTitle = displayTitle.toHtmlEscaped();
@@ -124,7 +125,7 @@ void DownloadItemWidget::setupUi() {
     QVBoxLayout *infoLayout = new QVBoxLayout();
     QHBoxLayout *titleLayout = new QHBoxLayout();
     titleLayout->setSpacing(4);
-    titleLayout->addWidget(typeIconLabel);
+    titleLayout->addWidget(m_typeIconLabel);
     titleLayout->addWidget(m_titleLabel);
     titleLayout->addWidget(m_clearButton);
     infoLayout->addLayout(titleLayout);
@@ -253,6 +254,11 @@ void DownloadItemWidget::applyPendingProgress() {
 }
 
 void DownloadItemWidget::applyProgressData(const QVariantMap &progressData) {
+
+    if (progressData.contains(QStringLiteral("options"))) {
+        m_itemData.insert(QStringLiteral("options"), progressData.value(QStringLiteral("options")).toMap());
+        updateMediaTypeIcon();
+    }
 
     if (progressData.contains(QStringLiteral("title"))) {
         const QString title = progressData[QStringLiteral("title")].toString().trimmed();
@@ -384,4 +390,15 @@ void DownloadItemWidget::applyProgressData(const QVariantMap &progressData) {
     if (progressData.contains(QStringLiteral("thumbnail_path"))) {
         setThumbnail(progressData[QStringLiteral("thumbnail_path")].toString());
     }
+}
+
+void DownloadItemWidget::updateMediaTypeIcon()
+{
+    if (!m_typeIconLabel) {
+        return;
+    }
+    const MediaTypePresentation mediaType = mediaTypePresentation(m_itemData);
+    m_typeIconLabel->setPixmap(createMediaTypeIcon(mediaType.key, mediaType.color).pixmap(18, 18));
+    m_typeIconLabel->setToolTip(tr("Download type: %1").arg(mediaType.label));
+    m_typeIconLabel->setAccessibleName(m_typeIconLabel->toolTip());
 }

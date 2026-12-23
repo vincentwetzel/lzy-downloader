@@ -24,7 +24,8 @@ flowchart TD
     G -->|Pause| H[Paused]
     H -->|Resume| D
     G -->|Stop| I[Stopped]
-    G -->|Worker error| F
+    G -->|Eligible extractor error; one pivot| D
+    G -->|Other worker error or pivot already used| F
     G -->|Worker succeeds| J[Finalizing]
 
     J -->|Verified and moved to destination| K[Completed]

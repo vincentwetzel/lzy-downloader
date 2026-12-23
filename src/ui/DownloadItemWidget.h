@@ -86,11 +86,13 @@ private slots:
 private:
     void setupUi();
     void applyProgressData(const QVariantMap &progressData);
+    void updateMediaTypeIcon();
     void setThumbnail(const QString &imagePath);
     void requestAssociatedTemporaryFilesCheck();
 
     QVariantMap m_itemData;
     QLabel *m_thumbnailLabel;
+    QLabel *m_typeIconLabel;
     QLabel *m_titleLabel;
     QLabel *m_statusLabel;
     ProgressLabelBar *m_progressBar;

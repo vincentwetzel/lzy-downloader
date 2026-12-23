@@ -293,6 +293,7 @@ add_library(LzyAppLib STATIC
     src/core/FileReplacement.cpp
     src/core/GlobalDownloadLimiter.cpp
     src/core/DownloadManager.cpp
+    src/core/DownloadManagerPivot.cpp
     src/core/DownloadManagerControls.cpp
     src/core/DownloadManagerEnqueue.cpp
     src/core/DownloadManagerExecution.cpp
@@ -527,10 +528,19 @@ lzy_add_test(TestBrowserCookieFile tests/TestBrowserCookieFile.cpp)
 lzy_add_test(TestUrlValidator tests/TestUrlValidator.cpp)
 lzy_add_test(TestSortingManager tests/TestSortingManager.cpp)
 lzy_add_test(TestUIWidgets tests/TestUIWidgets.cpp)
+target_sources(TestUIWidgets PRIVATE tests/TestDownloadItemWidgetPivot.cpp)
 lzy_add_test(TestDownloadHistoryThumbnails tests/TestDownloadHistoryThumbnails.cpp)
 lzy_add_test(TestProcessUtils tests/TestProcessUtils.cpp)
 lzy_add_test(TestPlaylistRangeDialog tests/TestPlaylistRangeDialog.cpp)
 lzy_add_test(TestDownloadManager tests/TestDownloadManager.cpp)
+target_sources(TestDownloadManager PRIVATE tests/TestDownloadManagerPivot.cpp)
+add_custom_command(TARGET TestDownloadManager POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+    "${CMAKE_CURRENT_SOURCE_DIR}/extractors_yt-dlp.json"
+    "${CMAKE_CURRENT_SOURCE_DIR}/extractors_gallery-dl.json"
+    "$<TARGET_FILE_DIR:TestDownloadManager>"
+    COMMENT "Copying extractor lists for DownloadManager pivot tests"
+)
 lzy_add_test(TestGalleryDlArgsBuilder tests/TestGalleryDlArgsBuilder.cpp)
 lzy_add_test(TestPlaylistExpansionParser tests/TestPlaylistExpansionParser.cpp)
 lzy_add_test(TestPlaylistRetry tests/TestPlaylistRetry.cpp)
