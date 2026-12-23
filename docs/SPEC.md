@@ -381,10 +381,12 @@ remains authoritative for the detailed behavior.
   at 500 entries/900 KiB, fields are bounded and control-character-free, each
   cookie must match the requested host and URL path boundary, secure cookies
   require HTTPS, and expiration values are bounded whole seconds.
-- `AppUpdater` checks HTTPS releases asynchronously, validates JSON/assets,
-  and compares numeric version components with missing components treated as
-  zero. Three-part public release tags remain compatible with older
-  four-part tags, and higher patch versions sort newer than those legacy tags.
+- `AppUpdater` performs HTTPS release lookups and installer downloads on a
+  dedicated network thread, keeping system proxy discovery off the GUI thread.
+  It validates JSON/assets and compares numeric version components with missing
+  components treated as zero. Three-part public release tags remain compatible
+  with older four-part tags, and higher patch versions sort newer than those
+  legacy tags.
   It matches OS and macOS CPU architecture, and opens macOS DMGs through
   Finder. Before install launch, save resumable state and terminate child
   processes. Silent Windows `/S` installs relaunch the installed

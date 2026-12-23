@@ -9,6 +9,8 @@ Older historical changelogs (pre-v1.1.25) can be found in [docs/CHANGELOG_ARCHIV
 
 ## Unreleased
 
+- **Startup update checks:** Run updater network requests on a dedicated thread
+  so slow Windows system proxy discovery, including WPAD, cannot block the GUI.
 - Download History creates rows around the visible viewport and keeps the last
   row aligned with the scrollbar after maximizing and restoring the window.
 - Gallery history previews use an image from the completed gallery or a video

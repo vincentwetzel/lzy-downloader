@@ -2,12 +2,13 @@
 
 #include "VersionParser.h" // Include the new Version Parser struct
 
+#include <QByteArray>
 #include <QObject>
 #include <QStringList>
 #include <QUrl>
 
 class QNetworkAccessManager;
-class QNetworkReply;
+class QThread;
 
 /**
  * @class AppUpdater
@@ -29,6 +30,7 @@ public:
      * @param parent The parent QObject.
      */
     explicit AppUpdater(const QStringList &repoUrls, const QString &currentVersion, QObject *parent = nullptr);
+    ~AppUpdater() override;
 
     /**
      * @brief Starts the process of checking for a new application update.
@@ -85,8 +87,10 @@ signals:
     void installingUpdate();
 
 private slots:
-    void onCheckFinished(QNetworkReply *reply);
-    void onDownloadFinished(QNetworkReply *reply);
+    void onCheckFinished(int networkError, int statusCode, const QUrl &url,
+                         const QString &errorString, const QByteArray &data);
+    void onDownloadFinished(int networkError, const QString &errorString,
+                            bool payloadTooLarge, const QByteArray &data);
 
 private:
     void fetchNextUrl();
@@ -95,4 +99,5 @@ private:
     int m_currentUrlIndex;
     QString m_currentVersion;
     QNetworkAccessManager *m_networkManager;
+    QThread *m_networkThread;
 };

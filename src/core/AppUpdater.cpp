@@ -9,14 +9,17 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QMetaObject>
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
 #include <QNetworkRequest>
+#include <QPointer>
 #include <QProcess>
 #include <QRegularExpression>
 #include <QSaveFile>
 #include <QStandardPaths>
 #include <QSysInfo>
+#include <QThread>
 #include <QVersionNumber>
 
 namespace {
@@ -97,9 +100,17 @@ QUrl selectInstallerAsset(const QJsonArray &assets)
 } // namespace
 
 AppUpdater::AppUpdater(const QStringList &repoUrls, const QString &currentVersion, QObject *parent)
-    : QObject(parent), m_repoUrls(repoUrls), m_currentVersion(currentVersion), m_currentUrlIndex(0) {
+    : QObject(parent), m_repoUrls(repoUrls), m_currentVersion(currentVersion), m_currentUrlIndex(0),
+      m_networkManager(new QNetworkAccessManager), m_networkThread(new QThread(this)) {
+    m_networkManager->moveToThread(m_networkThread);
+    connect(m_networkThread, &QThread::finished, m_networkManager, &QObject::deleteLater);
+    m_networkThread->start();
+}
 
-    m_networkManager = new QNetworkAccessManager(this);
+AppUpdater::~AppUpdater()
+{
+    m_networkThread->quit();
+    m_networkThread->wait();
 }
 
 void AppUpdater::checkForUpdates() {
@@ -118,58 +129,64 @@ void AppUpdater::fetchNextUrl() {
     request.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::NoLessSafeRedirectPolicy);
     request.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("LzyDownloader"));
     request.setTransferTimeout(15000);
-    QNetworkReply *reply = m_networkManager->get(request);
-    connect(reply, &QNetworkReply::finished, this, [this, reply](){
-        onCheckFinished(reply);
-    });
+    const QPointer<AppUpdater> self(this);
+    QMetaObject::invokeMethod(m_networkManager, [manager = m_networkManager, request, self]() {
+        QNetworkReply *reply = manager->get(request);
+        QObject::connect(reply, &QNetworkReply::finished, manager, [reply, self]() {
+            const int networkError = static_cast<int>(reply->error());
+            const int statusCode = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+            const QUrl url = reply->request().url();
+            const QString errorString = reply->errorString();
+            const QByteArray data = reply->readAll();
+            reply->deleteLater();
+            if (self) {
+                QMetaObject::invokeMethod(self, [self, networkError, statusCode, url, errorString, data]() {
+                    if (self) self->onCheckFinished(networkError, statusCode, url, errorString, data);
+                }, Qt::QueuedConnection);
+            }
+        });
+    }, Qt::QueuedConnection);
 }
 
-void AppUpdater::onCheckFinished(QNetworkReply *reply) {
-    if (reply->error() != QNetworkReply::NoError) {
-        int statusCode = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+void AppUpdater::onCheckFinished(int networkError, int statusCode, const QUrl &url,
+                                 const QString &errorString, const QByteArray &data) {
+    if (networkError != static_cast<int>(QNetworkReply::NoError)) {
         if (statusCode == 403) {
-            qWarning() << "Update check rate-limited for URL:" << reply->request().url();
+            qWarning() << "Update check rate-limited for URL:" << url;
         } else if (statusCode == 404) {
-            qWarning() << "Update check repository not found for URL:" << reply->request().url();
+            qWarning() << "Update check repository not found for URL:" << url;
         } else {
-            qWarning() << "Update check failed for URL:" << reply->request().url() << "Error:" << reply->errorString();
+            qWarning() << "Update check failed for URL:" << url << "Error:" << errorString;
         }
-        reply->deleteLater();
-        
+
         // Try the next fallback URL quietly
         m_currentUrlIndex++;
         fetchNextUrl();
         return;
     }
 
-    if (reply->bytesAvailable() > 5 * 1024 * 1024) { // 5MB limit
+    if (data.size() > 5 * 1024 * 1024) { // 5MB limit
         emit updateCheckFailed(tr("Update check response is too large."));
-        reply->deleteLater();
         return;
     }
 
-    QByteArray data = reply->readAll();
     QJsonParseError parseError;
     QJsonDocument doc = QJsonDocument::fromJson(data, &parseError);
-
     if (parseError.error != QJsonParseError::NoError || !doc.isObject()) {
         emit updateCheckFailed(tr("Failed to parse release JSON: %1").arg(parseError.errorString()));
-        reply->deleteLater();
         return;
     }
 
     QJsonObject release = doc.object();
-
     if (!release.contains(QStringLiteral("tag_name")) || !release[QStringLiteral("tag_name")].isString()) {
         emit updateCheckFailed(tr("Invalid release JSON format: missing or empty tag_name."));
-        reply->deleteLater();
         return;
     }
 
     const QString remoteVersionTag = release[QStringLiteral("tag_name")].toString();
     const Version localVersion = Version::parse(m_currentVersion);
     const Version remoteVersion = Version::parse(remoteVersionTag);
-    
+
     QString releaseNotes;
     if (release.contains(QStringLiteral("body")) && release[QStringLiteral("body")].isString()) {
         releaseNotes = release[QStringLiteral("body")].toString();
@@ -179,13 +196,11 @@ void AppUpdater::onCheckFinished(QNetworkReply *reply) {
         qInfo() << "Update available! Local:" << localVersion.toString() << "Remote:" << remoteVersion.toString();
         if (!release.contains(QStringLiteral("assets")) || !release[QStringLiteral("assets")].isArray()) {
             emit updateCheckFailed(tr("Invalid release JSON format: missing assets."));
-            reply->deleteLater();
             return;
         }
         const QUrl downloadUrl = selectInstallerAsset(release[QStringLiteral("assets")].toArray());
         if (downloadUrl.isValid()) {
             emit updateAvailable(remoteVersionTag, releaseNotes, downloadUrl);
-            reply->deleteLater();
             return;
         }
 
@@ -193,8 +208,6 @@ void AppUpdater::onCheckFinished(QNetworkReply *reply) {
     } else {
         emit noUpdateAvailable();
     }
-
-    reply->deleteLater();
 }
 
 void AppUpdater::downloadAndInstall(const QUrl &downloadUrl) {
@@ -202,75 +215,82 @@ void AppUpdater::downloadAndInstall(const QUrl &downloadUrl) {
     request.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::NoLessSafeRedirectPolicy);
     request.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("LzyDownloader"));
     request.setTransferTimeout(300000); // 5 minutes for installer payload
-    QNetworkReply *reply = m_networkManager->get(request);
-
-    connect(reply, &QNetworkReply::downloadProgress, this, [this, reply](qint64 bytesReceived, qint64 bytesTotal) {
-        const qint64 maxSize = 250LL * 1024 * 1024; // 250 MB
-        if (bytesTotal > maxSize || bytesReceived > maxSize) {
-            reply->setProperty("payloadTooLarge", true);
-            reply->abort();
-        } else {
-            emit downloadProgress(bytesReceived, bytesTotal);
-        }
-    });
-    connect(reply, &QNetworkReply::finished, this, [this, reply](){
-        onDownloadFinished(reply);
-    });
+    const QPointer<AppUpdater> self(this);
+    QMetaObject::invokeMethod(m_networkManager, [manager = m_networkManager, request, self]() {
+        QNetworkReply *reply = manager->get(request);
+        QObject::connect(reply, &QNetworkReply::downloadProgress, manager,
+                         [reply, self](qint64 bytesReceived, qint64 bytesTotal) {
+            const qint64 maxSize = 250LL * 1024 * 1024; // 250 MB
+            if (bytesTotal > maxSize || bytesReceived > maxSize) {
+                reply->setProperty("payloadTooLarge", true);
+                reply->abort();
+            } else if (self) {
+                QMetaObject::invokeMethod(self, [self, bytesReceived, bytesTotal]() {
+                    if (self) emit self->downloadProgress(bytesReceived, bytesTotal);
+                }, Qt::QueuedConnection);
+            }
+        });
+        QObject::connect(reply, &QNetworkReply::finished, manager, [reply, self]() {
+            const int networkError = static_cast<int>(reply->error());
+            const QString errorString = reply->errorString();
+            const bool payloadTooLarge = reply->property("payloadTooLarge").toBool();
+            const QByteArray data = reply->readAll();
+            reply->deleteLater();
+            if (self) {
+                QMetaObject::invokeMethod(self, [self, networkError, errorString, payloadTooLarge, data]() {
+                    if (self) self->onDownloadFinished(networkError, errorString, payloadTooLarge, data);
+                }, Qt::QueuedConnection);
+            }
+        });
+    }, Qt::QueuedConnection);
 }
 
-void AppUpdater::onDownloadFinished(QNetworkReply *reply) {
-    if (reply->error() != QNetworkReply::NoError) {
-        if (reply->property("payloadTooLarge").toBool()) {
+void AppUpdater::onDownloadFinished(int networkError, const QString &errorString,
+                                    bool payloadTooLarge, const QByteArray &data) {
+    if (networkError != static_cast<int>(QNetworkReply::NoError)) {
+        if (payloadTooLarge) {
             emit updateCheckFailed(tr("Download aborted: payload too large."));
-        } else if (reply->error() != QNetworkReply::OperationCanceledError) {
-            emit updateCheckFailed(tr("Failed to download update: %1").arg(reply->errorString()));
+        } else if (networkError != static_cast<int>(QNetworkReply::OperationCanceledError)) {
+            emit updateCheckFailed(tr("Failed to download update: %1").arg(errorString));
         }
-        reply->deleteLater();
         return;
     }
 
     const QString tempPath = QStandardPaths::writableLocation(QStandardPaths::TempLocation);
+    QString installerPath;
 #ifdef Q_OS_WIN
-    const QString installerPath = QDir(tempPath).filePath(QStringLiteral("LzyDownloader-Setup.exe"));
+    installerPath = QDir(tempPath).filePath(QStringLiteral("LzyDownloader-Setup.exe"));
 #elif defined(Q_OS_LINUX)
-    const QString installerPath = QDir(tempPath).filePath(QStringLiteral("LzyDownloader-Update.AppImage"));
+    installerPath = QDir(tempPath).filePath(QStringLiteral("LzyDownloader-Update.AppImage"));
 #elif defined(Q_OS_MACOS)
-    const QString installerPath = QDir(tempPath).filePath(QStringLiteral("LzyDownloader-Update.dmg"));
+    installerPath = QDir(tempPath).filePath(QStringLiteral("LzyDownloader-Update.dmg"));
 #else
-    const QString installerPath = QDir(tempPath).filePath(QStringLiteral("LzyDownloader-Update"));
+    installerPath = QDir(tempPath).filePath(QStringLiteral("LzyDownloader-Update"));
 #endif
 
     QSaveFile installerFile(installerPath);
     if (!installerFile.open(QIODevice::WriteOnly)) {
         emit updateCheckFailed(tr("Failed to save installer."));
-        reply->deleteLater();
         return;
     }
 
-    installerFile.write(reply->readAll());
+    installerFile.write(data);
     if (!installerFile.commit()) {
         emit updateCheckFailed(tr("Failed to save installer: %1").arg(installerFile.errorString()));
-        reply->deleteLater();
         return;
     }
-    reply->deleteLater();
 
     emit downloadFinished();
     emit installingUpdate();
 
 #ifdef Q_OS_WIN
-    // Run the installer silently
     QStringList args;
-    args << QStringLiteral("/S"); // Silent install
+    args << QStringLiteral("/S");
     args << QStringLiteral("/D=%1").arg(QDir::toNativeSeparators(QCoreApplication::applicationDirPath()));
-
     QProcess::startDetached(installerPath, args);
 #elif defined(Q_OS_MACOS)
-    // DMGs are disk images, not executables. Open Finder so the user can move
-    // the signed application bundle into Applications without mutating a live app.
     QProcess::startDetached(QStringLiteral("/usr/bin/open"), {installerPath});
 #else
-    // Make the downloaded AppImage/binary executable and launch it
     QFile::setPermissions(installerPath, QFile::permissions(installerPath) | QFileDevice::ExeUser);
     QProcess::startDetached(installerPath, QStringList());
 #endif
