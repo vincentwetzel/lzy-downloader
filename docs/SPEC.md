@@ -160,9 +160,11 @@ remains authoritative for the detailed behavior.
   viewport. Wrapped row heights determine the scroll range through the last
   entry after resizing. Decode previews off-thread in a bounded pool.
   After committing history, delete superseded or evicted app-owned covers
-  that have no retained or in-flight references. Clear History follows the
-  same rule. On startup, reconcile interrupted copies bearing the current
-  cache naming format after successfully reading history.
+  that have no retained or in-flight references. When a row is retired,
+  remove all recognized legacy UUID-prefixed thumbnail variants for its ID,
+  except files referenced by retained rows. Clear History follows the same
+  rule. On startup, reconcile interrupted copies bearing the current cache
+  naming format after successfully reading history.
 - Every row has one detailed `ProgressLabelBar` for the active transfer or
   processing stage. Use default palette styling for queued/indeterminate,
   light blue for transfer, teal for processing, and green for completed. Paint

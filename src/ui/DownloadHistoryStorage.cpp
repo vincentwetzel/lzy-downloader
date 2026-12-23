@@ -10,6 +10,7 @@
 #include <QUuid>
 #include <QDirIterator>
 #include <QSaveFile>
+#include <utility>
 
 LoadedHistory DownloadHistoryStorage::loadHistoryFromPath(const QString &path)
 {
@@ -41,7 +42,9 @@ LoadedHistory DownloadHistoryStorage::loadHistoryFromPath(const QString &path)
 
         if (loaded.items.size() == MAX_ITEMS) {
             loaded.trimmed = true;
-            loaded.trimmedPaths.insert(value.toObject().value(QStringLiteral("thumbnailPath")).toString());
+            const QJsonObject trimmed = value.toObject();
+            loaded.trimmedPaths.insert(trimmed.value(QStringLiteral("thumbnailPath")).toString());
+            loaded.trimmedIds.insert(trimmed.value(QStringLiteral("id")).toString());
             continue;
         }
         const QJsonObject obj = value.toObject();
@@ -93,10 +96,34 @@ bool DownloadHistoryStorage::saveHistoryToPath(const QString &path, const QList<
     return true;
 }
 
-QSet<QString> DownloadHistoryStorage::pruneCache(const QString &directory, QSet<QString> retiredPaths,
-                                                const QSet<QString> &retainedPaths, const QString &currentSession)
+QSet<QString> DownloadHistoryStorage::legacyThumbnailPathsForIds(const QString &directory, const QSet<QString> &ids)
 {
-    if (retiredPaths.isEmpty() && currentSession.isEmpty()) return {};
+    static const QSet<QString> imageExtensions = {
+        QStringLiteral("jpg"), QStringLiteral("jpeg"), QStringLiteral("png"),
+        QStringLiteral("webp"), QStringLiteral("gif"), QStringLiteral("avif"), QStringLiteral("image")
+    };
+    QSet<QString> normalizedIds;
+    for (const QString &id : ids) {
+        const QUuid uuid(id);
+        if (!uuid.isNull()) normalizedIds.insert(uuid.toString(QUuid::WithoutBraces).toCaseFolded());
+    }
+    QSet<QString> paths;
+    QDirIterator entries(directory, QDir::Files | QDir::NoSymLinks);
+    while (entries.hasNext()) {
+        const QString candidate = entries.next();
+        const QString name = QFileInfo(candidate).fileName().toCaseFolded();
+        if (name.size() < 38 || name.at(36) != QLatin1Char('_') || !normalizedIds.contains(name.left(36))
+            || name.mid(36).startsWith(QStringLiteral("_history-"))) continue;
+        if (imageExtensions.contains(QFileInfo(candidate).suffix().toCaseFolded())) paths.insert(candidate);
+    }
+    return paths;
+}
+
+QSet<QString> DownloadHistoryStorage::pruneCache(const QString &directory, QSet<QString> retiredPaths,
+                                                const QSet<QString> &retainedPaths, QSet<QString> retiredIds,
+                                                const QSet<QString> &retainedIds, const QString &currentSession)
+{
+    if (retiredPaths.isEmpty() && retiredIds.isEmpty() && currentSession.isEmpty()) return {};
     const QFileInfo root(directory);
     if (!root.isDir() || root.isSymLink() || root.isJunction()) return {};
 
@@ -117,6 +144,14 @@ QSet<QString> DownloadHistoryStorage::pruneCache(const QString &directory, QSet<
     for (const QString &path : retainedPaths) {
         retainedNames.insert(QFileInfo(path).fileName().toCaseFolded());
     }
+    QSet<QString> retainedIdSet;
+    for (const QString &id : retainedIds) {
+        const QUuid uuid(id);
+        if (!uuid.isNull()) retainedIdSet.insert(uuid.toString(QUuid::WithoutBraces).toCaseFolded());
+    }
+    for (const QString &id : std::as_const(retiredIds))
+        if (!retainedIdSet.contains(QUuid(id).toString(QUuid::WithoutBraces).toCaseFolded()))
+            retiredPaths.unite(legacyThumbnailPathsForIds(directory, {id}));
     for (const QString &path : retiredPaths) {
         const QFileInfo candidate(path);
         const QString name = candidate.fileName();

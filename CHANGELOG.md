@@ -14,7 +14,9 @@ Older historical changelogs (pre-v1.1.25) can be found in [docs/CHANGELOG_ARCHIV
 - Gallery history previews use an image from the completed gallery or a video
   frame when FFmpeg is available. Clear History, eviction at 500 entries, and
   cover replacement clean up unused app-owned cache files after history saves,
-  while retained and in-flight covers remain available.
+  while retained and in-flight covers remain available. Retiring a history row
+  also removes its unreferenced legacy UUID-prefixed thumbnail variants; this
+  variant cleanup is limited to rows being retired.
 - **Headless test runner:** Add focused target selection so a single test can
   build and run without first building the entire suite; build only test
   targets in full-suite runs and follow one build with one serial CTest pass.

@@ -251,6 +251,56 @@ private slots:
         QCOMPARE(DownloadHistoryStorage::loadHistoryFromPath(path).items.size(), 0);
     }
 
+    void historyEvictionRemovesAllLegacyThumbnailVariantsForDownload()
+    {
+        QTemporaryDir temp;
+        QVERIFY(temp.isValid());
+        QDir root(temp.path());
+        QVERIFY(root.mkdir(QStringLiteral("thumbnails")));
+        const QString path = root.filePath(QStringLiteral("download_history.json"));
+        const QString evictedId = QUuid::createUuid().toString(QUuid::WithoutBraces);
+        const QString retainedId = QUuid::createUuid().toString(QUuid::WithoutBraces);
+        const QString legacyPrefix = root.filePath(QStringLiteral("thumbnails/") + evictedId + QLatin1Char('_'));
+        const QString duplicateJpg = legacyPrefix + QStringLiteral("video-title.jpg");
+        const QString convertedJpg = legacyPrefix + evictedId + QStringLiteral("_video-title.jpg");
+        const QString originalWebp = legacyPrefix + QStringLiteral("video-title.webp");
+        const QString ytDlpImage = legacyPrefix + QStringLiteral("video-title.image");
+        const QString retainedThumbnail = root.filePath(QStringLiteral("thumbnails/") + retainedId
+                                                        + QStringLiteral("_video-title.jpg"));
+        const QString retainedStaleVariant = root.filePath(QStringLiteral("thumbnails/") + retainedId
+                                                           + QStringLiteral("_video-title.webp"));
+        for (const QString &name : {duplicateJpg, convertedJpg, originalWebp, ytDlpImage,
+                                    retainedThumbnail, retainedStaleVariant}) {
+            QFile file(name);
+            QVERIFY(file.open(QIODevice::WriteOnly));
+        }
+
+        QList<HistoryItemData> items;
+        for (int i = 0; i < DownloadHistoryStorage::MAX_ITEMS; ++i) {
+            HistoryItemData item;
+            item.id = i == DownloadHistoryStorage::MAX_ITEMS - 1 ? evictedId : QString::number(i);
+            item.thumbnailPath = i == DownloadHistoryStorage::MAX_ITEMS - 1 ? duplicateJpg : QString();
+            if (i == 0) {
+                item.id = retainedId;
+                item.thumbnailPath = retainedThumbnail;
+            }
+            items.append(item);
+        }
+        QVERIFY(DownloadHistoryStorage::saveHistoryToPath(path, items));
+
+        DownloadHistoryTab tab;
+        tab.setRenderingEnabled(false);
+        tab.loadHistory(path);
+        tab.addHistoryItem({QStringLiteral("new"), QStringLiteral("New item")});
+        QTRY_VERIFY(!QFile::exists(duplicateJpg));
+        QVERIFY(!QFile::exists(convertedJpg));
+        QVERIFY(!QFile::exists(originalWebp));
+        QVERIFY(!QFile::exists(ytDlpImage));
+        QVERIFY(QFile::exists(retainedThumbnail));
+        QVERIFY(QFile::exists(retainedStaleVariant));
+        QCOMPARE(DownloadHistoryStorage::loadHistoryFromPath(path).items.size(), DownloadHistoryStorage::MAX_ITEMS);
+    }
+
     void galleryPreviewUsesImageFromThisDownload()
     {
         QTemporaryDir temp;

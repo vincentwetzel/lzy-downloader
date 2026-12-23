@@ -71,6 +71,7 @@ void DownloadHistoryTab::beginLoad(const QString &path)
     m_historyFilePath = path;
     m_historyItems.clear();
     m_retiredPaths.clear();
+    m_retiredIds.clear();
     m_clearDuringLoad = false;
     m_list->refresh(m_renderingEnabled);
 }
@@ -103,12 +104,19 @@ void DownloadHistoryTab::loadHistoryAsync(const QString &path)
 void DownloadHistoryTab::finishLoad(LoadedHistory loaded)
 {
     m_retiredPaths.unite(loaded.trimmedPaths);
+    m_retiredIds.unite(loaded.trimmedIds);
     if (m_clearDuringLoad) {
-        for (const auto &item : loaded.items) m_retiredPaths.insert(item.thumbnailPath);
+        for (const auto &item : loaded.items) {
+            m_retiredPaths.insert(item.thumbnailPath);
+            m_retiredIds.insert(item.id);
+        }
     } else {
         m_historyItems.append(loaded.items);
-        while (m_historyItems.size() > DownloadHistoryStorage::MAX_ITEMS)
-            m_retiredPaths.insert(m_historyItems.takeLast().thumbnailPath);
+        while (m_historyItems.size() > DownloadHistoryStorage::MAX_ITEMS) {
+            const HistoryItemData evicted = m_historyItems.takeLast();
+            m_retiredPaths.insert(evicted.thumbnailPath);
+            m_retiredIds.insert(evicted.id);
+        }
     }
     m_list->refresh(m_renderingEnabled);
     m_checkInterruptedCopies = loaded.readable;
@@ -174,8 +182,10 @@ void DownloadHistoryTab::collectWriteResult()
 void DownloadHistoryTab::startWrite(bool writeJson)
 {
     m_dirty = false;
-    const auto retired = std::exchange(m_retiredPaths, {});
+    auto retired = std::exchange(m_retiredPaths, {});
+    const auto retiredIds = std::exchange(m_retiredIds, {});
     QSet<QString> retained;
+    QSet<QString> retainedIds;
     for (const QString &path : std::as_const(m_activeCachePaths)) retained.insert(path);
     const QString reconcile = std::exchange(m_checkInterruptedCopies, false) ? m_cacheSession : QString();
     m_writer = new QFutureWatcher<QSet<QString>>(this);
@@ -184,21 +194,28 @@ void DownloadHistoryTab::startWrite(bool writeJson)
         if (m_dirty) startWrite();
     });
     m_writer->setFuture(QtConcurrent::run([path = m_historyFilePath, items = m_historyItems, retained,
-                                          retired, reconcile, writeJson]() mutable {
-        if (writeJson && !DownloadHistoryStorage::saveHistoryToPath(path, items)) return retired;
+                                          retired, retiredIds, retainedIds, reconcile, writeJson]() mutable {
+        const QString cacheDirectory = QFileInfo(path).dir().filePath(QStringLiteral("thumbnails"));
+        retired.unite(DownloadHistoryStorage::legacyThumbnailPathsForIds(cacheDirectory, retiredIds));
+        if (writeJson && !DownloadHistoryStorage::saveHistoryToPath(path, items)) {
+            return retired;
+        }
         for (const HistoryItemData &item : items) {
             retained.insert(item.thumbnailPath);
+            retainedIds.insert(item.id);
         }
-        return DownloadHistoryStorage::pruneCache(QFileInfo(path).dir().filePath(QStringLiteral("thumbnails")),
-                                           retired, retained, reconcile);
+        return DownloadHistoryStorage::pruneCache(cacheDirectory, retired, retained, retiredIds, retainedIds, reconcile);
     }));
 }
 
 void DownloadHistoryTab::addHistoryItem(const HistoryItemData &data)
 {
     m_historyItems.prepend(data);
-    if (m_historyItems.size() > DownloadHistoryStorage::MAX_ITEMS)
-        m_retiredPaths.insert(m_historyItems.takeLast().thumbnailPath);
+    if (m_historyItems.size() > DownloadHistoryStorage::MAX_ITEMS) {
+        const HistoryItemData evicted = m_historyItems.takeLast();
+        m_retiredPaths.insert(evicted.thumbnailPath);
+        m_retiredIds.insert(evicted.id);
+    }
     m_list->refresh(m_renderingEnabled);
     saveHistoryAsync();
 }
@@ -206,7 +223,10 @@ void DownloadHistoryTab::addHistoryItem(const HistoryItemData &data)
 void DownloadHistoryTab::clearHistory()
 {
     m_clearDuringLoad = m_load != nullptr;
-    for (const auto &item : std::as_const(m_historyItems)) m_retiredPaths.insert(item.thumbnailPath);
+    for (const auto &item : std::as_const(m_historyItems)) {
+        m_retiredPaths.insert(item.thumbnailPath);
+        m_retiredIds.insert(item.id);
+    }
     m_historyItems.clear();
     m_list->refresh(m_renderingEnabled);
     saveHistoryAsync();

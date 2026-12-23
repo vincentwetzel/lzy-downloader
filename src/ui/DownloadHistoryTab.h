@@ -25,6 +25,7 @@ struct HistoryItemData {
 struct LoadedHistory {
     QList<HistoryItemData> items;
     QSet<QString> trimmedPaths;
+    QSet<QString> trimmedIds;
     bool readable = false;
     bool trimmed = false;
 };
@@ -63,6 +64,7 @@ private:
     const QString m_cacheSession;
     QMultiHash<QString, QString> m_activeCachePaths;
     QSet<QString> m_retiredPaths;
+    QSet<QString> m_retiredIds;
     bool m_renderingEnabled = true;
     bool m_clearDuringLoad = false;
     bool m_dirty = false;
