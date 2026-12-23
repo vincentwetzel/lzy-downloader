@@ -9,6 +9,9 @@ Older historical changelogs (pre-v1.1.25) can be found in [docs/CHANGELOG_ARCHIV
 
 ## Unreleased
 
+- **GitHub Actions:** Update the Windows MSVC setup, Linux cache, and release
+  artifact actions to Node.js 24-compatible versions.
+
 ## [1.2.71] - 2026-12-23
 
 - **Startup update checks:** Run updater network requests on a dedicated thread

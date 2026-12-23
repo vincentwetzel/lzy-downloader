@@ -23,7 +23,9 @@ jobs:
           submodules: recursive
 
       - name: Set up MSVC
-        uses: ilammy/msvc-dev-cmd@v1
+        uses: TheMrMilchmann/setup-msvc-dev@v4
+        with:
+          arch: x64
 
       - name: Set up Python
         uses: actions/setup-python@v6

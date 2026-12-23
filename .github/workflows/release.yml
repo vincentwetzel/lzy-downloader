@@ -52,7 +52,9 @@ jobs:
 
       - name: Set up MSVC (Windows)
         if: matrix.platform == 'windows'
-        uses: ilammy/msvc-dev-cmd@v1
+        uses: TheMrMilchmann/setup-msvc-dev@v4
+        with:
+          arch: x64
 
       - name: Install NSIS (Windows)
         if: matrix.platform == 'windows'
@@ -81,7 +83,7 @@ jobs:
 
       - name: Cache compiler outputs (Linux)
         if: matrix.platform == 'linux'
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: .cache/ccache
           key: ccache-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('CMakeLists.txt', 'vcpkg.json') }}
@@ -131,7 +133,7 @@ jobs:
             --output "SHA256SUMS-${{ matrix.platform }}-${{ matrix.architecture || 'x86_64' }}.txt"
 
       - name: Upload Build Artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: release-assets-${{ matrix.platform }}-${{ matrix.architecture || 'x86_64' }}
           if-no-files-found: error
@@ -167,7 +169,7 @@ jobs:
           echo "app=$base_version" >> "$GITHUB_OUTPUT"
 
       - name: Download Build Artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v7
         with:
           pattern: release-assets-*
           merge-multiple: true
