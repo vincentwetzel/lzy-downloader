@@ -23,9 +23,6 @@
 #include <QCoreApplication>
 #include <QMetaObject>
 #include <QPointer>
-#include <QResizeEvent>
-#include <QScrollBar>
-#include <QShowEvent>
 #include <QTimer>
 #include <QThread>
 #include <QRunnable>
@@ -78,7 +75,8 @@ public:
         setProperty("historyId", data.id);
         setFrameShape(QFrame::StyledPanel);
         setFrameShadow(QFrame::Raised);
-        setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+        // Let wrapped labels determine the row height at the viewport width.
+        setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
         QHBoxLayout *mainLayout = new QHBoxLayout(this);
         // Thumbnail
         QLabel *thumbnailLabel = new QLabel(this);
@@ -241,11 +239,14 @@ DownloadHistoryTab::DownloadHistoryTab(QWidget *parent) : QWidget(parent) {
     mainLayout->addLayout(controlsLayout);
     
     m_scrollArea = new QScrollArea(this);
-    m_scrollArea->setWidgetResizable(false);
+    m_scrollArea->setWidgetResizable(true);
     m_scrollArea->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     m_scrollArea->setFrameShape(QFrame::NoFrame);
     m_scrollWidget = new QWidget(m_scrollArea);
+    // Keep the document within the viewport even when a row has a wide size hint.
+    m_scrollWidget->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
     m_listLayout = new QVBoxLayout(m_scrollWidget);
+    m_listLayout->setSizeConstraint(QLayout::SetNoConstraint);
     m_listLayout->setAlignment(Qt::AlignTop);
     m_listLayout->setSpacing(8);
     
@@ -306,12 +307,7 @@ void DownloadHistoryTab::setRenderingEnabled(bool enabled)
         m_historyRenderIndex = 0;
         m_historyRenderTarget = 0;
         m_historyRenderedCount = 0;
-        m_historyRenderScheduled = false;
         m_scrollArea->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
-        m_scrollArea->setMinimumHeight(0);
-        m_scrollArea->setMaximumHeight(QWIDGETSIZE_MAX);
-        m_scrollWidget->setMinimumHeight(0);
-        m_scrollWidget->setMaximumHeight(QWIDGETSIZE_MAX);
         QLayoutItem *item;
         while ((item = m_listLayout->takeAt(0)) != nullptr) {
             if (item->widget()) {
@@ -319,13 +315,11 @@ void DownloadHistoryTab::setRenderingEnabled(bool enabled)
             }
             delete item;
         }
-        updateHistoryContentHeight();
     }
 }
 void DownloadHistoryTab::rebuildHistoryRows()
 {
     ++m_historyRenderGeneration;
-    m_historyRenderScheduled = false;
     if (!m_renderingEnabled) {
         return;
     }
@@ -341,19 +335,13 @@ void DownloadHistoryTab::rebuildHistoryRows()
     m_historyRenderIndex = 0;
     m_historyRenderedCount = 0;
     m_historyRenderTarget = m_historyRenderItems.size();
-    m_scrollArea->setMinimumHeight(0);
-    m_scrollArea->setMaximumHeight(QWIDGETSIZE_MAX);
-    m_scrollWidget->setMinimumHeight(0);
-    m_scrollWidget->setMaximumHeight(QWIDGETSIZE_MAX);
     // Reserve the scrollbar width before rows are measured so wrapped titles
     // do not all reflow when the growing history first becomes scrollable.
     m_scrollArea->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOn);
     if (m_historyRenderTarget > 0) {
-        m_historyRenderScheduled = true;
         appendHistoryRows(m_historyRenderGeneration);
     } else {
         m_scrollArea->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
-        updateHistoryContentHeight();
     }
 }
 
@@ -371,55 +359,12 @@ void DownloadHistoryTab::appendHistoryRows(int generation)
         m_listLayout->insertWidget(m_historyRenderedCount, itemWidget);
         ++m_historyRenderedCount;
     }
-    updateHistoryContentHeight();
     if (m_historyRenderIndex < m_historyRenderTarget) {
         QTimer::singleShot(HISTORY_RENDER_INTERVAL_MS, this,
                            [this, generation]() { appendHistoryRows(generation); });
     } else {
-        m_historyRenderScheduled = false;
         m_historyRenderItems.clear();
-        updateHistoryContentHeight();
-        QTimer::singleShot(0, this, [this, generation]() {
-            if (generation == m_historyRenderGeneration
-                && m_scrollArea->verticalScrollBar()->maximum() == 0) {
-                m_scrollArea->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
-            }
-        });
-    }
-}
-
-void DownloadHistoryTab::updateHistoryContentHeight()
-{
-    const int contentWidth = qMax(0, m_scrollArea->viewport()->width());
-    m_scrollWidget->resize(contentWidth, m_scrollWidget->height());
-    m_listLayout->activate();
-    const auto margins = m_listLayout->contentsMargins();
-    int contentHeight = margins.top() + margins.bottom();
-    int rowCount = 0;
-    for (int index = 0; index < m_listLayout->count(); ++index) {
-        QWidget *row = m_listLayout->itemAt(index)->widget();
-        if (row) {
-            contentHeight += row->sizeHint().height();
-            ++rowCount;
-        }
-    }
-    contentHeight += qMax(0, rowCount - 1) * qMax(0, m_listLayout->spacing());
-    m_scrollWidget->resize(contentWidth, qMax(0, contentHeight));
-}
-
-void DownloadHistoryTab::resizeEvent(QResizeEvent *event)
-{
-    QWidget::resizeEvent(event);
-    if (!m_historyRenderScheduled) {
-        updateHistoryContentHeight();
-    }
-}
-
-void DownloadHistoryTab::showEvent(QShowEvent *event)
-{
-    QWidget::showEvent(event);
-    if (!m_historyRenderScheduled) {
-        updateHistoryContentHeight();
+        m_scrollArea->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
     }
 }
 
@@ -494,11 +439,6 @@ void DownloadHistoryTab::addHistoryItem(const HistoryItemData &data) {
         delete item;
         m_historyRenderedCount = qMax(0, m_historyRenderedCount - 1);
     }
-    if (m_renderingEnabled) {
-        if (!m_historyRenderScheduled) {
-            updateHistoryContentHeight();
-        }
-    }
 }
 
 void DownloadHistoryTab::clearHistory() {
@@ -507,7 +447,6 @@ void DownloadHistoryTab::clearHistory() {
     m_historyRenderIndex = 0;
     m_historyRenderTarget = 0;
     m_historyRenderedCount = 0;
-    m_historyRenderScheduled = false;
     m_historyItems.clear();
     m_scrollArea->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
     saveHistoryAsync();
@@ -521,5 +460,4 @@ void DownloadHistoryTab::clearHistory() {
         delete item;
     }
     m_scrollWidget->setUpdatesEnabled(true);
-    updateHistoryContentHeight();
 }

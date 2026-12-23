@@ -145,14 +145,18 @@ only the sections relevant to the change.
   a compact, palette-aware video, audio, or gallery type icon beside its title.
 - Dialog-style popups, including message boxes and file dialogs, expose close
   and modal behavior without a minimize button.
-- Download History rows display cached thumbnails when available. A thumbnail
-  copied after the row is created updates that row and the persisted history
+- Download History keeps up to 500 completed entries, newest additions first.
+  Adding an entry at capacity removes the oldest entry from the history cache.
+  Rows display cached thumbnails when available. A thumbnail copied after the
+  row is created updates that row and the persisted history
   record asynchronously; while a local copy is pending, retain the existing
   usable thumbnail URL/path instead of storing a transient download-temp path.
   Image decoding and cache copies never block the GUI thread. Render all
   history rows in small timed batches so large histories do not monopolize the
-  GUI event loop. Keep the scroll range aligned with the rendered rows and
-  do not reset the scroll position when batched rendering finishes. Bound
+  GUI event loop. Size rows to the viewport width and wrapped text. When the
+  list overflows, end the scroll range at the last rendered row plus the normal
+  layout margin. Recalculate the range after resizing or history changes and
+  preserve the scroll position when batched rendering finishes. Bound
   thumbnail decoding to a small worker pool.
 - Every row has one detailed `ProgressLabelBar` for the active transfer or
   processing stage. Use default palette styling for queued/indeterminate,

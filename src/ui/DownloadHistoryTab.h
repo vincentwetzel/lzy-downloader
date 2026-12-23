@@ -8,8 +8,6 @@
 
 class QVBoxLayout;
 class QScrollArea;
-class QResizeEvent;
-class QShowEvent;
 
 struct HistoryItemData {
     QString id;
@@ -43,7 +41,6 @@ private:
     void startHistorySave(const QString &path, const QList<HistoryItemData> &items);
     void rebuildHistoryRows();
     void appendHistoryRows(int generation);
-    void updateHistoryContentHeight();
 
     QScrollArea *m_scrollArea;
     QWidget *m_scrollWidget;
@@ -57,14 +54,9 @@ private:
     int m_historyRenderedCount = 0;
     int m_historyRenderGeneration = 0;
     bool m_renderingEnabled = true;
-    bool m_historyRenderScheduled = false;
     QThreadPool m_thumbnailPool;
     QFutureWatcher<void> *m_historySaveWatcher = nullptr;
     bool m_hasPendingHistorySave = false;
     QString m_pendingHistoryPath;
     QList<HistoryItemData> m_pendingHistoryItems;
-
-protected:
-    void resizeEvent(QResizeEvent *event) override;
-    void showEvent(QShowEvent *event) override;
 };

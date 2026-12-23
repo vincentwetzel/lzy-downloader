@@ -9,9 +9,11 @@ Older historical changelogs (pre-v1.1.25) can be found in [docs/CHANGELOG_ARCHIV
 
 ## Unreleased
 
+- **Download History scrolling:** Remove excess scroll space after the last
+  entry by sizing rows to the viewport and wrapped text. Keep the scroll range
+  correct after window resizing or history updates.
 - **Download History responsiveness:** Render all entries in small timed
-  batches, keep the scroll range aligned with row content, and decode
-  thumbnails through a small low-priority worker pool.
+  batches and decode thumbnails through a small low-priority worker pool.
 - **Download History thumbnails:** Wait for local downloads and conversions
   before temp cleanup; keep a remote reference for non-interactive history that
   cannot copy the transient thumbnail.

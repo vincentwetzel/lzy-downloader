@@ -82,7 +82,7 @@ paths/headless Qt. Main focused files are:
 | Concern | Test |
 |---|---|
 | Manager/probe/gallery/playlist | `TestDownloadManager.cpp`, `TestPlaylistRetry.cpp`, `FakeYtDlp.cpp`, `TestGalleryDlArgsBuilder.cpp`, `TestPlaylistExpansionParser.cpp` |
-| UI/startup responsiveness and history thumbnails | `TestUIWidgets.cpp`, `TestDownloadHistoryThumbnails.cpp`, `TestCoordinatorWindowActivation.cpp`, `TestStartupWorker.cpp` |
+| UI/startup responsiveness, history thumbnails and scroll bounds | `TestUIWidgets.cpp`, `TestDownloadHistoryThumbnails.cpp`, `TestCoordinatorWindowActivation.cpp`, `TestStartupWorker.cpp` |
 | Audio artwork normalization and edge-region regression coverage (JPEG fixture) | `TestArtworkNormalizer.cpp` |
 | Queue/archive/temp/replacement | `TestDownloadQueueManager.cpp`, `TestDownloadQueueState.cpp`, `TestDownloadTempCleanup.cpp`, `TestFileReplacement.cpp` |
 | Cross-process worker admission and writable-state fallback | `TestGlobalDownloadLimiter.cpp` |

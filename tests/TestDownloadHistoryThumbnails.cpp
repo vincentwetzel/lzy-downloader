@@ -13,8 +13,11 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QLabel>
+#include <QLayout>
 #include <QMetaObject>
 #include <QNetworkProxy>
+#include <QScrollArea>
+#include <QScrollBar>
 #include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QTcpServer>
@@ -145,6 +148,62 @@ private slots:
         QTRY_VERIFY_WITH_TIMEOUT(requestCount > 0, 3000);
         QTRY_VERIFY_WITH_TIMEOUT(!thumbnailLabel->pixmap(Qt::ReturnByValue).isNull(), 5000);
         QCOMPARE(thumbnailLabel->pixmap(Qt::ReturnByValue).size(), QSize(102, 68));
+    }
+
+    void historyScrollEndsAtLastRow()
+    {
+        const QString historyPath = QDir(getTempDir()).filePath(QStringLiteral("history.json"));
+        QJsonArray items;
+        for (int i = 0; i < 24; ++i) {
+            QJsonObject item;
+            item.insert(QStringLiteral("id"), QString::number(i));
+            item.insert(QStringLiteral("title"),
+                        QStringLiteral("A lengthy download title with several words ").repeated(i % 3 + 1));
+            item.insert(QStringLiteral("url"), QStringLiteral("https://example.test/media/%1").arg(i));
+            items.append(item);
+        }
+        QFile historyFile(historyPath);
+        QVERIFY(historyFile.open(QIODevice::WriteOnly));
+        QVERIFY(historyFile.write(QJsonDocument(items).toJson()) > 0);
+        historyFile.close();
+
+        DownloadHistoryTab tab;
+        tab.resize(940, 980);
+        tab.show();
+        tab.loadHistoryAsync(historyPath);
+
+        auto *scrollArea = tab.findChild<QScrollArea *>();
+        QVERIFY(scrollArea);
+        auto *layout = scrollArea->widget()->layout();
+        QVERIFY(layout);
+        auto *scrollBar = scrollArea->verticalScrollBar();
+        QTRY_COMPARE(layout->count(), items.size());
+        QWidget *lastRow = layout->itemAt(layout->count() - 1)->widget();
+        QVERIFY(lastRow);
+        for (const int width : {940, 560, 1100}) {
+            tab.resize(width, 980);
+            QTRY_VERIFY(scrollBar->maximum() > 0);
+            QTRY_COMPARE(scrollArea->widget()->width(), scrollArea->viewport()->width());
+            QTRY_COMPARE(scrollArea->widget()->height() - lastRow->geometry().bottom() - 1,
+                         layout->contentsMargins().bottom());
+            scrollBar->setValue(scrollBar->maximum());
+            QCOMPARE(scrollArea->viewport()->height() - lastRow->mapTo(scrollArea->viewport(), QPoint(0, lastRow->height())).y(),
+                     layout->contentsMargins().bottom());
+        }
+
+        const int previousMaximum = scrollBar->maximum();
+        tab.addHistoryItem(HistoryItemData{QStringLiteral("new-item"), QStringLiteral("New item")});
+        QTRY_COMPARE(layout->count(), items.size() + 1);
+        QTRY_VERIFY(scrollBar->maximum() > previousMaximum);
+        QTRY_COMPARE(scrollArea->widget()->height() - lastRow->geometry().bottom() - 1,
+                     layout->contentsMargins().bottom());
+        tab.clearHistory();
+        QTRY_COMPARE(scrollBar->maximum(), 0);
+        QTRY_COMPARE(scrollArea->widget()->width(), scrollArea->viewport()->width());
+        tab.addHistoryItem(HistoryItemData{QStringLiteral("only-item"), QStringLiteral("Only item")});
+        QTRY_COMPARE(layout->count(), 1);
+        QCoreApplication::processEvents();
+        QCOMPARE(scrollBar->maximum(), 0);
     }
 };
 

@@ -303,10 +303,10 @@ and `~/Library/Application Support/LzyDownloader` on macOS. GUI and
 file, so folders, binary paths, templates, cookies, codecs, and related
 choices stay in sync. The app uses a Qt-native `QSettings` INI layout.
 The archive database (`download_archive.db`) tracks duplicate-safe completed
-media, while the Download History tab keeps its display cache in
-`download_history.json`. Routine queue-backup and history-cache writes are
-atomic and coalesced in the background; orderly shutdown waits for the final
-queue snapshot before exit.
+media, while the Download History tab keeps the latest 500 entries in the
+ordered `download_history.json` file, most recently added first. Routine
+queue-backup and history-cache writes are atomic and coalesced in the background.
+Orderly shutdown waits for the final queue snapshot before exit.
 
 - **Output folder** — Where completed downloads are saved
 - **Temporary folder** — Where downloads are cached during progress
