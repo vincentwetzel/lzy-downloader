@@ -90,6 +90,8 @@ not automatically use an image merely because it exists in the repository.
    - Required for building the application. Release CI installs the pinned
      prebuilt Qt 6.12.1 desktop SDK with `jurplel/install-qt-action`, using
      `win64_msvc2022_64` on Windows, `linux_gcc_64` on Linux, and `clang_64` on macOS.
+     CI pins the merged `aqtinstall` fix for Qt 6.11+'s flattened Windows
+     repository layout until that fix is available in a PyPI release.
    - Qt setup runs before Python dependency setup because the Qt action manages
      its own interpreter internally. The workflow restores Python 3.11 and
      installs `yt-dlp` and `gallery-dl` with `python -m pip` afterward.

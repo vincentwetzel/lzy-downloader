@@ -36,6 +36,9 @@ jobs:
           version: '6.12.1'
           arch: win64_msvc2022_64
           cache: true
+          # Qt 6.11+ uses a flattened Windows repository layout; pin the
+          # merged aqtinstall fix until a PyPI release includes it.
+          aqtsource: 'git+https://github.com/miurahr/aqtinstall.git@f383b3c7d9658e881bd8ce8810057393bd934ee1'
 
       - name: Install External Dependencies
         shell: powershell
