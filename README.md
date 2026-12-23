@@ -400,10 +400,12 @@ Building from source requires CMake, Qt 6, Ninja, and a C++20 compiler.
 
 ### Does it require yt-dlp and FFmpeg?
 
-Yes. The application uses external `yt-dlp`, `gallery-dl`, `ffmpeg`, and
-`ffprobe` executables. Optional `aria2c` and `deno` integrations are supported.
-The External Binaries page can discover, configure, install, and update these
-tools without bundling them into the repository.
+Yes. Video/audio downloads need `yt-dlp`, FFmpeg, FFprobe, and Deno. Gallery
+downloads need `gallery-dl`, FFmpeg, and FFprobe. `gallery-dl` is only needed
+if you download image galleries; `aria2c` is an optional transfer accelerator.
+The External Tools page can discover, configure, install, and update these
+tools, and Supported Sites points out missing gallery tools before you start a
+gallery download.
 
 ## Architecture
 

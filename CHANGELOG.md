@@ -9,6 +9,8 @@ Older historical changelogs (pre-v1.1.25) can be found in [docs/CHANGELOG_ARCHIV
 
 ## Unreleased
 
+- **Supported Sites guidance:** Explain Gallery tool requirements, identify
+  missing tools, and provide a direct path to External Tools setup.
 - **Download type auto-pivot:** Retry eligible video/audio failures with
   `gallery-dl` when yt-dlp reports no video and bundled extractor data matches
   the URL; retry gallery extractor failures once with yt-dlp. Preserve the job

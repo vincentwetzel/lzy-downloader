@@ -106,7 +106,9 @@ void StartTab::setupUI() {
 
     if (QPushButton *supportedSitesBtn = findChild<QPushButton*>(QStringLiteral("supportedSitesBtn"))) {
         connect(supportedSitesBtn, &QPushButton::clicked, this, [this]() {
-            SupportedSitesDialog dialog(this);
+            SupportedSitesDialog dialog(m_configManager, this);
+            connect(&dialog, &SupportedSitesDialog::navigateToExternalTools,
+                    this, &StartTab::navigateToExternalBinaries);
             dialog.exec();
         });
     }

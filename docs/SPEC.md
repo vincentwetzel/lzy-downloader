@@ -124,6 +124,8 @@ remains authoritative for the detailed behavior.
   handling, concurrency, a shared live rate limit, duplicate override, and
   runtime format selection through Advanced Settings. `playlist_logic=Ask`
   supports all, selected one-based ranges, first item, or cancel.
+- Supported Sites explains that Image Gallery downloads require `gallery-dl`,
+  FFmpeg, and FFprobe, lists missing tools, and links directly to External Tools.
 - The Start tab shows the browser-cookie setup warning only when no browser is
   selected. Its initial visibility reflects the saved setting before the first
   UI refresh, so configured users do not see a transient warning at startup.
@@ -216,9 +218,11 @@ remains authoritative for the detailed behavior.
   metadata, and `live_status` while replacing placeholders.
 - Resolve binaries through the shared resolver: explicit overrides, selected
   app-managed/system preference, app/user paths, `PATH`, and package candidates.
-  Required tools are `yt-dlp`, `ffmpeg`, `ffprobe`, and `deno`; `gallery-dl`
-  and `aria2c` are optional. Invalid/missing tools produce actionable terminal
-  errors, not a stuck download.
+  Video/audio downloads require `yt-dlp`, `ffmpeg`, `ffprobe`, and `deno`;
+  gallery downloads require `gallery-dl`, `ffmpeg`, and `ffprobe`. `gallery-dl`
+  is optional for users who do not download galleries, and `aria2c` is an
+  optional transfer accelerator. Invalid/missing tools produce actionable
+  terminal errors, not a stuck download.
 - Build arguments from settings for formats/codecs, templates, subtitles,
   chapters, SponsorBlock, sections, metadata/thumbnails, cookies, rate limits,
   JS runtime, and archive behavior. Use logical binary names; only resolver

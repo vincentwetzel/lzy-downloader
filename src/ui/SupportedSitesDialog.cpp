@@ -1,4 +1,6 @@
 #include "SupportedSitesDialog.h"
+#include "core/ConfigManager.h"
+#include "core/ProcessUtils.h"
 #include <QHeaderView>
 #include <QFile>
 #include <QJsonDocument>
@@ -7,9 +9,11 @@
 #include <QCoreApplication>
 #include <QLabel>
 #include <QDir>
+#include <QHBoxLayout>
+#include <QPushButton>
 
-SupportedSitesDialog::SupportedSitesDialog(QWidget* parent)
-    : QDialog(parent) {
+SupportedSitesDialog::SupportedSitesDialog(ConfigManager *configManager, QWidget* parent)
+    : QDialog(parent), m_configManager(configManager) {
     setWindowTitle(tr("Supported Sites"));
     resize(600, 700);
 
@@ -17,6 +21,33 @@ SupportedSitesDialog::SupportedSitesDialog(QWidget* parent)
 
     auto* descLabel = new QLabel(tr("Search for a domain to see what type of media can be downloaded:"), this);
     layout->addWidget(descLabel);
+
+    auto *galleryHelpLayout = new QHBoxLayout();
+    auto *galleryHelpLabel = new QLabel(this);
+    galleryHelpLabel->setWordWrap(true);
+    galleryHelpLabel->setTextFormat(Qt::RichText);
+    const QStringList missingTools = missingGalleryTools();
+    if (missingTools.isEmpty()) {
+        galleryHelpLabel->setText(tr("<b>Image Gallery sites:</b> Select Gallery to download images. "
+                                     "Gallery downloads use gallery-dl, FFmpeg, and FFprobe."));
+    } else {
+        galleryHelpLabel->setText(tr("<b>Image Gallery sites:</b> These downloads need gallery-dl, FFmpeg, "
+                                     "and FFprobe. Missing on this computer: <b>%1</b>. "
+                                     "Set them up before starting a gallery download.")
+                                      .arg(missingTools.join(QStringLiteral(", ")).toHtmlEscaped()));
+    }
+    galleryHelpLayout->addWidget(galleryHelpLabel, 1);
+    auto *toolsButton = new QPushButton(
+        missingTools.isEmpty() ? tr("Manage Tools") : tr("Set Up Missing Tools"), this);
+    toolsButton->setObjectName(QStringLiteral("supportedSitesToolsButton"));
+    toolsButton->setAccessibleName(tr("Open External Tools to set up gallery download requirements"));
+    toolsButton->setToolTip(tr("Open Advanced Settings → External Tools, where you can install or configure the required tools."));
+    connect(toolsButton, &QPushButton::clicked, this, [this]() {
+        emit navigateToExternalTools();
+        accept();
+    });
+    galleryHelpLayout->addWidget(toolsButton);
+    layout->addLayout(galleryHelpLayout);
 
     m_searchBox = new QLineEdit(this);
     m_searchBox->setPlaceholderText(tr("Search domains (e.g. youtube.com, deviantart)..."));
@@ -37,6 +68,23 @@ SupportedSitesDialog::SupportedSitesDialog(QWidget* parent)
 
     loadExtractors();
     populateTable();
+}
+
+QStringList SupportedSitesDialog::missingGalleryTools() const {
+    QStringList missing;
+    if (!m_configManager) {
+        return missing;
+    }
+    const QStringList required = {QStringLiteral("gallery-dl"), QStringLiteral("ffmpeg"),
+                                  QStringLiteral("ffprobe")};
+    for (const QString &name : required) {
+        const auto binary = ProcessUtils::findBinary(name, m_configManager);
+        if (binary.source == QStringLiteral("Not Found")
+            || binary.source == QStringLiteral("Invalid Custom")) {
+            missing << name;
+        }
+    }
+    return missing;
 }
 
 void SupportedSitesDialog::loadExtractors() {
