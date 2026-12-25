@@ -22,11 +22,11 @@ void TestDownloadManager::testWorkerFailurePivotsDownloadType()
     manager.m_activeItems.insert(videoItem.id, videoItem);
     manager.m_activeWorkers.insert(videoItem.id, new QObject(&manager));
     manager.m_activeDownloadsCount = 1;
-    manager.onWorkerFinished(videoItem.id, false, QStringLiteral("There is no video in this post"),
-                             QString(), QString(), QVariantMap());
+    manager.callOnWorkerFinished(videoItem.id, false, QStringLiteral("There is no video in this post"),
+                                 QString(), QString(), QVariantMap());
 
-    QCOMPARE(manager.m_queueManager->m_downloadQueue.size(), 1);
-    const DownloadItem galleryItem = manager.m_queueManager->m_downloadQueue.head();
+    QCOMPARE(manager.m_queueManager->queuedDownloadsCount(), 1);
+    const DownloadItem galleryItem = manager.m_queueManager->takeNextQueuedDownload();
     QCOMPARE(galleryItem.id, videoItem.id);
     QCOMPARE(galleryItem.options.value(QStringLiteral("type")).toString(), QStringLiteral("gallery"));
     QVERIFY(galleryItem.options.value(QStringLiteral("has_pivoted")).toBool());
@@ -35,7 +35,6 @@ void TestDownloadManager::testWorkerFailurePivotsDownloadType()
     QCOMPARE(progressSpy.constLast().at(1).toMap().value(QStringLiteral("status")).toString(),
              QStringLiteral("Pivoting to Gallery Download..."));
 
-    manager.m_queueManager->m_downloadQueue.clear();
     DownloadItem galleryItemInput;
     galleryItemInput.id = QStringLiteral("gallery-to-video");
     galleryItemInput.url = url;
@@ -43,11 +42,11 @@ void TestDownloadManager::testWorkerFailurePivotsDownloadType()
     manager.m_activeItems.insert(galleryItemInput.id, galleryItemInput);
     manager.m_activeWorkers.insert(galleryItemInput.id, new QObject(&manager));
     manager.m_activeDownloadsCount = 1;
-    manager.onGalleryDlWorkerFinished(galleryItemInput.id, false,
-                                      QStringLiteral("No suitable extractor"), QString(), QVariantMap());
+    manager.callOnGalleryDlWorkerFinished(galleryItemInput.id, false,
+                                          QStringLiteral("No suitable extractor"), QString(), QVariantMap());
 
-    QCOMPARE(manager.m_queueManager->m_downloadQueue.size(), 1);
-    const DownloadItem videoItemOutput = manager.m_queueManager->m_downloadQueue.head();
+    QCOMPARE(manager.m_queueManager->queuedDownloadsCount(), 1);
+    const DownloadItem videoItemOutput = manager.m_queueManager->takeNextQueuedDownload();
     QCOMPARE(videoItemOutput.id, galleryItemInput.id);
     QCOMPARE(videoItemOutput.options.value(QStringLiteral("type")).toString(), QStringLiteral("video"));
     QVERIFY(videoItemOutput.options.value(QStringLiteral("has_pivoted")).toBool());
@@ -55,7 +54,6 @@ void TestDownloadManager::testWorkerFailurePivotsDownloadType()
     QCOMPARE(progressSpy.constLast().at(1).toMap().value(QStringLiteral("status")).toString(),
              QStringLiteral("Pivoting to Video Download..."));
 
-    manager.m_queueManager->m_downloadQueue.clear();
     DownloadItem noFormatsItem;
     noFormatsItem.id = QStringLiteral("no-formats-to-gallery");
     noFormatsItem.url = url;
@@ -63,13 +61,12 @@ void TestDownloadManager::testWorkerFailurePivotsDownloadType()
     manager.m_activeItems.insert(noFormatsItem.id, noFormatsItem);
     manager.m_activeWorkers.insert(noFormatsItem.id, new QObject(&manager));
     manager.m_activeDownloadsCount = 1;
-    manager.onWorkerFinished(noFormatsItem.id, false, QStringLiteral("No video formats found!"),
-                             QString(), QString(), QVariantMap());
-    QCOMPARE(manager.m_queueManager->m_downloadQueue.size(), 1);
-    QCOMPARE(manager.m_queueManager->m_downloadQueue.head().options.value(QStringLiteral("type")).toString(),
+    manager.callOnWorkerFinished(noFormatsItem.id, false, QStringLiteral("No video formats found!"),
+                                 QString(), QString(), QVariantMap());
+    QCOMPARE(manager.m_queueManager->queuedDownloadsCount(), 1);
+    QCOMPARE(manager.m_queueManager->takeNextQueuedDownload().options.value(QStringLiteral("type")).toString(),
              QStringLiteral("gallery"));
 
-    manager.m_queueManager->m_downloadQueue.clear();
     DownloadItem audioItem;
     audioItem.id = QStringLiteral("audio-to-gallery");
     audioItem.url = url;
@@ -77,11 +74,11 @@ void TestDownloadManager::testWorkerFailurePivotsDownloadType()
     manager.m_activeItems.insert(audioItem.id, audioItem);
     manager.m_activeWorkers.insert(audioItem.id, new QObject(&manager));
     manager.m_activeDownloadsCount = 1;
-    manager.onWorkerFinished(audioItem.id, false, QStringLiteral("UNSUPPORTED URL"),
-                             QString(), QString(), QVariantMap());
+    manager.callOnWorkerFinished(audioItem.id, false, QStringLiteral("UNSUPPORTED URL"),
+                                 QString(), QString(), QVariantMap());
 
-    QCOMPARE(manager.m_queueManager->m_downloadQueue.size(), 1);
-    const DownloadItem audioPivot = manager.m_queueManager->m_downloadQueue.head();
+    QCOMPARE(manager.m_queueManager->queuedDownloadsCount(), 1);
+    const DownloadItem audioPivot = manager.m_queueManager->takeNextQueuedDownload();
     QCOMPARE(audioPivot.id, audioItem.id);
     QCOMPARE(audioPivot.options.value(QStringLiteral("type")).toString(), QStringLiteral("gallery"));
     QVERIFY(audioPivot.options.value(QStringLiteral("has_pivoted")).toBool());
@@ -105,14 +102,14 @@ void TestDownloadManager::testWorkerFailurePivotIsLimitedToOneAttempt()
     manager.m_activeWorkers.insert(item.id, new QObject(&manager));
     manager.m_activeDownloadsCount = 1;
 
-    manager.onWorkerFinished(item.id, false, QStringLiteral("There is no video in this post"),
-                             QString(), QString(), QVariantMap());
+    manager.callOnWorkerFinished(item.id, false, QStringLiteral("There is no video in this post"),
+                                 QString(), QString(), QVariantMap());
 
-    QVERIFY(manager.m_queueManager->m_downloadQueue.isEmpty());
+    QCOMPARE(manager.m_queueManager->queuedDownloadsCount(), 0);
     QVERIFY(manager.m_activeItems.isEmpty());
-    QVERIFY(manager.m_queueManager->m_pausedItems.contains(item.id));
-    QVERIFY(manager.m_queueManager->m_pausedItems.value(item.id).options
-                .value(QStringLiteral("is_failed")).toBool());
+    QCOMPARE(manager.m_queueManager->pausedDownloadsCount(), 1);
+    QCOMPARE(manager.m_queueManager->getDuplicateStatus(item, {}),
+             DownloadQueueManager::DuplicatePaused);
     QCOMPARE(manager.m_errorDownloadsCount, 1);
     QCOMPARE(finishedSpy.size(), 1);
     QCOMPARE(finishedSpy.constFirst().at(1).toBool(), false);

@@ -3,6 +3,7 @@
 #include "core/ConfigManager.h"
 #include "core/DownloadTempCleanup.h"
 #include "core/ProcessUtils.h"
+#include "core/YtDlpDiagnostics.h"
 
 #include <QDebug>
 #include <QDir>
@@ -256,9 +257,26 @@ void YtDlpWorker::handleOutputLine(const QString &line) {
         // Parse specific WARNING: lines that should be surfaced as errors/guidance to the user
         if (normalizedLine.contains(QStringLiteral("YouTube account cookies are no longer valid"), Qt::CaseInsensitive)) {
             if (!m_errorEmitted) {
+                m_errorEmitted = true;
                 emit ytDlpErrorDetected(m_id, QStringLiteral("invalid_cookies"),
                     tr("Your browser cookies are no longer valid (they may have expired or been rotated by YouTube).\n\n"
                        "To fix this: Open your configured browser, log out of YouTube, log back in, and try your download again."), normalizedLine);
+            }
+        } else if (normalizedLine.contains(QStringLiteral("challenge solving failed"), Qt::CaseInsensitive)) {
+            const QString output = m_allOutputLines.lines().join(QLatin1Char('\n'));
+            const bool pipInstalledYtDlp = YtDlpDiagnostics::usesPipDistribution(output);
+            const bool ejsComponentsSkipped = YtDlpDiagnostics::ejsComponentsWereSkipped(output);
+
+            if (ejsComponentsSkipped && !m_errorEmitted) {
+                m_errorEmitted = true;
+                const QString solverAdvice = pipInstalledYtDlp
+                    ? tr("This yt-dlp is installed with pip. Use Advanced Settings > External Tools > yt-dlp > Update to install or refresh the matching default dependencies.")
+                    : tr("Update or reinstall yt-dlp through its current installation method. If that distribution does not provide the solver, yt-dlp supports fetching the official EJS components with --remote-components ejs:github.");
+                emit ytDlpErrorDetected(
+                    m_id,
+                    QStringLiteral("missing_ytdlp_ejs"),
+                    tr("yt-dlp could not use its YouTube JavaScript challenge solver; its EJS components were skipped or are unavailable. %1 Then retry. Browser-cookie access may still be working.").arg(solverAdvice),
+                    normalizedLine);
             }
         }
     }

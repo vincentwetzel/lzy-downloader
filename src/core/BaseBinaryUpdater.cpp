@@ -222,8 +222,13 @@ void BaseBinaryUpdater::fetchVersion() {
     connect(m_process, &QProcess::finished, this, &BaseBinaryUpdater::onVersionFetchFinished);
     connect(m_process, &QProcess::errorOccurred, this, [this](QProcess::ProcessError error) {
         if (error == QProcess::FailedToStart) {
+            const QString processError = m_process ? m_process->errorString() : QString();
+            qWarning() << "[BaseBinaryUpdater] Failed to start version probe for"
+                       << m_binaryName << "error:" << processError;
             emit versionFetched(QStringLiteral("Not Found"));
-            emit updateFinished(Updater::UpdateStatus::Error, tr("Failed to start %1 to check version.").arg(m_binaryName));
+            emit updateFinished(Updater::UpdateStatus::Error,
+                                tr("Failed to start %1 to check version: %2")
+                                    .arg(m_binaryName, processError));
             if (m_process) {
                 m_process->deleteLater();
                 m_process = nullptr;
@@ -273,17 +278,24 @@ void BaseBinaryUpdater::fetchVersion() {
 
 void BaseBinaryUpdater::onVersionFetchFinished(int exitCode, QProcess::ExitStatus exitStatus) {
     QProcess *process = qobject_cast<QProcess*>(sender());
+    const QByteArray standardOutput = process ? process->readAllStandardOutput() : QByteArray();
+    const QByteArray standardError = process ? process->readAllStandardError() : QByteArray();
 
     if (exitStatus == QProcess::CrashExit || exitCode != 0) {
         emit versionFetched(QStringLiteral("Error"));
-        qWarning() << "Failed to fetch" << m_binaryName << "version:" << (process ? process->readAllStandardError() : QByteArray());
-        emit updateFinished(Updater::UpdateStatus::Error, tr("Failed to determine local %1 version.").arg(m_binaryName));
+        qWarning() << "[BaseBinaryUpdater] Version probe failed for" << m_binaryName
+                   << "exit code:" << exitCode << "exit status:" << exitStatus
+                   << "stdout:" << QString::fromUtf8(standardOutput).left(2000)
+                   << "stderr:" << QString::fromUtf8(standardError).left(2000);
+        emit updateFinished(Updater::UpdateStatus::Error,
+                            tr("Failed to determine local %1 version (exit code %2).")
+                                .arg(m_binaryName).arg(exitCode));
         m_process = nullptr;
         return;
     }
 
     if (exitCode == 0 && process) {
-        QString versionOutput = QString::fromUtf8(process->readAllStandardOutput()).trimmed();
+        QString versionOutput = QString::fromUtf8(standardOutput).trimmed();
         if (m_versionParser) {
             m_currentLocalVersion = m_versionParser(versionOutput);
         } else {

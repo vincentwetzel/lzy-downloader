@@ -129,6 +129,17 @@ remains authoritative for the detailed behavior.
 - The Start tab shows the browser-cookie setup warning only when no browser is
   selected. Its initial visibility reflects the saved setting before the first
   UI refresh, so configured users do not see a transient warning at startup.
+- Browser-cookie setup confirms that yt-dlp extracted cookies from the selected
+  browser. A later sample-site extraction failure does not reject valid cookie
+  access. Cookie error dialogs keep detailed diagnostics in the application log
+  instead of expanding beyond the available screen. External-tool output
+  windows fit within the current screen's available geometry and keep long
+  output in a scrollable view. When yt-dlp reports a failed challenge
+  together with skipped or unavailable remote EJS solver components, show a
+  concise solver notice for any install source. Pip-specific advice is selected
+  only when yt-dlp's version output identifies pip; otherwise direct users to
+  the current install method. Do not infer cookie failure from a JavaScript
+  challenge failure.
 - Build Sorting Rules and Advanced Settings on first selection. Load Download
   History data asynchronously at startup. Opening the tab renders the visible
   rows.
@@ -218,6 +229,16 @@ remains authoritative for the detailed behavior.
   metadata, and `live_status` while replacing placeholders.
 - Resolve binaries through the shared resolver: explicit overrides, selected
   app-managed/system preference, app/user paths, `PATH`, and package candidates.
+  App-managed binary installers stage downloaded files, run a version check,
+  and replace the active executable only after validation succeeds. Automatic
+  updates of app-managed tools use these installers; package managers retain
+  ownership of package-managed updates.
+  Pip-installed yt-dlp updates request the `default` extra so `yt-dlp-ejs` is
+  updated with yt-dlp. Use the resolved script's interpreter when its launcher
+  or adjacent environment identifies one; otherwise the updater falls back to
+  Python on `PATH`, which may select another environment on multi-Python
+  systems. Failed YouTube JavaScript challenge checks identify skipped or
+  unavailable remote EJS components separately from cookie access.
   Video/audio downloads require `yt-dlp`, `ffmpeg`, `ffprobe`, and `deno`;
   gallery downloads require `gallery-dl`, `ffmpeg`, and `ffprobe`. `gallery-dl`
   is optional for users who do not download galleries, and `aria2c` is an

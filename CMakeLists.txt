@@ -305,6 +305,7 @@ add_library(LzyAppLib STATIC
     src/core/DownloadQueueState.cpp
     src/core/DownloadTempCleanup.cpp
     src/core/DiagnosticTail.h
+    src/core/YtDlpDiagnostics.h
     src/core/GalleryDlArgsBuilder.cpp
     src/core/GalleryDlWorker.cpp
     src/core/LocalApiServer.cpp

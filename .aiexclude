@@ -4,8 +4,14 @@
 /out/
 /out-*/
 CMakeFiles/
+CMakeScripts/
 CMakeCache.txt
 cmake_install.cmake
+install_manifest.txt
+compile_commands.json
+Makefile
+Testing/
+.msbuild-tmp/
 *.o
 *.obj
 *.a
@@ -26,7 +32,10 @@ AppDir/
 /.idea/
 /.vs/
 /.vscode/
+/.qwen/
+/.VSCodeCounter/
 *.user
+*.user.*
 *.suo
 *.sln
 *.vcxproj*
@@ -37,6 +46,7 @@ CMakeSettings.json
 /vcpkg_installed/
 /.vcpkg/
 /.vcpkg-scratch/
+/.codex_*
 /bin/
 venv/
 .venv/
@@ -45,6 +55,8 @@ __pycache__/
 /.pytest_cache/
 /.mypy_cache/
 *.egg-info/
+*.version
+/src/core/version.h
 
 # Runtime state, Databases, and Logs
 *.bak

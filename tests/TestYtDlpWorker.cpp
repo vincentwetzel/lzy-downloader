@@ -2,6 +2,7 @@
 #include "core/YtDlpWorker.h"
 #include "core/ConfigManager.h"
 #include "core/DiagnosticTail.h"
+#include "core/YtDlpDiagnostics.h"
 #include "core/YtDlpWorkerProcessHelpers.h"
 
 #include <QtTest/QtTest>
@@ -58,6 +59,7 @@ private slots:
 
     void testYtDlpProgressParsing();
     void testYtDlpErrorParsing();
+    void testCookieExtractionAndEjsDiagnosticsAcrossInstallTypes();
     void testAria2ProgressParsing();
     void testAria2AdvancedProgressParsing();
     void testAudioExtractionUsesAudioTransferStatusForCombinedSource();
@@ -162,6 +164,50 @@ void TestYtDlpWorker::testYtDlpErrorParsing() {
     for (const QList<QVariant> &arguments : cookieProgressSpy) {
         QVERIFY(!arguments.at(1).toMap().value(QStringLiteral("status")).toString().contains(QStringLiteral("Browser cookies")));
     }
+}
+
+void TestYtDlpWorker::testCookieExtractionAndEjsDiagnosticsAcrossInstallTypes() {
+    const QString firefoxOutput = QStringLiteral(
+        "[debug] yt-dlp version stable@2025.11.12 from yt-dlp/yt-dlp (pip)\n"
+        "[debug] Extracted 658 cookies from firefox\n"
+        "WARNING: Remote components challenge solver script (deno) was skipped.\n"
+        "WARNING: [youtube] challenge solving failed");
+    QVERIFY(YtDlpDiagnostics::browserCookiesWereExtracted(firefoxOutput, QStringLiteral("Firefox")));
+    QVERIFY(!YtDlpDiagnostics::browserCookiesWereExtracted(firefoxOutput, QStringLiteral("Chrome")));
+    QVERIFY(YtDlpDiagnostics::usesPipDistribution(firefoxOutput));
+    QVERIFY(YtDlpDiagnostics::ejsComponentsWereSkipped(firefoxOutput));
+    QVERIFY(YtDlpDiagnostics::challengeSolvingFailed(firefoxOutput));
+
+    const QString packageManagerOutput = QStringLiteral(
+        "[debug] yt-dlp version 2025.11.12 (Homebrew)\n"
+        "WARNING: EJS challenge solver remote component was not found.\n"
+        "WARNING: [youtube] challenge solving failed");
+    QVERIFY(!YtDlpDiagnostics::usesPipDistribution(packageManagerOutput));
+    QVERIFY(YtDlpDiagnostics::ejsComponentsWereSkipped(packageManagerOutput));
+
+    ConfigManager *config = getConfigManager();
+    TestableYtDlpWorker worker(QStringLiteral("ejsPipInstall"), {}, config, nullptr);
+    QSignalSpy errorSpy(&worker, &YtDlpWorker::ytDlpErrorDetected);
+    for (const QString &line : firefoxOutput.split(QLatin1Char('\n'))) {
+        worker.callHandleOutputLine(line);
+    }
+    QCOMPARE(errorSpy.count(), 1);
+    QCOMPARE(errorSpy.first().at(1).toString(), QStringLiteral("missing_ytdlp_ejs"));
+    QVERIFY(errorSpy.first().at(2).toString().contains(QStringLiteral("default dependencies")));
+
+    TestableYtDlpWorker packageWorker(QStringLiteral("ejsPackageInstall"), {}, config, nullptr);
+    QSignalSpy packageErrorSpy(&packageWorker, &YtDlpWorker::ytDlpErrorDetected);
+    for (const QString &line : packageManagerOutput.split(QLatin1Char('\n'))) {
+        packageWorker.callHandleOutputLine(line);
+    }
+    QCOMPARE(packageErrorSpy.count(), 1);
+    QCOMPARE(packageErrorSpy.first().at(1).toString(), QStringLiteral("missing_ytdlp_ejs"));
+    QVERIFY(packageErrorSpy.first().at(2).toString().contains(QStringLiteral("current installation method")));
+
+    TestableYtDlpWorker unrelatedWorker(QStringLiteral("unrelatedChallengeFailure"), {}, config, nullptr);
+    QSignalSpy unrelatedErrorSpy(&unrelatedWorker, &YtDlpWorker::ytDlpErrorDetected);
+    unrelatedWorker.callHandleOutputLine(QStringLiteral("WARNING: [youtube] challenge solving failed"));
+    QVERIFY(unrelatedErrorSpy.isEmpty());
 }
 
 void TestYtDlpWorker::testMetadataFormatSizeFallback() {

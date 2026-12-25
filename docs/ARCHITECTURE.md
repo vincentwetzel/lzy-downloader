@@ -100,6 +100,7 @@ The item lifecycle and its pause/stop/retry/finalization branches are mapped in
 | `DownloadManager.*`, `DownloadManagerPivot.cpp`, `DownloadManagerWorkers.cpp` | Scheduling, one-time extractor-checked worker pivots, shutdown/worker-thread lifecycle, terminal classification, power, video quality warnings |
 | `DownloadManagerPlaylist.cpp`, `PlaylistExpansionWorker.*`, `PlaylistExpansionParser.*` | Read-only probing, item selection, placeholders, thumbnails, playlist metadata, fallback |
 | `YtDlpArgsBuilder.*` | Settings/options to yt-dlp/aria2c arguments and replay-safe live classification |
+| `YtDlpDiagnostics.h` | Shared cookie-extraction, EJS challenge-component, and pip-source log classification |
 | `GalleryDlArgsBuilder.*` | Settings/options to gallery-dl arguments, including the shared local rate-limit proxy |
 | `src/utils/UrlUtils.*` | Generic extraction of HTTP(S) targets from plain text and Markdown links |
 | `ArtworkNormalizer.*` | Worker-thread detection, complete-edge sampling, and atomic codec-buffer rewriting that removes high-confidence borders around square audio artwork |

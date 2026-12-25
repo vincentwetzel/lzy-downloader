@@ -48,6 +48,28 @@ public:
             Q_ARG(QString, id), Q_ARG(bool, success), Q_ARG(QString, message)));
     }
 
+    void callOnWorkerFinished(const QString &id, bool success, const QString &message,
+                              const QString &finalFilename, const QString &originalDownloadedFilename,
+                              const QVariantMap &metadata) {
+        const int idx = metaObject()->indexOfSlot(
+            "onWorkerFinished(QString,bool,QString,QString,QString,QVariantMap)");
+        QVERIFY2(idx >= 0, "DownloadManager::onWorkerFinished was not registered as a slot");
+        QVERIFY(metaObject()->method(idx).invoke(this, Qt::DirectConnection,
+            Q_ARG(QString, id), Q_ARG(bool, success), Q_ARG(QString, message),
+            Q_ARG(QString, finalFilename), Q_ARG(QString, originalDownloadedFilename),
+            Q_ARG(QVariantMap, metadata)));
+    }
+
+    void callOnGalleryDlWorkerFinished(const QString &id, bool success, const QString &message,
+                                       const QString &finalFilename, const QVariantMap &metadata) {
+        const int idx = metaObject()->indexOfSlot(
+            "onGalleryDlWorkerFinished(QString,bool,QString,QString,QVariantMap)");
+        QVERIFY2(idx >= 0, "DownloadManager::onGalleryDlWorkerFinished was not registered as a slot");
+        QVERIFY(metaObject()->method(idx).invoke(this, Qt::DirectConnection,
+            Q_ARG(QString, id), Q_ARG(bool, success), Q_ARG(QString, message),
+            Q_ARG(QString, finalFilename), Q_ARG(QVariantMap, metadata)));
+    }
+
 
 private:
     ConfigManager *m_configManager;

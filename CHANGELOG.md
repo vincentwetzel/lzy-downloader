@@ -9,6 +9,16 @@ Older historical changelogs (pre-v1.1.25) can be found in [docs/CHANGELOG_ARCHIV
 
 ## Unreleased
 
+- **Browser cookies and gallery-dl setup:** Accept browser-cookie checks after
+  yt-dlp confirms cookie extraction, even if the sample site later fails. Keep
+  failure dialogs compact, fit external-tool output windows to the screen, and
+  stage and validate app-managed binary downloads on all supported platforms
+  before replacing active executables. Route managed auto-updates through these
+  installers and record process launch errors plus bounded version-probe output
+  for failed tool checks. Detect skipped yt-dlp EJS components across install
+  types, explain the distinction from cookie access, and update pip dependencies
+  through the script's Python interpreter when identifiable. Add regression
+  coverage for cookie extraction and package-source-independent EJS diagnosis.
 - **Supported Sites guidance:** Explain Gallery tool requirements, identify
   missing tools, and provide a direct path to External Tools setup.
 - **Download type auto-pivot:** Retry eligible video/audio failures with

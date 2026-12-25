@@ -102,8 +102,9 @@ Read the relevant section only.
   use bounded length-prefixed stdio and exact extension-origin allowlists.
 - Preserve explicit binary overrides and resolver ownership tracking. Route
   package-managed updates through their manager; never silently replace a
-  standalone external FFmpeg. Keep paired Windows FFmpeg/FFprobe `.exe`
-  paths together.
+  standalone external FFmpeg. Download app-managed binaries to unique staging
+  paths, verify they can run before promotion, and remove failed staging files.
+  Keep paired Windows FFmpeg/FFprobe `.exe` paths together.
 - Keep Qt/OpenSSL/plugin deployment in the shared CMake helper. Release-only
   prerequisites must not become runtime settings or dependencies.
 

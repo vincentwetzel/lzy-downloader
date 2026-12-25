@@ -39,6 +39,8 @@
 #include <QSettings>
 #include <QScrollBar>
 #include <QRegularExpression>
+#include <QScreen>
+#include <QUuid>
 
 #include <algorithm>
 #include <cstddef>
@@ -66,6 +68,48 @@ QString powerShellEncodedCommand(const QString &script)
     utf16Bytes.resize(script.length() * static_cast<int>(sizeof(char16_t)));
     std::memcpy(utf16Bytes.data(), script.utf16(), static_cast<std::size_t>(utf16Bytes.size()));
     return QString::fromLatin1(utf16Bytes.toBase64());
+}
+
+QString pythonForPipScript(const QString &scriptPath)
+{
+#ifdef Q_OS_WIN
+    QDir scriptsDirectory = QFileInfo(scriptPath).dir();
+    if (scriptsDirectory.dirName().compare(QStringLiteral("Scripts"), Qt::CaseInsensitive) == 0 &&
+        scriptsDirectory.cdUp()) {
+        for (const QString &name : {QStringLiteral("python.exe"), QStringLiteral("python3.exe")}) {
+            const QString candidate = scriptsDirectory.filePath(name);
+            if (QFileInfo::exists(candidate)) {
+                return candidate;
+            }
+        }
+    }
+#else
+    QFile script(scriptPath);
+    if (script.open(QIODevice::ReadOnly)) {
+        const QByteArray firstLine = script.readLine(512).trimmed();
+        if (firstLine.startsWith("#!")) {
+            const QStringList command = QString::fromUtf8(firstLine.mid(2)).simplified()
+                                            .split(QLatin1Char(' '), Qt::SkipEmptyParts);
+            if (!command.isEmpty()) {
+                if (QFileInfo::exists(command.first())) {
+                    return command.first();
+                }
+                if (QFileInfo(command.first()).fileName() == QStringLiteral("env")) {
+                    for (qsizetype i = 1; i < command.size(); ++i) {
+                        if (!command[i].startsWith(QLatin1Char('-'))) {
+                            const QString candidate = QStandardPaths::findExecutable(command[i]);
+                            if (!candidate.isEmpty()) {
+                                return candidate;
+                            }
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+    }
+#endif
+    return QString();
 }
 }
 
@@ -440,6 +484,20 @@ void BinariesPage::updateBinaryFor(const QString &binaryName, bool askForConfirm
 {
     const ProcessUtils::FoundBinary foundBinary = ProcessUtils::resolveBinary(binaryName, m_configManager);
     const QString pathLower = foundBinary.path.toLower();
+    const QString pipPythonPath = binaryName == QStringLiteral("yt-dlp")
+        ? pythonForPipScript(foundBinary.path)
+        : QString();
+
+    if (isAppManagedPath(foundBinary.path) &&
+        (binaryName == QStringLiteral("yt-dlp") || binaryName == QStringLiteral("gallery-dl") ||
+         binaryName == QStringLiteral("deno"))) {
+        if (askForConfirmation) {
+            installBinaryFor(binaryName);
+        } else {
+            installRecommendedBinary(binaryName, closeWhenFinished);
+        }
+        return;
+    }
 
     QString manager;
     QString updateProgram;
@@ -463,14 +521,26 @@ void BinariesPage::updateBinaryFor(const QString &binaryName, bool askForConfirm
             // portable payload, so WinGet needs --force to replace it.
             updateArgs = {QStringLiteral("upgrade"), QStringLiteral("--id"), QStringLiteral("DenoLand.Deno"), QStringLiteral("--exact"), QStringLiteral("--accept-package-agreements"), QStringLiteral("--accept-source-agreements"), QStringLiteral("--force")};
         } else updateArgs = {QStringLiteral("upgrade"), binaryName, QStringLiteral("--accept-package-agreements"), QStringLiteral("--accept-source-agreements")};
-    } else if (pathLower.contains(QStringLiteral("python")) || pathLower.contains(QStringLiteral("pip")) || pathLower.contains(QStringLiteral("scripts")) || pathLower.contains(QStringLiteral("site-packages"))) {
+    } else if (!pipPythonPath.isEmpty() || pathLower.contains(QStringLiteral("python")) ||
+               pathLower.contains(QStringLiteral("pip")) || pathLower.contains(QStringLiteral("scripts")) ||
+               pathLower.contains(QStringLiteral("site-packages"))) {
         manager = QStringLiteral("pip");
-        updateProgram = QStringLiteral("pip");
+        QString pythonPath = pipPythonPath;
+        if (pythonPath.isEmpty()) {
+            pythonPath = QStandardPaths::findExecutable(QStringLiteral("python3"));
+            if (pythonPath.isEmpty()) {
+                pythonPath = QStandardPaths::findExecutable(QStringLiteral("python"));
+            }
+        }
+        updateProgram = pythonPath.isEmpty() ? QStringLiteral("pip") : pythonPath;
+        const QStringList pipPrefix = pythonPath.isEmpty()
+            ? QStringList{}
+            : QStringList{QStringLiteral("-m"), QStringLiteral("pip")};
         if (binaryName == QStringLiteral("yt-dlp")) {
-            updateArgs = {QStringLiteral("install"), QStringLiteral("-U"), QStringLiteral("--pre"),
-                          QStringLiteral("yt-dlp[default]")};
+            updateArgs = pipPrefix + QStringList{QStringLiteral("install"), QStringLiteral("-U"),
+                                                 QStringLiteral("--pre"), QStringLiteral("yt-dlp[default]")};
         } else {
-            updateArgs = {QStringLiteral("install"), QStringLiteral("-U"), binaryName};
+            updateArgs = pipPrefix + QStringList{QStringLiteral("install"), QStringLiteral("-U"), binaryName};
         }
     } else if (pathLower.contains(QStringLiteral("homebrew")) || pathLower.contains(QStringLiteral("cellar")) || pathLower.contains(QStringLiteral("linuxbrew"))) {
         manager = QStringLiteral("Homebrew");
@@ -844,71 +914,19 @@ bool BinariesPage::tryAutomaticUpdate(const QString &binaryName)
         return false;
     }
 
-    if (binaryName == QStringLiteral("ffmpeg") || binaryName == QStringLiteral("ffprobe")) {
-        QTimer::singleShot(0, this, [this, binaryName]() {
-            installRecommendedBinary(binaryName);
-        });
-        return true;
-    }
-    if (binaryName == QStringLiteral("aria2c")) {
+    if (binaryName != QStringLiteral("ffmpeg") && binaryName != QStringLiteral("ffprobe") &&
+        binaryName != QStringLiteral("yt-dlp") && binaryName != QStringLiteral("gallery-dl") &&
+        binaryName != QStringLiteral("deno")) {
         return false;
     }
 
-    QStringList arguments;
-    if (binaryName == QStringLiteral("deno")) {
-        arguments = {QStringLiteral("upgrade")};
-    } else if (binaryName == QStringLiteral("yt-dlp") || binaryName == QStringLiteral("gallery-dl")) {
-        arguments = {QStringLiteral("-U")};
-    } else {
-        return false;
-    }
-
-    qInfo() << "Starting automatic update for app-managed binary:" << binaryName;
-    auto *process = new QProcess(this);
-    ProcessUtils::setProcessEnvironment(*process);
-    process->setProcessChannelMode(QProcess::MergedChannels);
-    auto *watchdog = new QTimer(process);
-    watchdog->setSingleShot(true);
-    connect(watchdog, &QTimer::timeout, process, [process, binaryName]() {
-        qWarning() << "Automatic update timed out for" << binaryName;
-        ProcessUtils::terminateProcessTree(process);
+    m_configManager->set(QStringLiteral("Binaries"),
+                         QStringLiteral("%1_last_automatic_update").arg(binaryName),
+                         QDateTime::currentDateTimeUtc().toSecsSinceEpoch());
+    m_configManager->save();
+    QTimer::singleShot(0, this, [this, binaryName]() {
+        installRecommendedBinary(binaryName);
     });
-    connect(process, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this,
-            [this, process, binaryName](int exitCode, QProcess::ExitStatus exitStatus) {
-        const QString output = QString::fromUtf8(process->readAllStandardOutput()).trimmed();
-        m_configManager->set(QStringLiteral("Binaries"),
-                             QStringLiteral("%1_last_automatic_update").arg(binaryName),
-                             QDateTime::currentDateTimeUtc().toSecsSinceEpoch());
-        if (exitStatus == QProcess::NormalExit && exitCode == 0) {
-            qInfo() << "Automatic update finished for" << binaryName;
-            m_configManager->set(QStringLiteral("Binaries"), QStringLiteral("%1_update_available").arg(binaryName), false);
-            m_configManager->remove(QStringLiteral("Binaries"), QStringLiteral("%1_latest_version").arg(binaryName));
-            m_binaryWarnings.remove(binaryName);
-            ProcessUtils::clearCache();
-            refreshBinaryStatus(binaryName);
-        } else {
-            const QString details = output.isEmpty()
-                ? tr("Automatic update failed with exit code %1.").arg(exitCode)
-                : tr("Automatic update failed: %1").arg(output.left(500));
-            qWarning() << binaryName << details;
-            m_binaryWarnings.insert(binaryName, details);
-            refreshBinaryStatus(binaryName);
-        }
-        m_configManager->save();
-        process->deleteLater();
-    });
-    connect(process, &QProcess::errorOccurred, this, [this, process, binaryName](QProcess::ProcessError) {
-        m_configManager->set(QStringLiteral("Binaries"),
-                             QStringLiteral("%1_last_automatic_update").arg(binaryName),
-                             QDateTime::currentDateTimeUtc().toSecsSinceEpoch());
-        m_binaryWarnings.insert(binaryName, tr("Automatic update could not start: %1").arg(process->errorString()));
-        m_configManager->save();
-        refreshBinaryStatus(binaryName);
-        process->deleteLater();
-    });
-    process->start(foundBinary.path, arguments);
-    process->closeWriteChannel();
-    watchdog->start(120000);
     return true;
 }
 
@@ -939,7 +957,13 @@ void BinariesPage::runProcessWithLog(const ProcessRunOptions &opts) {
     progressDialog->setWindowTitle(opts.dialogTitle);
     progressDialog->setWindowModality(Qt::NonModal);
     progressDialog->setWindowFlag(Qt::WindowStaysOnTopHint, true);
-    progressDialog->resize(600, 400);
+    const QRect availableGeometry = progressDialog->screen()->availableGeometry();
+    const QSize maximumDialogSize(qMax(1, availableGeometry.width() * 9 / 10),
+                                  qMax(1, availableGeometry.height() * 4 / 5));
+    progressDialog->setMaximumSize(maximumDialogSize);
+    progressDialog->resize(
+        qMin(600, maximumDialogSize.width()),
+        qMin(400, maximumDialogSize.height()));
 
     QVBoxLayout *pLayout = new QVBoxLayout(progressDialog);
 
@@ -1480,6 +1504,27 @@ QList<BinariesPage::InstallOption> BinariesPage::buildInstallOptions(const QStri
         option.description = QObject::tr("Install a private copy in %1.")
                                  .arg(QDir::toNativeSeparators(managedBinDir));
     };
+    auto setWindowsValidatedPromotion = [](InstallOption &option,
+                                           const QString &candidatePath,
+                                           const QString &targetPath,
+                                           const QString &versionArgument) {
+        const QString validationScript = QStringLiteral(
+            "$ErrorActionPreference = 'Stop'; "
+            "$candidate = %1; "
+            "try { "
+            "  if (-not (Test-Path -LiteralPath $candidate -PathType Leaf)) { throw 'Downloaded executable is missing'; }; "
+            "  & $candidate %2; "
+            "  if ($LASTEXITCODE -ne 0) { throw 'Downloaded executable failed its version check'; }; "
+            "  Move-Item -LiteralPath $candidate -Destination %3 -Force; "
+            "} catch { Remove-Item -LiteralPath $candidate -Force -ErrorAction SilentlyContinue; throw }"
+        ).arg(powerShellSingleQuoted(candidatePath), versionArgument,
+              powerShellSingleQuoted(targetPath));
+        option.extraData.insert(QStringLiteral("follow_up_program"), QStringLiteral("powershell.exe"));
+        option.extraData.insert(QStringLiteral("follow_up_arguments"), QStringList{
+            QStringLiteral("-NoProfile"), QStringLiteral("-NonInteractive"),
+            QStringLiteral("-ExecutionPolicy"), QStringLiteral("Bypass"),
+            QStringLiteral("-EncodedCommand"), powerShellEncodedCommand(validationScript)});
+    };
 
     // OS-gating so users don't see macOS/Linux-only managers on Windows and vice versa.
     auto isWindows = []() -> bool {
@@ -1546,7 +1591,7 @@ QList<BinariesPage::InstallOption> BinariesPage::buildInstallOptions(const QStri
     };
 
     if (binaryName == QStringLiteral("yt-dlp")) {
-        // Direct GitHub nightly download into the platform app-data bin folder.
+        // Stage and validate the GitHub nightly before replacing the managed copy.
         const QString curlPath = QStandardPaths::findExecutable(QStringLiteral("curl"));
         if (!curlPath.isEmpty() && !managedRoot.isEmpty()) {
             InstallOption opt;
@@ -1563,17 +1608,34 @@ QList<BinariesPage::InstallOption> BinariesPage::buildInstallOptions(const QStri
             downloadUrl += QStringLiteral("_linux");
 #endif
             const QString targetPath = QDir(managedBinDir).filePath(executableName);
+            QString downloadPath = targetPath + QStringLiteral(".lzy-download-") +
+                                   QUuid::createUuid().toString(QUuid::WithoutBraces);
+#ifdef Q_OS_WIN
+            downloadPath += QStringLiteral(".exe");
+#endif
             opt.program = curlPath;
-            opt.arguments = {QStringLiteral("-L"), QStringLiteral("--create-dirs"), QStringLiteral("-o"), targetPath, downloadUrl};
+            opt.arguments = {QStringLiteral("--fail"), QStringLiteral("--location"),
+                             QStringLiteral("--silent"), QStringLiteral("--show-error"),
+                             QStringLiteral("--retry"), QStringLiteral("3"),
+                             QStringLiteral("--create-dirs"), QStringLiteral("--output"),
+                             downloadPath, downloadUrl};
 #ifndef Q_OS_WIN
-            const QString chmodPath = QStandardPaths::findExecutable(QStringLiteral("chmod"));
-            if (!chmodPath.isEmpty()) {
-                opt.extraData.insert(QStringLiteral("follow_up_program"), chmodPath);
-                opt.extraData.insert(QStringLiteral("follow_up_arguments"), QStringList{QStringLiteral("+x"), targetPath});
+            const QString shellPath = QStandardPaths::findExecutable(QStringLiteral("sh"));
+            if (!shellPath.isEmpty()) {
+                const QString validationScript = QStringLiteral(
+                    "set -eu; candidate=$1; target=$2; "
+                    "trap 'rm -f \"$candidate\"' EXIT; "
+                    "chmod +x \"$candidate\"; \"$candidate\" --version >/dev/null; "
+                    "mv -f \"$candidate\" \"$target\"");
+                opt.extraData.insert(QStringLiteral("follow_up_program"), shellPath);
+                opt.extraData.insert(QStringLiteral("follow_up_arguments"), QStringList{
+                    QStringLiteral("-c"), validationScript, QStringLiteral("lzy-binary-install"),
+                    downloadPath, targetPath});
                 markAsAppManaged(opt, targetPath);
                 options.append(opt);
             }
 #else
+            setWindowsValidatedPromotion(opt, downloadPath, targetPath, QStringLiteral("--version"));
             markAsAppManaged(opt, targetPath);
             options.append(opt);
 #endif
@@ -1596,11 +1658,12 @@ QList<BinariesPage::InstallOption> BinariesPage::buildInstallOptions(const QStri
                     "[Net.ServicePointManager]::SecurityProtocol = 'Tls12, Tls13'; "
                     "$binDir = '%1'; "
                     "if (!(Test-Path $binDir)) { New-Item -ItemType Directory -Path $binDir -Force }; "
-                    "$zipPath = Join-Path $env:TEMP 'ffmpeg.zip'; "
+                    "$installId = [guid]::NewGuid().ToString('N'); "
+                    "$zipPath = Join-Path $env:TEMP ('lzy-downloader-ffmpeg-' + $installId + '.zip'); "
                     "Write-Host 'Downloading FFmpeg release...'; "
                     "Invoke-WebRequest -Uri 'https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip' -OutFile $zipPath; "
                     "Write-Host 'Extracting archive...'; "
-                    "$extractDir = Join-Path $env:TEMP 'ffmpeg_extracted'; "
+                    "$extractDir = Join-Path $env:TEMP ('lzy-downloader-ffmpeg-' + $installId); "
                     "if (Test-Path $extractDir) { Remove-Item -Recurse -Force $extractDir }; "
                     "Expand-Archive -Path $zipPath -DestinationPath $extractDir -Force; "
                      "$ffmpegExe = Get-ChildItem -Path $extractDir -Filter 'ffmpeg.exe' -Recurse | Select-Object -First 1; "
@@ -1608,8 +1671,11 @@ QList<BinariesPage::InstallOption> BinariesPage::buildInstallOptions(const QStri
                      "if ($ffmpegExe -and $ffprobeExe) { "
                      "  function Install-FfmpegBinary($source, $name) { "
                      "    $target = Join-Path $binDir $name; "
-                     "    $staged = Join-Path $binDir ($name + '.lzy-update'); "
+                     "    $stagedName = ($name -replace '\\.exe$', '') + '.lzy-update-' + $installId + '.exe'; "
+                     "    $staged = Join-Path $binDir $stagedName; "
                      "    Copy-Item -Path $source -Destination $staged -Force; "
+                     "    & $staged -version | Out-Null; "
+                     "    if ($LASTEXITCODE -ne 0) { Remove-Item -Path $staged -Force -ErrorAction SilentlyContinue; throw ('Downloaded ' + $name + ' failed its version check') }; "
                      "    $lastError = $null; "
                      "    for ($attempt = 1; $attempt -le 60; $attempt++) { "
                      "      try { "
@@ -1651,10 +1717,20 @@ QList<BinariesPage::InstallOption> BinariesPage::buildInstallOptions(const QStri
             const QString curlPath = QStandardPaths::findExecutable(QStringLiteral("curl"));
             if (!curlPath.isEmpty()) {
                 const QString targetPath = QDir(managedBinDir).filePath(QStringLiteral("gallery-dl.exe"));
+                const QString downloadPath = QDir(managedBinDir).filePath(
+                    QStringLiteral("gallery-dl.lzy-download-%1.exe")
+                        .arg(QUuid::createUuid().toString(QUuid::WithoutBraces)));
                 InstallOption opt;
                 opt.label = tr("curl (gallery-dl standalone)");
                 opt.program = curlPath;
-                opt.arguments = {QStringLiteral("-L"), QStringLiteral("--create-dirs"), QStringLiteral("-o"), targetPath, QStringLiteral("https://github.com/mikf/gallery-dl/releases/latest/download/gallery-dl.exe")};
+                opt.arguments = {
+                    QStringLiteral("--fail"), QStringLiteral("--location"),
+                    QStringLiteral("--silent"), QStringLiteral("--show-error"),
+                    QStringLiteral("--retry"), QStringLiteral("3"),
+                    QStringLiteral("--create-dirs"),
+                    QStringLiteral("--output"), downloadPath,
+                    QStringLiteral("https://github.com/mikf/gallery-dl/releases/latest/download/gallery-dl.exe")};
+                setWindowsValidatedPromotion(opt, downloadPath, targetPath, QStringLiteral("--version"));
                 opt.extraData.insert(QStringLiteral("is_windows_apps_alias"), false);
                 markAsAppManaged(opt, targetPath);
                 options.append(opt);
@@ -1688,9 +1764,10 @@ QList<BinariesPage::InstallOption> BinariesPage::buildInstallOptions(const QStri
                 "$binDir = '%1'; "
                 "if (!(Test-Path $binDir)) { New-Item -ItemType Directory -Path $binDir -Force | Out-Null }; "
                 "$target = Join-Path $binDir 'deno.exe'; "
-                "$staged = Join-Path $binDir 'deno.exe.lzy-update'; "
-                "$zipPath = Join-Path $env:TEMP 'lzy-downloader-deno.zip'; "
-                "$extractDir = Join-Path $env:TEMP 'lzy-downloader-deno-extract'; "
+                "$installId = [guid]::NewGuid().ToString('N'); "
+                "$staged = Join-Path $binDir ('deno.lzy-update-' + $installId + '.exe'); "
+                "$zipPath = Join-Path $env:TEMP ('lzy-downloader-deno-' + $installId + '.zip'); "
+                "$extractDir = Join-Path $env:TEMP ('lzy-downloader-deno-' + $installId); "
                 "if (Test-Path $extractDir) { Remove-Item -Recurse -Force $extractDir }; "
                 "$architecture = [System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString(); "
                 "$asset = if ($architecture -eq 'Arm64') { 'deno-aarch64-pc-windows-msvc.zip' } else { 'deno-x86_64-pc-windows-msvc.zip' }; "
@@ -1706,6 +1783,8 @@ QList<BinariesPage::InstallOption> BinariesPage::buildInstallOptions(const QStri
                 "$denoExe = Get-ChildItem -Path $extractDir -Filter 'deno.exe' -Recurse | Select-Object -First 1; "
                 "if (!$denoExe) { throw 'Failed to locate deno.exe inside archive' }; "
                 "Copy-Item -Path $denoExe.FullName -Destination $staged -Force; "
+                "& $staged --version | Out-Null; "
+                "if ($LASTEXITCODE -ne 0) { Remove-Item -Path $staged -Force -ErrorAction SilentlyContinue; throw 'Downloaded Deno failed its version check' }; "
                 "$lastError = $null; "
                 "for ($attempt = 1; $attempt -le 60; $attempt++) { try { Move-Item -Path $staged -Destination $target -Force -ErrorAction Stop; $lastError = $null; break } catch { $lastError = $_; Start-Sleep -Seconds 1 } }; "
                 "if ($lastError) { if (Test-Path $staged) { Remove-Item -Path $staged -Force -ErrorAction SilentlyContinue }; throw ('Timed out replacing deno.exe: ' + $lastError.Exception.Message) }; "
@@ -1722,17 +1801,36 @@ QList<BinariesPage::InstallOption> BinariesPage::buildInstallOptions(const QStri
             if (!curlPath.isEmpty() && !shellPath.isEmpty()) {
                 const QString targetPath = QDir(managedBinDir).filePath(QStringLiteral("deno"));
                 const QString installerPath = QDir(QStandardPaths::writableLocation(QStandardPaths::TempLocation))
-                                                .filePath(QStringLiteral("lzy-downloader-deno-install.sh"));
+                    .filePath(QStringLiteral("lzy-downloader-deno-%1-install.sh")
+                                  .arg(QUuid::createUuid().toString(QUuid::WithoutBraces)));
+                const QString stagedRoot = QDir(QStandardPaths::writableLocation(QStandardPaths::TempLocation))
+                    .filePath(QStringLiteral("lzy-downloader-deno-%1")
+                                  .arg(QUuid::createUuid().toString(QUuid::WithoutBraces)));
+                const QString stagedBinary = targetPath + QStringLiteral(".lzy-update-") +
+                    QUuid::createUuid().toString(QUuid::WithoutBraces);
                 InstallOption opt;
                 opt.label = tr("Deno official installer");
                 opt.program = curlPath;
-                opt.arguments = {QStringLiteral("-f"), QStringLiteral("-s"), QStringLiteral("-S"), QStringLiteral("-L"),
-                                 QStringLiteral("-o"), installerPath, QStringLiteral("https://deno.land/install.sh")};
+                opt.arguments = {QStringLiteral("--fail"), QStringLiteral("--silent"),
+                                 QStringLiteral("--show-error"), QStringLiteral("--location"),
+                                 QStringLiteral("--retry"), QStringLiteral("3"),
+                                 QStringLiteral("--output"), installerPath,
+                                 QStringLiteral("https://deno.land/install.sh")};
+                const QString installScript = QStringLiteral(
+                    "set -eu; installer=$1; install_root=$2; target=$3; staged=$4; "
+                    "trap 'rm -f \"$installer\" \"$staged\"; rm -rf \"$install_root\"' EXIT; "
+                    "DENO_INSTALL=\"$install_root\" sh \"$installer\"; "
+                    "candidate=\"$install_root/bin/deno\"; "
+                    "if [ ! -f \"$candidate\" ]; then echo 'Deno installer did not create deno' >&2; exit 1; fi; "
+                    "chmod +x \"$candidate\"; \"$candidate\" --version >/dev/null; "
+                    "mkdir -p \"$(dirname \"$target\")\"; cp \"$candidate\" \"$staged\"; "
+                    "chmod +x \"$staged\"; \"$staged\" --version >/dev/null; "
+                    "mv -f \"$staged\" \"$target\"");
                 opt.extraData.insert(QStringLiteral("follow_up_program"), shellPath);
-                opt.extraData.insert(QStringLiteral("follow_up_arguments"), QStringList{installerPath});
-                opt.extraData.insert(QStringLiteral("cleanup_path"), installerPath);
+                opt.extraData.insert(QStringLiteral("follow_up_arguments"), QStringList{
+                    QStringLiteral("-c"), installScript, QStringLiteral("lzy-deno-installer"),
+                    installerPath, stagedRoot, targetPath, stagedBinary});
                 QVariantMap environmentOverrides;
-                environmentOverrides.insert(QStringLiteral("DENO_INSTALL"), managedRoot);
                 environmentOverrides.insert(QStringLiteral("CI"), QStringLiteral("1"));
                 opt.extraData.insert(QStringLiteral("environment_overrides"), environmentOverrides);
                 markAsAppManaged(opt, targetPath);

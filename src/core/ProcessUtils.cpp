@@ -398,15 +398,32 @@ QString queryBinaryVersion(const QString &binaryName, const QString &path) {
     setProcessEnvironment(process);
 
     process.start(path, args);
+    if (!process.waitForStarted(5000)) {
+        qWarning() << "[ProcessUtils::queryBinaryVersion] Could not start version probe for"
+                   << binaryName << "error:" << process.errorString();
+        return QStringLiteral("0.0.0");
+    }
+
     if (process.waitForFinished(5000)) {
-        QString output = QString::fromUtf8(process.readAllStandardOutput()).trimmed();
+        const QString standardOutput = QString::fromUtf8(process.readAllStandardOutput()).trimmed();
+        const QString standardError = QString::fromUtf8(process.readAllStandardError()).trimmed();
+        QString output = standardOutput;
         if (output.isEmpty()) {
-            output = QString::fromUtf8(process.readAllStandardError()).trimmed();
+            output = standardError;
         }
 
         static const QRegularExpression genericRe(QStringLiteral(R"(\b\d{4}\.\d{2}\.\d{2}(?:\.\d+)?\b|\b\d+(\.\d+)+\b)"));
         QRegularExpressionMatch match = genericRe.match(output);
         if (match.hasMatch()) return match.captured(0);
+        qWarning() << "[ProcessUtils::queryBinaryVersion] Version probe returned no recognizable version for"
+                   << binaryName << "exit code:" << process.exitCode()
+                   << "exit status:" << process.exitStatus()
+                   << "stdout:" << standardOutput.left(2000)
+                   << "stderr:" << standardError.left(2000);
+    } else {
+        qWarning() << "[ProcessUtils::queryBinaryVersion] Version probe timed out for" << binaryName;
+        process.kill();
+        process.waitForFinished(1000);
     }
     return QStringLiteral("0.0.0");
 }

@@ -1,5 +1,6 @@
 #include "AuthenticationPage.h"
 #include "core/ConfigManager.h"
+#include "core/YtDlpDiagnostics.h"
 #include "utils/BrowserUtils.h"
 #include "core/ProcessUtils.h"
 #include <QVBoxLayout>
@@ -103,7 +104,7 @@ void AuthenticationPage::onCookiesBrowserChanged(const QString &text) {
 
     // Clear the timeout flag so previous timeouts don't suppress the next valid finish
     m_cookieCheckProcess->setProperty("timedOut", false);
-    m_cookieCheckProcess->setProperty("stderr_buffer", QByteArray());
+    m_cookieCheckProcess->setProperty("cookie_check_output", QByteArray());
 
     QStringList args;
     args << QStringLiteral("--cookies-from-browser") << text.toLower() << QStringLiteral("--simulate") << QStringLiteral("--verbose") << QStringLiteral("https://www.youtube.com/watch?v=7x52ID-2H0E");
@@ -124,25 +125,46 @@ void AuthenticationPage::onCookieCheckProcessFinished(int exitCode, QProcess::Ex
     if (m_cookieCheckProcess->property("timedOut").toBool()) {
         return;
     }
+    Q_UNUSED(exitCode);
+    Q_UNUSED(exitStatus);
 
     unsetCursor();
     m_cookiesBrowserCombo->setEnabled(true);
     QString selectedBrowser = m_cookiesBrowserCombo->currentText();
 
-    if (exitStatus != QProcess::NormalExit || exitCode != 0) {
-        QString stderrOutput = m_cookieCheckProcess->property(QStringLiteral("stderr_buffer").toLatin1()).toString();
-        if (stderrOutput.isEmpty()) {
-            stderrOutput = m_cookieCheckProcess->readAllStandardError();
-        }
+    const QByteArray output = m_cookieCheckProcess->property("cookie_check_output").toByteArray();
+    const QString diagnostic = QString::fromUtf8(output);
+    const bool cookiesWereExtracted =
+        YtDlpDiagnostics::browserCookiesWereExtracted(diagnostic, selectedBrowser);
+
+    // This probe checks access to the browser cookie store. yt-dlp can extract
+    // cookies successfully and then fail the sample site's unrelated media or
+    // JavaScript challenge, so the process exit code alone is not sufficient.
+    if (!cookiesWereExtracted) {
+        const QString stderrOutput = QString::fromUtf8(output);
         QString errorMessage = (stderrOutput.contains(QStringLiteral("Unable to get cookie info"), Qt::CaseInsensitive) || stderrOutput.contains(QStringLiteral("database is locked"), Qt::CaseInsensitive))
             ? tr("Failed to access cookies for %1. The browser may be running, which can lock the cookie database. Please close %1 and try again.").arg(selectedBrowser)
-            : tr("An unexpected error occurred while checking cookies for %1.\n\nDetails:\n%2").arg(selectedBrowser, stderrOutput);
+            : tr("yt-dlp could not confirm cookie access for %1. Close the browser and try again. If it still fails, check the application log for details.").arg(selectedBrowser);
         QMessageBox::warning(this, tr("Cookie Access Failed"), errorMessage);
         loadSettings(); // Reset to last saved implicitly
     } else {
         m_lastSavedBrowser = selectedBrowser;
         m_configManager->set(QStringLiteral("General"), QStringLiteral("cookies_from_browser"), selectedBrowser);
         m_configManager->set(QStringLiteral("General"), QStringLiteral("gallery_cookies_from_browser"), selectedBrowser);
+
+        const bool pipInstalledYtDlp = YtDlpDiagnostics::usesPipDistribution(diagnostic);
+        const bool skippedEjsComponents = YtDlpDiagnostics::ejsComponentsWereSkipped(diagnostic);
+        const bool challengeFailed = YtDlpDiagnostics::challengeSolvingFailed(diagnostic);
+        if (skippedEjsComponents && challengeFailed) {
+            const QString solverAdvice = pipInstalledYtDlp
+                ? tr("This pip-based yt-dlp could not use its YouTube JavaScript challenge solver. In External Tools, choose Update for yt-dlp to install or refresh its default dependencies.")
+                : tr("This yt-dlp installation could not use its YouTube JavaScript challenge solver. In External Tools, update or reinstall yt-dlp; some package builds do not include the solver.");
+            QMessageBox::information(
+                this,
+                tr("Cookies Work; yt-dlp Needs Setup"),
+                tr("Cookies from %1 were read successfully. %2 Then retry downloads.")
+                    .arg(selectedBrowser, solverAdvice));
+        }
     }
 }
 void AuthenticationPage::onCookieCheckProcessErrorOccurred(QProcess::ProcessError error) {
@@ -161,12 +183,16 @@ void AuthenticationPage::onCookieCheckProcessErrorOccurred(QProcess::ProcessErro
     QMessageBox::critical(this, tr("Process Error"), error == QProcess::FailedToStart ? tr("Failed to start yt-dlp. Please ensure it is installed and configured in Advanced Settings.") : tr("An unknown error occurred: %1").arg(m_cookieCheckProcess->errorString()));
     loadSettings();
 }
-void AuthenticationPage::onCookieCheckProcessReadyReadStandardOutput() { qDebug().noquote() << "yt-dlp stdout:" << m_cookieCheckProcess->readAllStandardOutput(); }
+void AuthenticationPage::onCookieCheckProcessReadyReadStandardOutput() {
+    const QByteArray data = m_cookieCheckProcess->readAllStandardOutput();
+    m_cookieCheckProcess->setProperty("cookie_check_output",
+        m_cookieCheckProcess->property("cookie_check_output").toByteArray() + data);
+    qDebug().noquote() << "yt-dlp stdout:" << data;
+}
 void AuthenticationPage::onCookieCheckProcessReadyReadStandardError() { 
     QByteArray data = m_cookieCheckProcess->readAllStandardError();
-    QByteArray existing = m_cookieCheckProcess->property("stderr_buffer").toByteArray();
-    existing.append(data);
-    m_cookieCheckProcess->setProperty("stderr_buffer", existing);
+    m_cookieCheckProcess->setProperty("cookie_check_output",
+        m_cookieCheckProcess->property("cookie_check_output").toByteArray() + data);
     qWarning().noquote() << "yt-dlp stderr:" << data; 
 }
 void AuthenticationPage::onCookieCheckTimeout() {
