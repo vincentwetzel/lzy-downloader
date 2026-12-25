@@ -9,6 +9,8 @@ Older historical changelogs (pre-v1.1.25) can be found in [docs/CHANGELOG_ARCHIV
 
 ## Unreleased
 
+## [1.2.72] - 2026-12-25
+
 - **Browser cookies and gallery-dl setup:** Accept browser-cookie checks after
   yt-dlp confirms cookie extraction, even if the sample site later fails. Keep
   failure dialogs compact, fit external-tool output windows to the screen, and
