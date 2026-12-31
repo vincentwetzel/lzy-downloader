@@ -23,17 +23,8 @@ QStringList GalleryDlArgsBuilder::build(const QString &url, const QVariantMap &o
     QString filenameTemplate = m_configManager->get(QStringLiteral("General"), QStringLiteral("gallery_output_template"), QStringLiteral("{category}/{subcategory}/{id}_{filename}.{extension}")).toString();
     args << QStringLiteral("-f") << filenameTemplate;
 
-    // Cookies
-    QString cookiesBrowser = m_configManager->get(QStringLiteral("General"), QStringLiteral("gallery_cookies_from_browser"), QStringLiteral("None")).toString();
-    
-    // Fallback to yt-dlp's browser cookie setting if the gallery-specific one is not set
-    if (cookiesBrowser == QStringLiteral("None")) {
-        cookiesBrowser = m_configManager->get(QStringLiteral("General"), QStringLiteral("cookies_from_browser"), QStringLiteral("None")).toString();
-    }
-
-    if (cookiesBrowser != QStringLiteral("None")) {
-        args << QStringLiteral("--cookies-from-browser") << cookiesBrowser.toLower();
-    }
+    // Browser cookies are added by GalleryDlWorker only after an explicit
+    // authentication diagnostic, matching the yt-dlp download flow.
 
     // Rate Limit
     QString rateLimit = options.value(QStringLiteral("rate_limit"), QStringLiteral("Unlimited")).toString();

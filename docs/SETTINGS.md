@@ -39,8 +39,8 @@ Application-wide settings that control theme, cookie handling, clipboard behavio
 | `output_template_audio` | String | *(empty; inherits `output_template`)* | Optional audio-specific yt-dlp filename template. Validated asynchronously with `yt-dlp` before saving. |
 | `gallery_output_template` | String | `{category}/{id}_{filename}.{extension}` | Filename template for gallery-dl downloads. Uses gallery-dl's own template syntax. |
 | `theme` | String | `System` | Application visual theme. Options: `System`, `Light`, `Dark`. |
-| `cookies_from_browser` | String | `None` | Browser to use for authentication when needed for video/audio downloads and metadata-only playlist probes. Options: installed browser names (e.g., `Firefox`, `Chrome`) or `None`. Downloads start without browser cookies and retry once with them only after yt-dlp reports an explicit sign-in, age-verification, membership, or CAPTCHA requirement. Playlist probes may use the configured browser cookies for authenticated metadata access and do not download media. |
-| `gallery_cookies_from_browser` | String | `None` | Browser to extract cookies from for gallery downloads. Options: same as above or `None`. |
+| `cookies_from_browser` | String | `None` | Browser to use for authentication when needed for video/audio downloads and metadata-only playlist probes. Options: installed browser names (e.g., `Firefox`, `Chrome`) or `None`. Downloads start without browser cookies and retry once with them only after yt-dlp reports an explicit sign-in, age-verification, membership, CAPTCHA, or possibly authentication-related empty-media response. Playlist probes may use the configured browser cookies for authenticated metadata access and do not download media. |
+| `gallery_cookies_from_browser` | String | `None` | Browser to use for gallery authentication when needed. Options: same as above or `None`. Gallery downloads start without browser cookies and retry once with them only after an explicit authentication diagnostic. |
 | `sponsorblock` | Boolean | `false` | Enable SponsorBlock integration to skip sponsored segments in downloaded videos. Uses forced keyframes to preserve A/V sync. |
 | `auto_paste_mode` | Integer | `0` | Clipboard auto-paste behavior. See [Auto-Paste Modes](#auto-paste-modes) below. |
 | `single_line_preview` | Boolean | `false` | Display the command preview in single-line mode on the Start tab. |
@@ -450,7 +450,7 @@ If you see a "database is locked" error when selecting a browser for cookies, cl
 
 ### Browser Cookie Download Failures
 
-Video/audio downloads first run without configured browser cookies. If yt-dlp reports a clear sign-in, age-verification, membership, or CAPTCHA requirement, LzyDownloader retries once with the configured browser cookies. Cookie database access errors on that retry are reported directly. Read-only URL validation skips browser cookies to avoid browser-profile locks. Metadata-only playlist-expansion probes may use configured browser cookies to identify authenticated playlists; they retrieve metadata only and do not download media.
+Video/audio and gallery downloads first run without configured browser cookies. If yt-dlp reports a clear sign-in, age-verification, membership, CAPTCHA, or possibly authentication-related empty-media response, or gallery-dl reports an explicit login, authentication, 401, or cookie requirement, LzyDownloader retries once with the configured browser cookies. Cookie database access errors on a retry are reported directly. Read-only URL validation skips browser cookies to avoid browser-profile locks. Metadata-only playlist-expansion probes may use configured browser cookies to identify authenticated playlists; they retrieve metadata only and do not download media.
 
 ### Missing Binaries
 

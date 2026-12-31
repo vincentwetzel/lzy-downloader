@@ -30,6 +30,7 @@ private slots:
 
 private:
     QString resolveExecutablePath(const QString &name) const;
+    bool retryWithBrowserCookiesIfAuthenticationRequired(const QString &diagnostic);
 
     ConfigManager *m_configManager;
     QString m_id;
@@ -39,4 +40,5 @@ private:
     QByteArray m_outputBuffer;
     QByteArray m_errorBuffer;
     DiagnosticTail m_diagnosticTail{400, 64 * 1024};
+    bool m_retriedWithBrowserCookies = false;
 };

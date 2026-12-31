@@ -671,6 +671,7 @@ bool YtDlpWorker::isAuthenticationRequiredLine(const QString &line) const {
                        "log[ -]?in for access|"
                        "login required|authentication required|"
                        "logged[ -]?in users|only available to (?:registered users|members|subscribers)|"
+                       "empty media response|"
                        "members[- ]only|age[- ]restricted|age verification|verify your age|confirm your age|"
                        "solve (?:the )?captcha|captcha required"),
         QRegularExpression::CaseInsensitiveOption);

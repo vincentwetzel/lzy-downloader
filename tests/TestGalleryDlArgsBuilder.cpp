@@ -51,18 +51,17 @@ void TestGalleryDlArgsBuilder::testCookiesFromBrowser() {
     QVariantMap options;
     options.insert(QStringLiteral("id"), QStringLiteral("test_id"));
     
-    // Test specific gallery setting
+    // Browser cookies are deferred to GalleryDlWorker until an authentication
+    // diagnostic is observed, even when a browser is configured.
     getConfigManager()->set(QStringLiteral("General"), QStringLiteral("gallery_cookies_from_browser"), QStringLiteral("Firefox"));
     QStringList args = builder.build(QStringLiteral("https://example.com/gallery"), options);
-    QVERIFY(args.contains(QStringLiteral("--cookies-from-browser")));
-    QCOMPARE(args.at(args.indexOf(QStringLiteral("--cookies-from-browser")) + 1), QStringLiteral("firefox"));
+    QVERIFY(!args.contains(QStringLiteral("--cookies-from-browser")));
     
     // Test fallback to yt-dlp setting
     getConfigManager()->set(QStringLiteral("General"), QStringLiteral("gallery_cookies_from_browser"), QStringLiteral("None"));
     getConfigManager()->set(QStringLiteral("General"), QStringLiteral("cookies_from_browser"), QStringLiteral("Chrome"));
     args = builder.build(QStringLiteral("https://example.com/gallery"), options);
-    QVERIFY(args.contains(QStringLiteral("--cookies-from-browser")));
-    QCOMPARE(args.at(args.indexOf(QStringLiteral("--cookies-from-browser")) + 1), QStringLiteral("chrome"));
+    QVERIFY(!args.contains(QStringLiteral("--cookies-from-browser")));
 }
 
 void TestGalleryDlArgsBuilder::testOverrideArchive() {

@@ -9,6 +9,11 @@ Older historical changelogs (pre-v1.1.25) can be found in [docs/CHANGELOG_ARCHIV
 
 ## Unreleased
 
+- **Gallery browser-cookie fallback:** Start gallery-dl without browser cookies
+  and retry once with the configured browser after an explicit authentication
+  diagnostic, matching the yt-dlp download flow. Keep successful partial gallery
+  downloads from being restarted.
+
 ## [1.2.72] - 2026-12-25
 
 - **Browser cookies and gallery-dl setup:** Accept browser-cookie checks after

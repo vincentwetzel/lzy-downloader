@@ -280,11 +280,15 @@ remains authoritative for the detailed behavior.
 - Configured browser cookies are omitted from the initial video/audio attempt.
   Retry once with them only after explicit authentication-required wording in
   yt-dlp's diagnostic output, such as “Log in for access,” sign-in,
-  age-verification, membership, or CAPTCHA evidence; process exit status alone
+  age-verification, membership, CAPTCHA, or an empty media response that the
+  extractor says may require a signed-in browser; process exit status alone
   does not identify an authentication failure. Cookie database errors on that
   retry are terminal and do not trigger a no-cookie retry. Explicit
   request-scoped cookie files remain attached to their request. Livestream-wait
   failures may use one fallback retry only with pre-wait evidence.
+  Gallery downloads follow the same deferred-cookie policy: retry once with
+  the configured browser after explicit login, authentication, 401, or cookie
+  requirement diagnostics, unless files were already downloaded successfully.
   `live_status`/`is_live` select livestream behavior:
   `post_live`/`was_live`/`not_live` are completed replays and stay non-live.
 

@@ -234,6 +234,10 @@ void GalleryDlWorker::onProcessFinished(int exitCode, QProcess::ExitStatus exitS
 
     if (!success && !partialSuccess) {
         const QString stderrOutput = m_diagnosticTail.join(QStringLiteral("\n")).trimmed();
+        if (exitStatus == QProcess::NormalExit
+            && retryWithBrowserCookiesIfAuthenticationRequired(stderrOutput)) {
+            return;
+        }
         QString errorMsg = stderrOutput;
         if (exitStatus == QProcess::CrashExit) {
             if (!errorMsg.isEmpty()) errorMsg.append(QStringLiteral("\n"));
@@ -254,6 +258,53 @@ void GalleryDlWorker::onProcessFinished(int exitCode, QProcess::ExitStatus exitS
 
     QString message = partialSuccess ? tr("Gallery download completed with some warnings.") : tr("Download completed successfully.");
     emit finished(m_id, true, message, outputDirectory, QVariantMap());
+}
+
+bool GalleryDlWorker::retryWithBrowserCookiesIfAuthenticationRequired(const QString &diagnostic)
+{
+    if (m_retriedWithBrowserCookies || !m_configManager
+        || m_args.contains(QStringLiteral("--cookies-from-browser"))
+        || m_args.contains(QStringLiteral("--cookies"))) {
+        return false;
+    }
+
+    static const QRegularExpression authenticationRegex(
+        QStringLiteral("login required|log[ -]?in required|sign[ -]?in required|"
+                       "authentication required|not authenticated|unauthorized|http(?: error)? 401|"
+                       "cookies? (?:are )?(?:required|needed)|requires? (?:a )?login|"
+                       "please (?:log|sign) in"),
+        QRegularExpression::CaseInsensitiveOption);
+    if (!authenticationRegex.match(diagnostic).hasMatch()) {
+        return false;
+    }
+
+    QString browser = m_configManager->get(QStringLiteral("General"),
+        QStringLiteral("gallery_cookies_from_browser"), QStringLiteral("None")).toString().trimmed();
+    if (browser.isEmpty() || browser.compare(QStringLiteral("None"), Qt::CaseInsensitive) == 0) {
+        browser = m_configManager->get(QStringLiteral("General"),
+            QStringLiteral("cookies_from_browser"), QStringLiteral("None")).toString().trimmed();
+    }
+    if (browser.isEmpty() || browser.compare(QStringLiteral("None"), Qt::CaseInsensitive) == 0) {
+        return false;
+    }
+
+    m_retriedWithBrowserCookies = true;
+    const qsizetype urlIndex = m_args.isEmpty() ? -1 : m_args.size() - 1;
+    if (urlIndex >= 0) {
+        m_args.insert(urlIndex, QStringLiteral("--cookies-from-browser"));
+        m_args.insert(urlIndex + 1, browser.toLower());
+    } else {
+        m_args << QStringLiteral("--cookies-from-browser") << browser.toLower();
+    }
+
+    qWarning() << "[GalleryDlWorker] Authentication requirement detected for" << m_id
+               << "; retrying once with the configured browser cookies.";
+    emit progressUpdated(m_id, {
+        {QStringLiteral("progress"), -1},
+        {QStringLiteral("status"), tr("Sign-in appears to be required; retrying with browser cookies...")}
+    });
+    start();
+    return true;
 }
 
 void GalleryDlWorker::onProcessError(QProcess::ProcessError processError)

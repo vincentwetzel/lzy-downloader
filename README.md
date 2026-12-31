@@ -87,7 +87,7 @@ input are reported as incomplete-transfer failures before metadata embedding.
 - 🎚️ **Media-Aware Quality Warnings** — Video-resolution warnings apply only to video downloads; audio extraction remains audio-labeled even when yt-dlp transfers a combined video/audio source
 - 🔗 **Useful Quality Warnings** — Low-quality video warnings include the media title and a clickable source link when the URL is complete
 - 🖼️ **Thumbnail Embedding** — Automatic thumbnail download, bounded preview loading, and embedding for videos and audio
-- 🌐 **Browser Cookies** — yt-dlp video/audio downloads start without browser cookies and retry once with the selected browser's cookies only when yt-dlp reports a sign-in, age-verification, membership, or CAPTCHA requirement
+- 🌐 **Browser Cookies** — Video, audio, and gallery downloads start without browser cookies and retry once with the selected browser's cookies only when the extractor reports an authentication requirement. Metadata-only playlist probes may use browser cookies to identify authenticated playlists.
 - 🧩 **Cross-platform Chrome Browser Companion** — The optional extension can enqueue the active
   tab with request-scoped cookies, show only its own jobs, and request
   cancellation through the installed native-messaging host on Windows, Linux,
@@ -314,7 +314,7 @@ Orderly shutdown waits for the final queue snapshot before exit.
 - **Output templates** — Type-specific video/audio templates inherit the shared default when blank and are validated with `yt-dlp` before saving
 - **Metadata** — Embed titles, artists, and thumbnails
 - **SponsorBlock** — Automatically skip sponsored segments
-- **Browser Cookies** - Select a browser for authentication retries; video/audio downloads use it only after yt-dlp reports an explicit sign-in, age-verification, membership, or CAPTCHA requirement. Metadata-only playlist probes may use the selected browser cookies to identify authenticated playlists.
+- **Browser Cookies** - Select a browser for authentication retries; video/audio downloads use it after yt-dlp reports sign-in, age-verification, membership, CAPTCHA, or an authentication-related empty-media response. Gallery downloads use it after gallery-dl reports an explicit login, authentication, 401, or cookie requirement. Metadata-only playlist probes may use the selected browser cookies to identify authenticated playlists.
 - **Livestream replays** - Completed livestreams are detected from yt-dlp `live_status` metadata and downloaded as archived media; active/upcoming streams keep native wait and Finish Now behavior
 - **Download History links** - Valid HTTP/HTTPS source URLs are keyboard-accessible links; malformed or incomplete values remain plain text
 - **Queue previews** - Queued rows begin loading supplied remote thumbnails immediately, newly queued interactive rows are revealed in Active Downloads, and long titles wrap within narrow windows so row actions remain reachable

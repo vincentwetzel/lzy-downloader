@@ -43,6 +43,7 @@ public:
     bool callIsIncompleteMediaDiagnosticLine(const QString &line) const { return isIncompleteMediaDiagnosticLine(line); }
     bool callHasFatalDownloadDiagnostic() const { return hasFatalDownloadDiagnostic(); }
     bool callHasIncompleteMediaDiagnostic() const { return hasIncompleteMediaDiagnostic(); }
+    bool callHasAuthenticationRequiredDiagnostic() const { return hasAuthenticationRequiredDiagnostic(); }
     QStringList arguments() const { return m_args; }
 
     // Expose internal state for assertions
@@ -164,6 +165,12 @@ void TestYtDlpWorker::testYtDlpErrorParsing() {
     for (const QList<QVariant> &arguments : cookieProgressSpy) {
         QVERIFY(!arguments.at(1).toMap().value(QStringLiteral("status")).toString().contains(QStringLiteral("Browser cookies")));
     }
+
+    TestableYtDlpWorker emptyMediaCookieWorker(QStringLiteral("emptyMediaCookieRetry"), {}, config, nullptr);
+    emptyMediaCookieWorker.callHandleOutputLine(QStringLiteral(
+        "ERROR: [Instagram] DhYzOheB09T: Instagram sent an empty media response. "
+        "Check if this post is accessible in your browser without being logged-in."));
+    QVERIFY(emptyMediaCookieWorker.callHasAuthenticationRequiredDiagnostic());
 }
 
 void TestYtDlpWorker::testCookieExtractionAndEjsDiagnosticsAcrossInstallTypes() {
