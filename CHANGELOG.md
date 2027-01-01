@@ -9,10 +9,14 @@ Older historical changelogs (pre-v1.1.25) can be found in [docs/CHANGELOG_ARCHIV
 
 ## Unreleased
 
+## [1.2.73] - 2026-12-31
+
 - **Gallery browser-cookie fallback:** Start gallery-dl without browser cookies
   and retry once with the configured browser after an explicit authentication
   diagnostic, matching the yt-dlp download flow. Keep successful partial gallery
   downloads from being restarted.
+- **Extractor catalog:** Refresh supported yt-dlp sites and replace the stale
+  Nitter instance with its current domain.
 
 ## [1.2.72] - 2026-12-25
 
