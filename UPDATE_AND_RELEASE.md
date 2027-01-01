@@ -248,7 +248,11 @@ On each runner, the workflow:
   macOS)
 - On Windows, runs `makensis` from `PATH` when available, otherwise the standard NSIS installation path, against `LzyDownloader.nsi` with `/DAPP_VERSION=<generated app version>` and `/DRELEASE_BUILD_DIR=build-release\Release`. If the repository variable `LZY_BROWSER_EXTENSION_ID` is configured with the final 32-character Store ID, the release builder passes it into the desktop build and installer for exact native-host registration; if unset, production registration remains disabled.
 - The Windows installer finish page offers a checked-by-default option to launch `LzyDownloader.exe` after installation
-- On Linux, stages a clean `build-release/AppDir`, caches linuxdeploy and its Qt plugin under `build-release/tooling/`, generates a linuxdeploy desktop file whose `Icon` matches the resized release PNG, and packages `build-release/LzyDownloader-<version>-x86_64.AppImage`
+- On Linux, stages a clean `build-release/AppDir` including both extractor
+  catalogs beside the executable, caches linuxdeploy and its Qt plugin under
+  `build-release/tooling/`, generates a linuxdeploy desktop file whose `Icon`
+  matches the resized release PNG, and packages
+  `build-release/LzyDownloader-<version>-x86_64.AppImage`
 - On Linux, selects qmake from the Qt SDK that built the executable so
   linuxdeploy discovers the same Qt modules; the QtSql SQLite driver is
   included through the explicit QtSql module.
@@ -257,7 +261,12 @@ On each runner, the workflow:
   the scan so optional drivers cannot break the SQLite-only bundle.
   Platform-service libraries such as D-Bus are excluded from linuxdeploy's ELF
   scan.
-- On macOS, runs `macdeployqt`, converts the release PNG into the bundle's ICNS icon, and emits `LzyDownloader-<version>-macos-x86_64.dmg` or `LzyDownloader-<version>-macos-arm64.dmg` according to the runner architecture. A transient `hdiutil` `Resource busy` error is retried twice before packaging fails.
+- On macOS, places both extractor catalogs beside the app executable, runs
+  `macdeployqt`, converts the release PNG into the bundle's ICNS icon, and emits
+  `LzyDownloader-<version>-macos-x86_64.dmg` or
+  `LzyDownloader-<version>-macos-arm64.dmg` according to the runner
+  architecture. A transient `hdiutil` `Resource busy` error is retried twice
+  before packaging fails.
 - Linux packages the browser host into the AppImage; macOS places it inside the
   application bundle. When the installed application first launches, it
   registers Chrome/Chromium native messaging for the current user on that OS.
@@ -451,6 +460,9 @@ https://github.com/vincentwetzel/lzy-downloader/releases:
 - [ ] Application update tested with clipboard auto-paste/enqueue enabled; hover or clipboard events are deferred during the update check/prompt/handoff and a cancelled update replays the latest deferred action after startup setup
 - [ ] Silent application update verified to relaunch the freshly installed `LzyDownloader.exe` after NSIS completes
 - [ ] Intel and Apple Silicon DMGs mount and launch with deployed Qt plugins and the SQLite driver
+- [ ] Both macOS DMGs contain `extractors_yt-dlp.json` and `extractors_gallery-dl.json` beside `LzyDownloader` and Supported Sites loads the bundled catalogs
+- [ ] Launch the macOS app from Finder and confirm External Tools detects Homebrew binaries in the standard Intel and Apple Silicon prefixes
+- [ ] Ubuntu apt setup requests administrator authorization through PolicyKit when available and the installed tools appear after refresh
 - [ ] macOS updater selects only the matching architecture DMG and opens it in Finder for installation
 - [ ] Timestamped logging verified under each platform's application-local data root
 - [ ] Log retention verified (startup cleanup keeps only the 5 most recent logs)

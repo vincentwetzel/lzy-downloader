@@ -413,6 +413,17 @@ def main():
             sys.exit(1)
         app_bundle = app_candidates[0]
 
+        # Runtime lookup expects the extractor catalogs beside the executable.
+        # Keep them in the final bundle explicitly instead of relying on the
+        # build-system's post-build copy surviving bundle staging.
+        app_macos_dir = app_bundle / "Contents" / "MacOS"
+        for catalog_name in ("extractors_yt-dlp.json", "extractors_gallery-dl.json"):
+            catalog = Path(catalog_name)
+            if not catalog.is_file():
+                log(f"Error: Required extractor catalog is missing: {catalog}", RED)
+                sys.exit(1)
+            shutil.copy2(catalog, app_macos_dir / catalog.name)
+
         built_host = find_browser_host(build_dir)
         if built_host is None:
             log("Error: Could not locate compiled LzyDownloaderBrowserHost executable", RED)

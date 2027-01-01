@@ -228,11 +228,15 @@ remains authoritative for the detailed behavior.
   `--playlist-items` only to the real download. Preserve thumbnails, playlist
   metadata, and `live_status` while replacing placeholders.
 - Resolve binaries through the shared resolver: explicit overrides, selected
-  app-managed/system preference, app/user paths, `PATH`, and package candidates.
+  app-managed/system preference, app/user paths, `PATH`, and platform package
+  candidates. On macOS, include the standard Homebrew and MacPorts binary
+  directories even when a GUI launch provides a limited `PATH`.
   App-managed binary installers stage downloaded files, run a version check,
   and replace the active executable only after validation succeeds. Automatic
   updates of app-managed tools use these installers; package managers retain
-  ownership of package-managed updates.
+  ownership of package-managed updates. Linux apt installation uses PolicyKit
+  elevation when available; macOS app-managed yt-dlp and Deno installs support
+  either curl or wget.
   Pip-installed yt-dlp updates request the `default` extra so `yt-dlp-ejs` is
   updated with yt-dlp. Use the resolved script's interpreter when its launcher
   or adjacent environment identifies one; otherwise the updater falls back to
@@ -488,6 +492,7 @@ remains authoritative for the detailed behavior.
   only the application target in parallel. Linux selects qmake from that SDK,
   deploys dynamic Qt/SQLite with linuxdeploy, caches linuxdeploy under
   `build-release/tooling/`, and emits the AppImage under `build-release/`.
+  AppImage and DMG bundles place both extractor catalogs beside the executable.
   macOS emits x86_64 and arm64 DMGs.
 - Release CI no longer resolves or compiles Qt through vcpkg. Local/source
   builds may still use the pinned vcpkg manifest and optional triplets. CI

@@ -121,6 +121,18 @@ def package_linux(app_version, build_dir, log, run_command):
     if appdir.exists():
         shutil.rmtree(appdir)
 
+    # The application resolves its bundled extractor catalogs beside the
+    # executable. linuxdeploy copies the executable into usr/bin, but it does
+    # not know these project data files need to follow it.
+    app_bin_dir = appdir / "usr" / "bin"
+    app_bin_dir.mkdir(parents=True, exist_ok=True)
+    for catalog_name in ("extractors_yt-dlp.json", "extractors_gallery-dl.json"):
+        catalog = Path(catalog_name)
+        if not catalog.is_file():
+            log(f"Error: Required extractor catalog is missing: {catalog}", RED)
+            sys.exit(1)
+        shutil.copy2(catalog, app_bin_dir / catalog.name)
+
     # Prevent linuxdeploy from traversing Windows mounts when invoked under WSL.
     path_env = os.environ.get("PATH", "")
     os.environ["PATH"] = ":".join(

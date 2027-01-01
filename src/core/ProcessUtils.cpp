@@ -563,6 +563,7 @@ FoundBinary resolveBinary(const QString& name, ConfigManager* configManager)
     searchDirs << QStringLiteral("/usr/bin");
     searchDirs << QStringLiteral("/bin");
     searchDirs << QStringLiteral("/opt/homebrew/bin");
+    searchDirs << QStringLiteral("/opt/local/bin");
     searchDirs << QDir(QDir::homePath()).filePath(QStringLiteral(".local/bin"));
     searchDirs << QDir(QDir::homePath()).filePath(QStringLiteral("bin"));
     searchDirs << QDir(QDir::homePath()).filePath(QStringLiteral(".deno/bin"));

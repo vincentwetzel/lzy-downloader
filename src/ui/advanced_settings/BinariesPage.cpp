@@ -1549,12 +1549,26 @@ QList<BinariesPage::InstallOption> BinariesPage::buildInstallOptions(const QStri
 #endif
     };
 
+    auto findInstallExecutable = [](const QString &program) {
+        QStringList searchPaths = QProcessEnvironment::systemEnvironment()
+            .value(QStringLiteral("PATH"))
+            .split(QDir::listSeparator(), Qt::SkipEmptyParts);
+#ifndef Q_OS_WIN
+        searchPaths << QStringLiteral("/usr/local/bin")
+                    << QStringLiteral("/opt/homebrew/bin")
+                    << QStringLiteral("/opt/local/bin")
+                    << QStringLiteral("/usr/bin")
+                    << QStringLiteral("/bin");
+#endif
+        return QStandardPaths::findExecutable(program, searchPaths);
+    };
+
     auto addOptionIfPresent = [&](const QString &program, const QStringList &arguments, const QString &description) {
         QString programPath;
         bool isWindowsAppsAlias = false;
 
         // First try standard PATH lookup
-        QString foundPath = QStandardPaths::findExecutable(program);
+        QString foundPath = findInstallExecutable(program);
         if (!foundPath.isEmpty()) {
             programPath = foundPath;
         }
@@ -1590,12 +1604,35 @@ QList<BinariesPage::InstallOption> BinariesPage::buildInstallOptions(const QStri
         options.append(option);
     };
 
+    auto addAptInstallOption = [&](const QString &package, const QString &description) {
+        if (!isLinux()) {
+            return;
+        }
+
+        const QString pkexecPath = findInstallExecutable(QStringLiteral("pkexec"));
+        if (!pkexecPath.isEmpty()) {
+            addOptionIfPresent(QStringLiteral("pkexec"),
+                               {QStringLiteral("apt-get"), QStringLiteral("install"),
+                                QStringLiteral("-y"), package}, description);
+            return;
+        }
+
+        // Keep a visible fallback for root sessions and systems without a
+        // PolicyKit agent. Non-root failures are shown in the install output.
+        addOptionIfPresent(QStringLiteral("apt-get"),
+                           {QStringLiteral("install"), QStringLiteral("-y"), package}, description);
+    };
+
     if (binaryName == QStringLiteral("yt-dlp")) {
         // Stage and validate the GitHub nightly before replacing the managed copy.
-        const QString curlPath = QStandardPaths::findExecutable(QStringLiteral("curl"));
-        if (!curlPath.isEmpty() && !managedRoot.isEmpty()) {
+        QString downloaderPath = findInstallExecutable(QStringLiteral("curl"));
+        const bool useWget = downloaderPath.isEmpty();
+        if (useWget) {
+            downloaderPath = findInstallExecutable(QStringLiteral("wget"));
+        }
+        if (!downloaderPath.isEmpty() && !managedRoot.isEmpty()) {
             InstallOption opt;
-            opt.label = tr("curl (yt-dlp nightly)");
+            opt.label = tr("%1 (yt-dlp nightly)").arg(QFileInfo(downloaderPath).fileName());
             opt.extraData.insert(QStringLiteral("is_windows_apps_alias"), false);
             QString executableName = QStringLiteral("yt-dlp");
             QString downloadUrl = QStringLiteral("https://github.com/yt-dlp/yt-dlp-nightly-builds/releases/latest/download/yt-dlp");
@@ -1613,14 +1650,19 @@ QList<BinariesPage::InstallOption> BinariesPage::buildInstallOptions(const QStri
 #ifdef Q_OS_WIN
             downloadPath += QStringLiteral(".exe");
 #endif
-            opt.program = curlPath;
-            opt.arguments = {QStringLiteral("--fail"), QStringLiteral("--location"),
-                             QStringLiteral("--silent"), QStringLiteral("--show-error"),
-                             QStringLiteral("--retry"), QStringLiteral("3"),
-                             QStringLiteral("--create-dirs"), QStringLiteral("--output"),
-                             downloadPath, downloadUrl};
+            opt.program = downloaderPath;
+            if (useWget) {
+                opt.arguments = {QStringLiteral("--tries=3"), QStringLiteral("--output-document"),
+                                 downloadPath, downloadUrl};
+            } else {
+                opt.arguments = {QStringLiteral("--fail"), QStringLiteral("--location"),
+                                 QStringLiteral("--silent"), QStringLiteral("--show-error"),
+                                 QStringLiteral("--retry"), QStringLiteral("3"),
+                                 QStringLiteral("--create-dirs"), QStringLiteral("--output"),
+                                 downloadPath, downloadUrl};
+            }
 #ifndef Q_OS_WIN
-            const QString shellPath = QStandardPaths::findExecutable(QStringLiteral("sh"));
+            const QString shellPath = findInstallExecutable(QStringLiteral("sh"));
             if (!shellPath.isEmpty()) {
                 const QString validationScript = QStringLiteral(
                     "set -eu; candidate=$1; target=$2; "
@@ -1644,6 +1686,7 @@ QList<BinariesPage::InstallOption> BinariesPage::buildInstallOptions(const QStri
         if (isWindows()) addOptionIfPresent(QStringLiteral("scoop"), {QStringLiteral("install"), QStringLiteral("yt-dlp-nightly")}, tr("Install yt-dlp (nightly) with Scoop. Requires the 'extras' bucket (`scoop bucket add extras`)."));
         if (isWindows()) addOptionIfPresent(QStringLiteral("winget"), {QStringLiteral("install"), QStringLiteral("--id"), QStringLiteral("yt-dlp.yt-dlp"), QStringLiteral("--exact"), QStringLiteral("--accept-package-agreements"), QStringLiteral("--accept-source-agreements")}, tr("Install yt-dlp (stable) with WinGet."));
         if (isWindows()) addOptionIfPresent(QStringLiteral("choco"), {QStringLiteral("install"), QStringLiteral("-y"), QStringLiteral("yt-dlp")}, tr("Install yt-dlp (stable) with Chocolatey."));
+        addAptInstallOption(QStringLiteral("yt-dlp"), tr("Install yt-dlp with the Ubuntu/Debian package manager."));
         if (isMacOS() || isLinux()) addOptionIfPresent(QStringLiteral("brew"), {QStringLiteral("install"), QStringLiteral("yt-dlp"), QStringLiteral("--HEAD")}, tr("Install yt-dlp (latest from master) with Homebrew."));
     } else if (binaryName == QStringLiteral("ffmpeg") || binaryName == QStringLiteral("ffprobe")) {
         if (isWindows() && !managedRoot.isEmpty()) {
@@ -1707,7 +1750,7 @@ QList<BinariesPage::InstallOption> BinariesPage::buildInstallOptions(const QStri
         if (isWindows()) addOptionIfPresent(QStringLiteral("winget"), {QStringLiteral("install"), QStringLiteral("--id"), QStringLiteral("Gyan.FFmpeg"), QStringLiteral("--exact"), QStringLiteral("--accept-package-agreements"), QStringLiteral("--accept-source-agreements")}, tr("Install FFmpeg (includes ffprobe) with WinGet."));
         if (isWindows()) addOptionIfPresent(QStringLiteral("choco"), {QStringLiteral("install"), QStringLiteral("-y"), QStringLiteral("ffmpeg")}, tr("Install FFmpeg (includes ffprobe) with Chocolatey."));
         if (isWindows()) addOptionIfPresent(QStringLiteral("scoop"), {QStringLiteral("install"), QStringLiteral("ffmpeg")}, tr("Install FFmpeg (includes ffprobe) with Scoop."));
-        if (isLinux()) addOptionIfPresent(QStringLiteral("apt"), {QStringLiteral("install"), QStringLiteral("-y"), QStringLiteral("ffmpeg")}, tr("Install FFmpeg (includes ffprobe) with apt."));
+        addAptInstallOption(QStringLiteral("ffmpeg"), tr("Install FFmpeg (includes ffprobe) with apt."));
         if (isLinux()) addOptionIfPresent(QStringLiteral("dnf"), {QStringLiteral("install"), QStringLiteral("-y"), QStringLiteral("ffmpeg")}, tr("Install FFmpeg (includes ffprobe) with dnf."));
         if (isLinux()) addOptionIfPresent(QStringLiteral("pacman"), {QStringLiteral("-S"), QStringLiteral("--noconfirm"), QStringLiteral("ffmpeg")}, tr("Install FFmpeg (includes ffprobe) with pacman."));
         if (isMacOS() || isLinux()) addOptionIfPresent(QStringLiteral("brew"), {QStringLiteral("install"), QStringLiteral("ffmpeg")}, tr("Install FFmpeg (includes ffprobe) with Homebrew."));
@@ -1741,12 +1784,13 @@ QList<BinariesPage::InstallOption> BinariesPage::buildInstallOptions(const QStri
         if (isWindows()) addOptionIfPresent(QStringLiteral("winget"), {QStringLiteral("install"), QStringLiteral("--id"), QStringLiteral("mikf.gallery-dl.Nightly"), QStringLiteral("--exact"), QStringLiteral("--accept-package-agreements"), QStringLiteral("--accept-source-agreements")}, tr("Install gallery-dl (nightly) with WinGet."));
         if (isWindows()) addOptionIfPresent(QStringLiteral("choco"), {QStringLiteral("install"), QStringLiteral("-y"), QStringLiteral("gallery-dl")}, tr("Install gallery-dl with Chocolatey."));
         if (isWindows()) addOptionIfPresent(QStringLiteral("scoop"), {QStringLiteral("install"), QStringLiteral("gallery-dl")}, tr("Install gallery-dl with Scoop."));
+        addAptInstallOption(QStringLiteral("gallery-dl"), tr("Install gallery-dl with the Ubuntu/Debian package manager."));
         if (isMacOS() || isLinux()) addOptionIfPresent(QStringLiteral("brew"), {QStringLiteral("install"), QStringLiteral("gallery-dl")}, tr("Install gallery-dl with Homebrew."));
     } else if (binaryName == QStringLiteral("aria2c")) {
         if (isWindows()) addOptionIfPresent(QStringLiteral("winget"), {QStringLiteral("install"), QStringLiteral("--id"), QStringLiteral("aria2.aria2"), QStringLiteral("--exact"), QStringLiteral("--accept-package-agreements"), QStringLiteral("--accept-source-agreements")}, tr("Install aria2 with WinGet."));
         if (isWindows()) addOptionIfPresent(QStringLiteral("choco"), {QStringLiteral("install"), QStringLiteral("-y"), QStringLiteral("aria2")}, tr("Install aria2 with Chocolatey."));
         if (isWindows()) addOptionIfPresent(QStringLiteral("scoop"), {QStringLiteral("install"), QStringLiteral("aria2")}, tr("Install aria2 with Scoop."));
-        if (isLinux()) addOptionIfPresent(QStringLiteral("apt"), {QStringLiteral("install"), QStringLiteral("-y"), QStringLiteral("aria2")}, tr("Install aria2 with apt."));
+        addAptInstallOption(QStringLiteral("aria2"), tr("Install aria2 with apt."));
         if (isLinux()) addOptionIfPresent(QStringLiteral("dnf"), {QStringLiteral("install"), QStringLiteral("-y"), QStringLiteral("aria2")}, tr("Install aria2 with dnf."));
         if (isLinux()) addOptionIfPresent(QStringLiteral("pacman"), {QStringLiteral("-S"), QStringLiteral("--noconfirm"), QStringLiteral("aria2")}, tr("Install aria2 with pacman."));
         if (isMacOS() || isLinux()) addOptionIfPresent(QStringLiteral("brew"), {QStringLiteral("install"), QStringLiteral("aria2")}, tr("Install aria2 with Homebrew."));
@@ -1796,9 +1840,13 @@ QList<BinariesPage::InstallOption> BinariesPage::buildInstallOptions(const QStri
             markAsAppManaged(opt, targetPath);
             options.append(opt);
 #else
-            const QString curlPath = QStandardPaths::findExecutable(QStringLiteral("curl"));
-            const QString shellPath = QStandardPaths::findExecutable(QStringLiteral("sh"));
-            if (!curlPath.isEmpty() && !shellPath.isEmpty()) {
+            QString downloaderPath = findInstallExecutable(QStringLiteral("curl"));
+            const bool useWget = downloaderPath.isEmpty();
+            if (useWget) {
+                downloaderPath = findInstallExecutable(QStringLiteral("wget"));
+            }
+            const QString shellPath = findInstallExecutable(QStringLiteral("sh"));
+            if (!downloaderPath.isEmpty() && !shellPath.isEmpty()) {
                 const QString targetPath = QDir(managedBinDir).filePath(QStringLiteral("deno"));
                 const QString installerPath = QDir(QStandardPaths::writableLocation(QStandardPaths::TempLocation))
                     .filePath(QStringLiteral("lzy-downloader-deno-%1-install.sh")
@@ -1810,12 +1858,17 @@ QList<BinariesPage::InstallOption> BinariesPage::buildInstallOptions(const QStri
                     QUuid::createUuid().toString(QUuid::WithoutBraces);
                 InstallOption opt;
                 opt.label = tr("Deno official installer");
-                opt.program = curlPath;
-                opt.arguments = {QStringLiteral("--fail"), QStringLiteral("--silent"),
-                                 QStringLiteral("--show-error"), QStringLiteral("--location"),
-                                 QStringLiteral("--retry"), QStringLiteral("3"),
-                                 QStringLiteral("--output"), installerPath,
-                                 QStringLiteral("https://deno.land/install.sh")};
+                opt.program = downloaderPath;
+                if (useWget) {
+                    opt.arguments = {QStringLiteral("--tries=3"), QStringLiteral("--output-document"),
+                                     installerPath, QStringLiteral("https://deno.land/install.sh")};
+                } else {
+                    opt.arguments = {QStringLiteral("--fail"), QStringLiteral("--silent"),
+                                     QStringLiteral("--show-error"), QStringLiteral("--location"),
+                                     QStringLiteral("--retry"), QStringLiteral("3"),
+                                     QStringLiteral("--output"), installerPath,
+                                     QStringLiteral("https://deno.land/install.sh")};
+                }
                 const QString installScript = QStringLiteral(
                     "set -eu; installer=$1; install_root=$2; target=$3; staged=$4; "
                     "trap 'rm -f \"$installer\" \"$staged\"; rm -rf \"$install_root\"' EXIT; "

@@ -9,6 +9,12 @@ Older historical changelogs (pre-v1.1.25) can be found in [docs/CHANGELOG_ARCHIV
 
 ## Unreleased
 
+- **Linux and macOS tool setup:** Elevate apt installs through PolicyKit, offer
+  Ubuntu/Debian packages for yt-dlp and gallery-dl, find Homebrew and download
+  tools from standard macOS locations when a GUI launch has a limited PATH, and
+  support wget when curl is unavailable for app-managed yt-dlp and Deno installs.
+  Stage both extractor catalogs beside the executable in AppImage and DMG builds.
+
 ## [1.2.73] - 2026-12-31
 
 - **Gallery browser-cookie fallback:** Start gallery-dl without browser cookies
