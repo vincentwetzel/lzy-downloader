@@ -9,6 +9,8 @@ Older historical changelogs (pre-v1.1.25) can be found in [docs/CHANGELOG_ARCHIV
 
 ## Unreleased
 
+## [1.2.74] - 2026-12-31
+
 - **Linux and macOS tool setup:** Elevate apt installs through PolicyKit, offer
   Ubuntu/Debian packages for yt-dlp and gallery-dl, find Homebrew and download
   tools from standard macOS locations when a GUI launch has a limited PATH, and
