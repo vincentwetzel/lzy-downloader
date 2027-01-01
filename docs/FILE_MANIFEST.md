@@ -70,7 +70,7 @@ Public/project guidance is in `README.md`, `CONTRIBUTING.md`, `SECURITY.md`,
 | yt-dlp/gallery pipeline | `src/core/DiagnosticTail.h`, `src/core/YtDlpDiagnostics.h`, `src/core/YtDlpWorker.*`, `src/core/YtDlpWorkerProcess.cpp`, `src/core/YtDlpWorkerProcessOutput.cpp`, `src/core/YtDlpWorkerInfoJson.cpp`, `src/core/YtDlpWorkerProcessHelpers.h`, `src/core/YtDlpWorkerDiagnostics.cpp`, `src/core/YtDlpWorkerFfmpegDiagnostics.cpp`, `src/core/YtDlpWorkerTransfers.cpp`, `src/core/GalleryDlWorker.*` |
 | Probe/arguments/live state | `src/core/PlaylistExpansionWorker.*`, `src/core/PlaylistExpansionParser.*`, `src/core/YtDlpArgsBuilder.*`, `src/core/YtDlpLiveStatus.h` |
 | Metadata/FFmpeg | `src/core/ArtworkNormalizer.*`, `src/core/MetadataEmbedder.*`, `src/core/YtDlpWorkerFfmpegDiagnostics.cpp`, `src/core/download_pipeline/FfmpegMuxer.*` |
-| Tools/processes | `src/core/ProcessDiagnostics.*`, `src/core/ProcessUtils.*`, `src/core/SmartBinaryResolver.*`, `src/core/BaseBinaryUpdater.*`, `src/core/StartupWorker.*` |
+| Tools/processes | `src/core/ProcessDiagnostics.*`, `src/core/ProcessUtils.*`, `src/core/SmartBinaryResolver.*`, `src/core/BaseBinaryUpdater.*`, `src/core/SystemPackageUpdateChecker.*`, `src/core/LinuxFfmpegBuildVersion.h`, `src/core/StartupWorker.*` |
 | API/update/power/logging | `src/core/LocalApiServer.*`, `src/core/AppUpdater.*`, `src/core/PowerInhibitor.*`, `src/utils/LogManager.*` |
 | Main UI | `src/ui/MainWindow.*`, `src/ui/MainWindowConnections.cpp`, `src/ui/MainWindowDownloadConnections.cpp`, `src/ui/MainWindowDownloadRequestConnections.cpp`, `src/ui/MainWindowStartupConnections.cpp`, `src/ui/MainWindowUiBuilder.*`, `src/ui/CoordinatorWindowActivation.*`, `src/ui/StartTab.*`, `src/ui/ActiveDownloadsTab.*`, `src/ui/DownloadItemWidget.cpp`, `src/ui/DownloadItemWidgetProgress.cpp`, `src/ui/DownloadItemWidgetIcons.h`, `src/ui/DownloadHistoryTab.*`, `src/ui/DownloadHistoryList.*`, `src/ui/DownloadHistoryStorage.*`, `src/ui/DownloadHistoryThumbnailPath.h`, `src/ui/DownloadThumbnailCache.h` |
 | Settings UI | `src/ui/advanced_settings/*`, `src/ui/MissingBinariesDialog.*` |
@@ -84,6 +84,7 @@ paths/headless Qt. Main focused files are:
 |---|---|
 | Manager/probe/gallery/playlist | `TestDownloadManager.cpp`, `TestDownloadManagerPivot.cpp`, `TestPlaylistRetry.cpp`, `FakeYtDlp.cpp`, `TestGalleryDlArgsBuilder.cpp`, `TestPlaylistExpansionParser.cpp` |
 | UI/startup responsiveness, history thumbnails and scroll bounds | `TestUIWidgets.cpp`, `TestDownloadItemWidgetPivot.cpp`, `TestDownloadHistoryThumbnails.cpp`, `TestCoordinatorWindowActivation.cpp`, `TestStartupWorker.cpp` |
+| Linux binary package and FFmpeg build updates | `TestLinuxBinaryUpdates.cpp` |
 | Audio artwork normalization and edge-region regression coverage (JPEG fixture) | `TestArtworkNormalizer.cpp` |
 | Queue/archive/temp/replacement | `TestDownloadQueueManager.cpp`, `TestDownloadQueueState.cpp`, `TestDownloadTempCleanup.cpp`, `TestFileReplacement.cpp` |
 | Cross-process worker admission and writable-state fallback | `TestGlobalDownloadLimiter.cpp` |

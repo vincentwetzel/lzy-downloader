@@ -3,6 +3,8 @@
 #include "VersionParser.h"
 #include "core/SmartBinaryResolver.h"
 #include "core/BaseBinaryUpdater.h"
+#include "core/SystemPackageUpdateChecker.h"
+#include "core/LinuxFfmpegBuildVersion.h"
 
 #include <QDebug> // Ensure this is included
 #include <QMetaObject>
@@ -12,6 +14,8 @@
 #include <QNetworkReply>
 #include <QNetworkRequest>
 #include <QFileInfo>
+#include <QDir>
+#include <QStandardPaths>
 #include <QJsonDocument>
 #include <QJsonObject>
 
@@ -226,11 +230,18 @@ void StartupWorker::start() {
         return parts.isEmpty() ? QStringLiteral("0.0.0") : parts.last();
     }, false, &m_galleryDlCheckDone);
 
-    setupUpdater(m_ffmpegUpdater, QStringLiteral("ffmpeg"), QStringLiteral("GyanD/codexffmpeg"), [](const QString &output) {
-        static const QRegularExpression re(QStringLiteral("ffmpeg version (.*?)(?:\\s+Copyright|\\s+built|$)"));
-        QRegularExpressionMatch match = re.match(output);
-        return match.hasMatch() ? match.captured(1).trimmed() : QString();
-    }, true, &m_ffmpegCheckDone);
+    setupUpdater(m_ffmpegUpdater, QStringLiteral("ffmpeg"),
+#ifdef Q_OS_LINUX
+        QStringLiteral("FFmpeg-Builds/FFmpeg-Builds"), [](const QString &output) {
+            return LinuxFfmpegBuildVersion::fromExecutableOutput(output);
+        }, true, &m_ffmpegCheckDone);
+#else
+        QStringLiteral("GyanD/codexffmpeg"), [](const QString &output) {
+            static const QRegularExpression re(QStringLiteral("ffmpeg version (.*?)(?:\\s+Copyright|\\s+built|$)"));
+            const QRegularExpressionMatch match = re.match(output);
+            return match.hasMatch() ? match.captured(1).trimmed() : QString();
+        }, true, &m_ffmpegCheckDone);
+#endif
 
     setupUpdater(m_denoUpdater, QStringLiteral("deno"), QStringLiteral("https://dl.deno.land/release-latest.txt"), [](const QString &output) {
         static const QRegularExpression re(QStringLiteral("deno\\s+([0-9]+(?:\\.[0-9]+)+)"));
@@ -246,6 +257,55 @@ void StartupWorker::start() {
 
 void StartupWorker::checkFfmpegAndDenoVersions() {
     qInfo() << "[StartupWorker::checkFfmpegAndDenoVersions] Probing local FFmpeg and Deno versions...";
+#ifdef Q_OS_LINUX
+    const ProcessUtils::FoundBinary ffmpeg = ProcessUtils::resolveBinary(QStringLiteral("ffmpeg"), m_configManager);
+    const QString managedBinDir = QDir(m_configManager->getConfigDir()).filePath(QStringLiteral("bin"));
+    const bool systemAutoDetected = ffmpeg.source == QStringLiteral("System PATH") &&
+        m_configManager->get(QStringLiteral("Binaries"), QStringLiteral("ffmpeg_auto_detected"), true).toBool() &&
+        !QDir::cleanPath(ffmpeg.path).startsWith(QDir::cleanPath(managedBinDir) + QDir::separator());
+    if (systemAutoDetected) {
+        const SystemPackageUpdateState package = SystemPackageUpdateChecker::check(
+            QStringLiteral("ffmpeg"), ffmpeg.path,
+            [](const QString &program, const QStringList &arguments, int timeoutMs) {
+                PackageCommandResult result;
+                const QString resolvedProgram = QStandardPaths::findExecutable(program);
+                if (resolvedProgram.isEmpty()) {
+                    return result;
+                }
+                QProcess process;
+                process.setProcessChannelMode(QProcess::MergedChannels);
+                process.start(resolvedProgram, arguments);
+                if (!process.waitForStarted(qMin(timeoutMs, 5000)) || !process.waitForFinished(timeoutMs)) {
+                    return result;
+                }
+                result.started = process.exitStatus() == QProcess::NormalExit;
+                result.exitCode = process.exitCode();
+                result.standardOutput = QString::fromUtf8(process.readAllStandardOutput()).trimmed();
+                return result;
+            });
+        m_configManager->set(QStringLiteral("Binaries"), QStringLiteral("ffmpeg_system_package_managed"), package.known);
+        const bool updateAvailable = package.known && package.updateAvailable;
+        m_configManager->set(QStringLiteral("Binaries"), QStringLiteral("ffmpeg_update_available"), updateAvailable);
+        if (package.known && updateAvailable) {
+            m_configManager->set(QStringLiteral("Binaries"), QStringLiteral("ffmpeg_latest_version"), package.candidateVersion);
+            emit binaryUpdateRequired(QStringLiteral("ffmpeg"),
+                tr("Your Linux package manager has FFmpeg %1 available; the installed version is older.").arg(package.candidateVersion));
+            qInfo() << "System FFmpeg update available from" << package.manager << "candidate:" << package.candidateVersion;
+        } else {
+            m_configManager->remove(QStringLiteral("Binaries"), QStringLiteral("ffmpeg_latest_version"));
+            qInfo() << "Skipping upstream FFmpeg comparison for system-managed binary; package candidate check available="
+                    << package.known << "update_available=" << updateAvailable;
+        }
+        m_configManager->set(QStringLiteral("Binaries"), QStringLiteral("ffprobe_update_available"), updateAvailable);
+        if (package.known && updateAvailable) {
+            m_configManager->set(QStringLiteral("Binaries"), QStringLiteral("ffprobe_latest_version"), package.candidateVersion);
+        } else {
+            m_configManager->remove(QStringLiteral("Binaries"), QStringLiteral("ffprobe_latest_version"));
+        }
+        m_configManager->save();
+        m_ffmpegCheckDone = true;
+    } else
+#endif
     if (m_ffmpegUpdater) {
         QMetaObject::invokeMethod(m_ffmpegUpdater.get(), &BaseBinaryUpdater::checkForUpdate, Qt::QueuedConnection);
     } else {

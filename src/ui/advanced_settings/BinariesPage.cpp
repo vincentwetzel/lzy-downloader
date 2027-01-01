@@ -40,6 +40,7 @@
 #include <QScrollBar>
 #include <QRegularExpression>
 #include <QScreen>
+#include <QSysInfo>
 #include <QUuid>
 
 #include <algorithm>
@@ -559,6 +560,71 @@ void BinariesPage::updateBinaryFor(const QString &binaryName, bool askForConfirm
         const bool isFfmpegBinary = binaryName == QStringLiteral("ffmpeg") || binaryName == QStringLiteral("ffprobe");
         const bool isAria2Binary = binaryName == QStringLiteral("aria2c");
         if (isFfmpegBinary || isAria2Binary) {
+#ifdef Q_OS_LINUX
+        if (isFfmpegBinary) {
+            const QList<InstallOption> options = buildInstallOptions(binaryName);
+            int appManagedIndex = -1;
+            int systemIndex = -1;
+            for (int i = 0; i < options.size(); ++i) {
+                if (options.at(i).extraData.value(QStringLiteral("is_app_managed")).toBool()) {
+                    appManagedIndex = i;
+                } else if (systemIndex < 0) {
+                    systemIndex = i;
+                }
+            }
+            if (foundBinary.source != QStringLiteral("System PATH")) {
+                systemIndex = -1;
+            }
+
+            if (askForConfirmation && (appManagedIndex >= 0 || systemIndex >= 0)) {
+                QMessageBox msgBox(this);
+                msgBox.setWindowTitle(tr("Update FFmpeg and FFprobe"));
+                msgBox.setText(tr("Choose how to update FFmpeg and FFprobe."));
+                msgBox.setInformativeText(tr("The system package option follows your Linux distribution’s package versions. "
+                                             "The app-managed option installs a current Linux build in LzyDownloader’s private bin folder."));
+                QPushButton *appManagedButton = appManagedIndex >= 0
+                    ? msgBox.addButton(tr("Install app-managed build"), QMessageBox::AcceptRole) : nullptr;
+                QPushButton *systemButton = systemIndex >= 0
+                    ? msgBox.addButton(tr("Update system package"), QMessageBox::ActionRole) : nullptr;
+                msgBox.addButton(QMessageBox::Cancel);
+                msgBox.exec();
+                if (msgBox.clickedButton() == appManagedButton) {
+                    installRecommendedBinary(QStringLiteral("ffmpeg"), closeWhenFinished);
+                } else if (msgBox.clickedButton() == systemButton) {
+                    const InstallOption &option = options.at(systemIndex);
+                    ProcessRunOptions opts;
+                    opts.dialogTitle = tr("Updating FFmpeg and FFprobe");
+                    opts.program = option.program;
+                    opts.arguments = option.arguments;
+                    opts.binaryName = QStringLiteral("ffmpeg");
+                    opts.environmentOverrides = option.extraData.value(QStringLiteral("environment_overrides")).toMap();
+                    opts.followUpProgram = option.extraData.value(QStringLiteral("follow_up_program")).toString();
+                    opts.followUpArguments = option.extraData.value(QStringLiteral("follow_up_arguments")).toStringList();
+                    opts.cleanupPath = option.extraData.value(QStringLiteral("cleanup_path")).toString();
+                    opts.isUpdate = true;
+                    runProcessWithLog(opts);
+                }
+                return;
+            }
+
+            const bool currentPathIsAppManaged = isAppManagedPath(foundBinary.path);
+            if (currentPathIsAppManaged && appManagedIndex >= 0) {
+                installRecommendedBinary(QStringLiteral("ffmpeg"), closeWhenFinished);
+            } else if (systemIndex >= 0) {
+                const InstallOption &option = options.at(systemIndex);
+                ProcessRunOptions opts;
+                opts.dialogTitle = tr("Updating FFmpeg and FFprobe");
+                opts.program = option.program;
+                opts.arguments = option.arguments;
+                opts.binaryName = QStringLiteral("ffmpeg");
+                opts.isUpdate = true;
+                runProcessWithLog(opts);
+            } else if (appManagedIndex >= 0) {
+                installRecommendedBinary(QStringLiteral("ffmpeg"), closeWhenFinished);
+            }
+            return;
+        }
+#endif
 #ifdef Q_OS_WIN
             if (isFfmpegBinary && isAppManagedPath(foundBinary.path)) {
                 if (!askForConfirmation) {
@@ -679,6 +745,9 @@ bool BinariesPage::canUpdateBinaryAutomatically(const QString &binaryName) const
 #ifdef Q_OS_WIN
     return (binaryName == QStringLiteral("ffmpeg") || binaryName == QStringLiteral("ffprobe")) &&
         isAppManagedPath(foundBinary.path);
+#elif defined(Q_OS_LINUX)
+    return (binaryName == QStringLiteral("ffmpeg") || binaryName == QStringLiteral("ffprobe")) &&
+        (isAppManagedPath(foundBinary.path) || foundBinary.source == QStringLiteral("System PATH"));
 #else
     return false;
 #endif
@@ -953,6 +1022,17 @@ bool BinariesPage::isAppManagedPath(const QString &path) const
 }
 
 void BinariesPage::runProcessWithLog(const ProcessRunOptions &opts) {
+    if (!opts.setCustomPath.isEmpty()) {
+        const QString targetDirectory = QFileInfo(opts.setCustomPath).absolutePath();
+        if (!QDir().mkpath(targetDirectory)) {
+            const QString error = tr("Could not create the app-managed binary folder: %1").arg(targetDirectory);
+            qWarning().noquote() << "[BinariesPage]" << opts.binaryName << error;
+            QMessageBox::warning(this, tr("Binary Installation Failed"), error);
+            emit binaryProcessFinished(opts.binaryName, false);
+            return;
+        }
+    }
+
     auto *progressDialog = new QDialog(this);
     progressDialog->setWindowTitle(opts.dialogTitle);
     progressDialog->setWindowModality(Qt::NonModal);
@@ -1159,6 +1239,10 @@ void BinariesPage::runProcessWithLog(const ProcessRunOptions &opts) {
         } else {
             outputEdit->moveCursor(QTextCursor::End);
             outputEdit->insertPlainText(tr("\n--- Process failed with exit code %1. ---\n").arg(exitCode));
+            qWarning().noquote() << "[BinariesPage] Installer failed for" << opts.binaryName
+                                 << "exit_code=" << exitCode
+                                 << "exit_status=" << static_cast<int>(exitStatus)
+                                 << "output:\n" << logText.right(12000);
             emit binaryProcessFinished(opts.binaryName, false);
             if (pDialog && !pDialog->isVisible()) {
                 pDialog->show();
@@ -1300,6 +1384,12 @@ void BinariesPage::handleConfigSettingChanged(const QString &section, const QStr
         return;
     }
 
+    if (key == QStringLiteral("ffmpeg_system_package_managed")) {
+        refreshBinaryStatus(QStringLiteral("ffmpeg"));
+        refreshBinaryStatus(QStringLiteral("ffprobe"));
+        return;
+    }
+
     QString binaryName;
     for (auto it = m_configKeys.constBegin(); it != m_configKeys.constEnd(); ++it) {
         if (key == it.value()
@@ -1347,7 +1437,13 @@ void BinariesPage::showConfiguredBinaryStatus(const QString &binaryName)
     installButton->setEnabled(true);
     installButton->setVisible(!configured);
     updateButton->setEnabled(true);
-    updateButton->setVisible(configured && hasWarning);
+    bool showFfmpegSourceChoice = false;
+#ifdef Q_OS_LINUX
+    showFfmpegSourceChoice = configured &&
+        (binaryName == QStringLiteral("ffmpeg") || binaryName == QStringLiteral("ffprobe")) &&
+        autoDetected && !isAppManagedPath(path);
+#endif
+    updateButton->setVisible(configured && (hasWarning || showFfmpegSourceChoice));
     if (clearButton) {
         clearButton->setEnabled(configured && !autoDetected);
         clearButton->setVisible(true);
@@ -1442,7 +1538,13 @@ void BinariesPage::refreshBinaryStatus(const QString &binaryName) {
 
     // Standardize button visibility across all binaries
     installButton->setVisible(!isInstalled);
-    updateButton->setVisible(isInstalled && supportsUpdate && hasWarning);
+    bool showFfmpegSourceChoice = false;
+#ifdef Q_OS_LINUX
+    showFfmpegSourceChoice = isInstalled &&
+        (binaryName == QStringLiteral("ffmpeg") || binaryName == QStringLiteral("ffprobe")) &&
+        foundBinary.source == QStringLiteral("System PATH");
+#endif
+    updateButton->setVisible(isInstalled && supportsUpdate && (hasWarning || showFfmpegSourceChoice));
     if (clearButton) {
         clearButton->setVisible(true);
     }
@@ -1477,9 +1579,15 @@ void BinariesPage::refreshBinaryStatus(const QString &binaryName) {
         }
         fetchBinaryVersion(binaryName, foundBinary.path);
     } else {
+        const bool distroManagedFfmpeg = (binaryName == QStringLiteral("ffmpeg") || binaryName == QStringLiteral("ffprobe")) &&
+            m_configManager->get(QStringLiteral("Binaries"), QStringLiteral("ffmpeg_system_package_managed"), false).toBool();
         if (hasWarning) {
             const QString statusPrefix = QStringLiteral("<span style='color: #d97706;'>Update Recommended</span>");
             statusLabel->setText(tr("<b>Status:</b> %1 (auto-detected via %2)<br><b>Details:</b> %3<br><b>Path:</b> %4").arg(statusPrefix, foundBinary.source, warningDetails.toHtmlEscaped(), displayPath));
+        } else if (distroManagedFfmpeg) {
+            const QString statusPrefix = QStringLiteral("<span style='color: #16a34a;'>Found</span>");
+            statusLabel->setText(tr("<b>Status:</b> %1 (managed by your Linux package manager)<br><b>Path:</b> %2")
+                                     .arg(statusPrefix, displayPath));
         } else {
             const QString statusPrefix = QStringLiteral("<span style='color: #16a34a;'>Found</span>");
             statusLabel->setText(tr("<b>Status:</b> %1 (auto-detected via %2)<br><b>Path:</b> %3").arg(statusPrefix, foundBinary.source, displayPath));
@@ -1689,6 +1797,49 @@ QList<BinariesPage::InstallOption> BinariesPage::buildInstallOptions(const QStri
         addAptInstallOption(QStringLiteral("yt-dlp"), tr("Install yt-dlp with the Ubuntu/Debian package manager."));
         if (isMacOS() || isLinux()) addOptionIfPresent(QStringLiteral("brew"), {QStringLiteral("install"), QStringLiteral("yt-dlp"), QStringLiteral("--HEAD")}, tr("Install yt-dlp (latest from master) with Homebrew."));
     } else if (binaryName == QStringLiteral("ffmpeg") || binaryName == QStringLiteral("ffprobe")) {
+#ifdef Q_OS_LINUX
+        const QString architecture = QSysInfo::currentCpuArchitecture().toLower();
+        const bool supportedArchitecture = architecture == QStringLiteral("x86_64") ||
+            architecture == QStringLiteral("amd64") || architecture == QStringLiteral("x64");
+        if (!managedRoot.isEmpty() && supportedArchitecture) {
+            const QString curlPath = findInstallExecutable(QStringLiteral("curl"));
+            const QString pythonPath = findInstallExecutable(QStringLiteral("python3"));
+            const QString shellPath = findInstallExecutable(QStringLiteral("sh"));
+            const QString tarPath = findInstallExecutable(QStringLiteral("tar"));
+            if (!curlPath.isEmpty() && !pythonPath.isEmpty() && !shellPath.isEmpty() && !tarPath.isEmpty()) {
+                const QString targetPath = QDir(managedBinDir).filePath(QStringLiteral("ffmpeg"));
+                InstallOption opt;
+                opt.label = tr("App-managed FFmpeg and FFprobe (Linux x86_64)");
+                opt.program = shellPath;
+                const QString installScript = QStringLiteral(
+                    "set -eu; python=$1; curl=$2; api=$3; bin_dir=$4; tar=$5; "
+                    "tmp=$(mktemp -d); trap 'rm -rf \"$tmp\"' EXIT; "
+                    "asset_url=$(\"$curl\" -fsSL --retry 3 \"$api\" | \"$python\" -c 'import json,re,sys; d=json.load(sys.stdin); a=[]; "
+                    "[(a.append(((int(m.group(1)),int(m.group(2)),int(m.group(3) or 0),int(m.group(4)),int(m.group(5))),x.get(\"browser_download_url\",\"\")))) "
+                    "for x in d.get(\"assets\",[]) if (m:=re.search(r\"^ffmpeg-n(\\d+)\\.(\\d+)(?:-(\\d+)-g[0-9a-f]+)?-linux64-lgpl-(\\d+)\\.(\\d+)\\.tar\\.xz$\",x.get(\"name\",\"\")))]; "
+                    "print(max(a)[1] if a else \"\")'); "
+                    "if [ -z \"$asset_url\" ]; then echo 'No supported Linux FFmpeg release asset was found' >&2; exit 1; fi; "
+                    "archive=\"$tmp/ffmpeg.tar.xz\"; \"$curl\" -fL --retry 3 --retry-all-errors --output \"$archive\" \"$asset_url\"; "
+                    "\"$tar\" -xJf \"$archive\" -C \"$tmp\"; "
+                    "ffmpeg_src=$(find \"$tmp\" -type f -path '*/bin/ffmpeg' -print -quit); "
+                    "ffprobe_src=$(find \"$tmp\" -type f -path '*/bin/ffprobe' -print -quit); "
+                    "if [ -z \"$ffmpeg_src\" ] || [ -z \"$ffprobe_src\" ]; then echo 'FFmpeg archive did not contain both executables' >&2; exit 1; fi; "
+                    "mkdir -p \"$bin_dir\"; ffmpeg_stage=\"$bin_dir/ffmpeg.lzy-update.$$\"; ffprobe_stage=\"$bin_dir/ffprobe.lzy-update.$$\"; "
+                    "trap 'rm -rf \"$tmp\"; rm -f \"$ffmpeg_stage\" \"$ffprobe_stage\"' EXIT; "
+                    "cp \"$ffmpeg_src\" \"$ffmpeg_stage\"; cp \"$ffprobe_src\" \"$ffprobe_stage\"; chmod +x \"$ffmpeg_stage\" \"$ffprobe_stage\"; "
+                    "\"$ffmpeg_stage\" -version >/dev/null 2>&1; \"$ffprobe_stage\" -version >/dev/null 2>&1; "
+                    "mv -f \"$ffmpeg_stage\" \"$bin_dir/ffmpeg\"; mv -f \"$ffprobe_stage\" \"$bin_dir/ffprobe\"; "
+                    "echo 'App-managed FFmpeg and FFprobe installed successfully.'");
+                opt.arguments = {QStringLiteral("-c"), installScript, QStringLiteral("lzy-ffmpeg-installer"),
+                                 pythonPath, curlPath,
+                                 QStringLiteral("https://api.github.com/repos/FFmpeg-Builds/FFmpeg-Builds/releases/latest"),
+                                 managedBinDir, tarPath};
+                opt.extraData.insert(QStringLiteral("is_windows_apps_alias"), false);
+                markAsAppManaged(opt, targetPath);
+                options.append(opt);
+            }
+        }
+#endif
         if (isWindows() && !managedRoot.isEmpty()) {
             const QString targetPath = QDir(managedBinDir).filePath(QStringLiteral("%1.exe").arg(binaryName));
             InstallOption opt;

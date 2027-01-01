@@ -15,6 +15,7 @@
 #include <chrono>
 #include "core/ProcessUtils.h"
 #include "core/VersionParser.h"
+#include "core/LinuxFfmpegBuildVersion.h"
 #include "core/ConfigManager.h"
 #include <QNetworkRequest>
 #include <QNetworkReply>
@@ -120,6 +121,27 @@ void BaseBinaryUpdater::performUpdateCheck() {
             if (remoteVersion.isEmpty()) {
                 remoteVersion = obj.value(QStringLiteral("name")).toString().trimmed();
             }
+#ifdef Q_OS_LINUX
+            if (m_binaryName == QStringLiteral("ffmpeg")) {
+                const QJsonArray assets = obj.value(QStringLiteral("assets")).toArray();
+                QStringList assetNames;
+                for (const QJsonValue &assetValue : assets) {
+                    if (!assetValue.isObject()) {
+                        continue;
+                    }
+                    assetNames.append(assetValue.toObject().value(QStringLiteral("name")).toString());
+                }
+                const QString latestAsset = LinuxFfmpegBuildVersion::latestAssetName(assetNames);
+                const QString assetVersion = LinuxFfmpegBuildVersion::fromAssetName(latestAsset);
+                if (!assetVersion.isEmpty()) {
+                    remoteVersion = assetVersion;
+                } else {
+                    emit updateFinished(Updater::UpdateStatus::Error,
+                        tr("The latest FFmpeg release does not contain a supported Linux x86_64 LGPL build."));
+                    return;
+                }
+            }
+#endif
         }
 
         if (remoteVersion.isEmpty()) {
@@ -296,6 +318,9 @@ void BaseBinaryUpdater::onVersionFetchFinished(int exitCode, QProcess::ExitStatu
 
     if (exitCode == 0 && process) {
         QString versionOutput = QString::fromUtf8(standardOutput).trimmed();
+        if (versionOutput.isEmpty()) {
+            versionOutput = QString::fromUtf8(standardError).trimmed();
+        }
         if (m_versionParser) {
             m_currentLocalVersion = m_versionParser(versionOutput);
         } else {

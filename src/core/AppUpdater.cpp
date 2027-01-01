@@ -6,6 +6,7 @@
 #include <QDebug>
 #include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -15,9 +16,11 @@
 #include <QNetworkRequest>
 #include <QPointer>
 #include <QProcess>
+#include <QProcessEnvironment>
 #include <QRegularExpression>
 #include <QSaveFile>
 #include <QStandardPaths>
+#include <QTemporaryFile>
 #include <QSysInfo>
 #include <QThread>
 #include <QVersionNumber>
@@ -279,6 +282,78 @@ void AppUpdater::onDownloadFinished(int networkError, const QString &errorString
         emit updateCheckFailed(tr("Failed to save installer: %1").arg(installerFile.errorString()));
         return;
     }
+
+#ifdef Q_OS_LINUX
+    const QString appImagePath = QProcessEnvironment::systemEnvironment().value(QStringLiteral("APPIMAGE"));
+    const QFileInfo appImageInfo(appImagePath);
+    if (appImagePath.isEmpty() || !appImageInfo.isAbsolute() || !appImageInfo.isFile()) {
+        QFile::remove(installerPath);
+        emit updateCheckFailed(tr("Could not locate the AppImage you launched. The update was not installed."));
+        qWarning() << "AppImage update aborted: APPIMAGE did not identify an existing file:" << appImagePath;
+        return;
+    }
+
+    // Verify that we can create a file beside the current AppImage before asking
+    // the main window to shut down downloads and hand control to the helper.
+    QTemporaryFile writeProbe(QDir(appImageInfo.absolutePath()).filePath(QStringLiteral(".lzy-update-write-test-XXXXXX")));
+    if (!writeProbe.open()) {
+        QFile::remove(installerPath);
+        emit updateCheckFailed(tr("The AppImage is in a folder that is not writable. Move it to a writable folder and try again."));
+        qWarning() << "AppImage update aborted: cannot write beside" << appImagePath << writeProbe.errorString();
+        return;
+    }
+    writeProbe.close();
+    writeProbe.remove();
+
+    const QString helperPath = QDir(tempPath).filePath(
+        QStringLiteral("LzyDownloader-AppImageUpdate-%1.sh").arg(QCoreApplication::applicationPid()));
+    const QString helperScript = QStringLiteral(
+        "#!/bin/sh\n"
+        "parent_pid=$1\n"
+        "staged=$2\n"
+        "target=$3\n"
+        "log=$4\n"
+        "replacement=\"${target}.lzy-update.$$\"\n"
+        "log_line() { printf '%s\\n' \"$*\" >> \"$log\"; }\n"
+        "trap 'rm -f \"$replacement\" \"$0\"' EXIT\n"
+        "while kill -0 \"$parent_pid\" 2>/dev/null; do sleep 0.2; done\n"
+        "if ! cp \"$staged\" \"$replacement\"; then log_line \"AppImage update failed: could not stage replacement beside $target\"; rm -f \"$replacement\"; exit 1; fi\n"
+        "chmod --reference=\"$target\" \"$replacement\" || { log_line \"AppImage update failed: could not preserve executable permissions\"; rm -f \"$replacement\"; exit 1; }\n"
+        "if ! mv -f \"$replacement\" \"$target\"; then log_line \"AppImage update failed: could not replace $target\"; rm -f \"$replacement\"; exit 1; fi\n"
+        "rm -f \"$staged\"\n"
+        "log_line \"AppImage updated in place: $target\"\n"
+        "\"$target\" >/dev/null 2>&1 &\n");
+
+    QSaveFile helperFile(helperPath);
+    if (!helperFile.open(QIODevice::WriteOnly) ||
+        helperFile.write(helperScript.toUtf8()) != helperScript.toUtf8().size() || !helperFile.commit()) {
+        QFile::remove(installerPath);
+        emit updateCheckFailed(tr("Failed to prepare the AppImage update helper."));
+        qWarning() << "AppImage update aborted: could not write helper script" << helperPath;
+        return;
+    }
+    QFile::setPermissions(helperPath, QFile::permissions(helperPath) | QFileDevice::ExeUser);
+
+    const QString updateLogPath = QDir(QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation))
+                                      .filePath(QStringLiteral("app-update.log"));
+    QDir().mkpath(QFileInfo(updateLogPath).absolutePath());
+    qInfo() << "Preparing AppImage update: staged=" << installerPath << "target=" << appImagePath
+            << "helper_log=" << updateLogPath;
+
+    emit downloadFinished();
+    const bool helperStarted = QProcess::startDetached(
+        QStringLiteral("/bin/sh"),
+        {helperPath, QString::number(QCoreApplication::applicationPid()), installerPath, appImagePath, updateLogPath});
+    if (!helperStarted) {
+        QFile::remove(helperPath);
+        QFile::remove(installerPath);
+        emit updateCheckFailed(tr("Could not start the AppImage update helper. The current AppImage was not changed."));
+        return;
+    }
+    emit installingUpdate();
+    QCoreApplication::quit();
+    return;
+#endif
 
     emit downloadFinished();
     emit installingUpdate();

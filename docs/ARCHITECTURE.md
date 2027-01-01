@@ -97,6 +97,7 @@ The item lifecycle and its pause/stop/retry/finalization branches are mapped in
 | `DownloadQueueState.*` | Atomic `downloads_backup.json` save/load/restore, including path-based worker saves |
 | `DownloadQueueManagerCleanup.cpp`, `DownloadTempCleanup.*` | Async orphan reconciliation and guarded temp cleanup |
 | `FileReplacement.*` | Verified destination replacement and rollback |
+| `BaseBinaryUpdater.*`, `StartupWorker.*`, `SystemPackageUpdateChecker.*`, `LinuxFfmpegBuildVersion.h` | Binary release checks, distro package-candidate checks, and Linux FFmpeg build-version selection |
 | `DownloadManager.*`, `DownloadManagerPivot.cpp`, `DownloadManagerWorkers.cpp` | Scheduling, one-time extractor-checked worker pivots, shutdown/worker-thread lifecycle, terminal classification, power, video quality warnings |
 | `DownloadManagerPlaylist.cpp`, `PlaylistExpansionWorker.*`, `PlaylistExpansionParser.*` | Read-only probing, item selection, placeholders, thumbnails, playlist metadata, fallback |
 | `YtDlpArgsBuilder.*` | Settings/options to yt-dlp/aria2c arguments and replay-safe live classification |
@@ -129,7 +130,7 @@ The item lifecycle and its pause/stop/retry/finalization branches are mapped in
 | `advanced_settings/*`, `MissingBinariesDialog.*` | Settings pages, templates, and consolidated binary setup/provisioning |
 | `LocalApiServer.*`, `integration/LocalApiEndpoint.h` | Authenticated localhost enqueue/status/cancel, aggregate progress, tracked-job signals, and app-local port discovery |
 | `integration/BrowserNativeMessagingHost.cpp`, `integration/BrowserNativeHostRegistration.*`, `integration/BrowserCookieFile.*` | Bounded cross-platform Chrome native-messaging bridge and registration, plus request-scoped cookie-file ownership; requests the coordinator's Local API and relays allowlisted operations |
-| `AppUpdater.*`, `LzyDownloader.nsi` | Release lookup/handoff and Windows silent-install relaunch |
+| `AppUpdater.*`, `LzyDownloader.nsi` | Release lookup/handoff, Windows silent-install relaunch, and Linux AppImage in-place replacement through a detached helper |
 | `PowerInhibitor.*` | Platform idle-sleep inhibition |
 | `LogManager.*` | Per-run logs, five-file startup retention, and GUI event-loop delay heartbeat diagnostics |
 
@@ -141,6 +142,8 @@ executables without building the desktop app or browser host.
 `tests/run_headless_tests.py` owns configure/build-before-CTest execution,
 focused target builds, timestamped output, serial execution and direct-executable
 diagnostics for failed targets, summaries, and the failed-test cache.
+`TestLinuxBinaryUpdates` covers apt/DNF package-candidate states and Linux
+FFmpeg release asset/version parsing with an injected package-command runner.
 `CMakeLists.txt`
 owns the build graph; `CMakePresets.json` owns supported local configure
 presets;

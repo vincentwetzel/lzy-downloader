@@ -319,6 +319,7 @@ add_library(LzyAppLib STATIC
     src/core/RuntimeCoordinator.cpp
     src/core/SortingManager.cpp
     src/core/StartupWorker.cpp
+    src/core/SystemPackageUpdateChecker.cpp
     src/core/UrlValidator.cpp
     src/core/YtDlpArgsBuilder.cpp
     src/core/YtDlpWorker.cpp
@@ -553,6 +554,7 @@ lzy_add_test(TestPowerInhibitor tests/TestPowerInhibitor.cpp)
 lzy_add_test(TestDynamicRateLimitProxy tests/TestDynamicRateLimitProxy.cpp)
 lzy_add_test(TestGlobalDownloadLimiter tests/TestGlobalDownloadLimiter.cpp)
 lzy_add_test(TestStartupWorker tests/TestStartupWorker.cpp)
+lzy_add_test(TestLinuxBinaryUpdates tests/TestLinuxBinaryUpdates.cpp)
 lzy_add_test(TestVersioning tests/TestVersioning.cpp)
 add_dependencies(TestDownloadManager LzyTestFakeYtDlp)
 add_dependencies(TestPlaylistRetry LzyTestFakeYtDlp)

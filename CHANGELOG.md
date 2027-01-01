@@ -9,6 +9,15 @@ Older historical changelogs (pre-v1.1.25) can be found in [docs/CHANGELOG_ARCHIV
 
 ## Unreleased
 
+- **Linux FFmpeg updates:** Compare distro-managed FFmpeg with its installed
+  apt, DNF, or Pacman candidate instead of upstream releases. Let users choose
+  a package-manager update or install an app-managed Linux FFmpeg/FFprobe pair
+  from the current FFmpeg-Builds LGPL release. Read FFprobe version output from
+  either stream, and log failed installer output for diagnosis.
+- **Linux AppImage updates:** Replace the launched AppImage in place after the
+  application exits, then relaunch it. Reject missing launch-path information
+  or a non-writable destination before shutting down the application.
+
 ## [1.2.74] - 2026-12-31
 
 - **Linux and macOS tool setup:** Elevate apt installs through PolicyKit, offer

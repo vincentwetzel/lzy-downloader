@@ -296,7 +296,12 @@ completion/cancellation/removal, or expiry cleanup.
 Before installer launch, the owner must synchronously save resumable queue state
 and stop child processes. Windows silent `/S` installs relaunch the installed
 `LzyDownloader.exe`; macOS DMGs are opened through Finder and must match CPU
-architecture.
+architecture. Linux AppImage updates stage the new image, then hand off to a
+detached helper that waits for the current process to exit, atomically replaces
+the launched AppImage in its existing folder, preserves executable permissions,
+and relaunches it. Missing `APPIMAGE` information or a non-writable folder
+returns an update error before the application shuts down. The helper records
+its final result in the app-local `app-update.log`.
 
 ### [YtDlpLiveStatus](../src/core/YtDlpLiveStatus.h)
 

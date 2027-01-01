@@ -442,8 +442,17 @@ remains authoritative for the detailed behavior.
   install them through External Binaries. Mark **(Recommended)** only install
   options that write to the platform app-data `bin` folder; system/package
   manager alternatives remain explicit and are detected without relocation.
-  App-managed copies can update by cadence; detected existing tools are updated
-  in their current locations before a new app-managed copy is considered.
+  App-managed copies can update by cadence. On Linux, distro-managed FFmpeg is
+  compared with its apt, DNF, or Pacman candidate rather than an unrelated
+  upstream release; users can update through their package manager or switch to
+  a private app-managed build. The app-managed Linux FFmpeg path installs and
+  validates the FFmpeg/FFprobe pair
+  together from the current FFmpeg-Builds LGPL release on x86_64, when curl,
+  Python 3, and tar are available. Version probes accept output on either
+  stdout or stderr. Linux AppImage updates replace and relaunch the image at
+  its original path through a detached helper after verifying that the target
+  directory is writable; helper results are recorded in the app-local update
+  log.
   WinGet paths use `winget upgrade`; standalone FFmpeg and aria2c are never
   silently replaced. Standalone yt-dlp, gallery-dl, and Deno use their own
   updater when supported. Startup consolidates missing-tool and available-update
