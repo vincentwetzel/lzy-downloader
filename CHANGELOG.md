@@ -9,6 +9,9 @@ Older historical changelogs (pre-v1.1.25) can be found in [docs/CHANGELOG_ARCHIV
 
 ## Unreleased
 
+- **Video-to-gallery fallback:** Suppress yt-dlp's no-video error popup when
+  extractor data confirms that the URL can continue through gallery-dl. Remove
+  yt-dlp playlist metadata sidecars before gallery-dl output is finalized.
 - **Linux FFmpeg updates:** Compare distro-managed FFmpeg with its installed
   apt, DNF, or Pacman candidate instead of upstream releases. Let users choose
   a package-manager update or install an app-managed Linux FFmpeg/FFprobe pair

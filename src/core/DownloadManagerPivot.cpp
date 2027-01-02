@@ -65,6 +65,18 @@ void DownloadManager::onYtDlpErrorDetected(const QString &id, const QString &err
 
     QVariantMap itemData;
     const DownloadItem &item = m_activeItems.value(id);
+    const QString downloadType = item.options.value(QStringLiteral("type")).toString();
+    const bool canFallBackToGallery = errorType == QStringLiteral("no_video_formats")
+        && !item.options.value(QStringLiteral("has_pivoted")).toBool()
+        && (downloadType == QStringLiteral("video") || downloadType == QStringLiteral("audio"))
+        && m_extractorJsonParser
+        && ExtractorJsonParser::extractorMatchesUrl(
+            m_extractorJsonParser->getGalleryDlExtractors(), item.url);
+    if (canFallBackToGallery) {
+        qInfo() << "Suppressing yt-dlp no-video popup because gallery-dl fallback is available for" << id;
+        return;
+    }
+
     itemData.insert(QStringLiteral("id"), item.id);
     itemData.insert(QStringLiteral("url"), item.url);
     itemData.insert(QStringLiteral("options"), item.options);

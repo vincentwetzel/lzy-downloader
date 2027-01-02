@@ -102,6 +102,11 @@ remains authoritative for the detailed behavior.
   asynchronous metadata request is already pending, a non-interactive request
   is rejected with a terminal failure webhook rather than being reported as
   accepted and left for the caller to time out.
+- When yt-dlp reports no video formats for a video/audio request and bundled
+  gallery-dl extractor data matches the URL, pivot the same job to gallery-dl
+  and suppress the yt-dlp no-video popup. Detect yt-dlp playlist metadata
+  sidecars and remove them when the yt-dlp worker exits, before gallery-dl can
+  finalize files from the shared job temp directory.
 - UI enqueueing performs the archive duplicate prompt only for interactive
   requests. Configured or request-scoped `override_archive` values are carried
   into the queue manager, while non-interactive requests never open a dialog.

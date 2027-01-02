@@ -114,3 +114,35 @@ void TestDownloadManager::testWorkerFailurePivotIsLimitedToOneAttempt()
     QCOMPARE(finishedSpy.size(), 1);
     QCOMPARE(finishedSpy.constFirst().at(1).toBool(), false);
 }
+
+void TestDownloadManager::testNoVideoPopupIsSuppressedWhenGalleryFallbackIsAvailable()
+{
+    ExtractorJsonParser parser;
+    QSignalSpy parserReady(&parser, &ExtractorJsonParser::extractorsReady);
+    parser.startGeneration();
+    QVERIFY(parserReady.wait(5000));
+
+    TestableDownloadManager manager(getConfigManager(), this, &parser);
+    QSignalSpy popupSpy(&manager, &DownloadManager::ytDlpErrorPopupRequested);
+
+    DownloadItem gallerySupportedItem;
+    gallerySupportedItem.id = QStringLiteral("gallery-supported-no-video");
+    gallerySupportedItem.url = QStringLiteral("https://www.instagram.com/p/auto-pivot-test/");
+    gallerySupportedItem.options.insert(QStringLiteral("type"), QStringLiteral("video"));
+    manager.m_activeItems.insert(gallerySupportedItem.id, gallerySupportedItem);
+    manager.onYtDlpErrorDetected(gallerySupportedItem.id, QStringLiteral("no_video_formats"),
+                                 QStringLiteral("No video formats found for this URL."),
+                                 QStringLiteral("No video formats found!"));
+    QCoreApplication::processEvents();
+    QCOMPARE(popupSpy.size(), 0);
+
+    DownloadItem unsupportedItem;
+    unsupportedItem.id = QStringLiteral("no-gallery-fallback");
+    unsupportedItem.url = QStringLiteral("https://unsupported.example/item");
+    unsupportedItem.options.insert(QStringLiteral("type"), QStringLiteral("video"));
+    manager.m_activeItems.insert(unsupportedItem.id, unsupportedItem);
+    manager.onYtDlpErrorDetected(unsupportedItem.id, QStringLiteral("no_video_formats"),
+                                 QStringLiteral("No video formats found for this URL."),
+                                 QStringLiteral("No video formats found!"));
+    QTRY_COMPARE(popupSpy.size(), 1);
+}

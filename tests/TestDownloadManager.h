@@ -94,6 +94,7 @@ private slots:
     void testQueueIdleUsesManagerState();
     void testWorkerFailurePivotsDownloadType();
     void testWorkerFailurePivotIsLimitedToOneAttempt();
+    void testNoVideoPopupIsSuppressedWhenGalleryFallbackIsAvailable();
 
 private:
     DownloadManager *m_manager = nullptr;

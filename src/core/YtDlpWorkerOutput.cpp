@@ -537,7 +537,7 @@ void YtDlpWorker::handleOutputLine(const QString &line) {
 
         // 1. Capture the info.json file path and store it, then initiate retry mechanism
         if (normalizedLine.contains(QStringLiteral(".info.json"))) {
-            static const QRegularExpression infoJsonRegex(QStringLiteral("\\[info\\] (?:Writing video metadata as JSON to|Video metadata is already present in|Video description metadata is already present in):\\s*(.*\\.info\\.json)"));
+            static const QRegularExpression infoJsonRegex(QStringLiteral("\\[info\\] (?:Writing (?:updated )?(?:video|playlist) metadata as JSON to|(?:Video|Playlist) metadata is already present in|Video description metadata is already present in):\\s*(.*\\.info\\.json)"));
             const QRegularExpressionMatch infoJsonMatch = infoJsonRegex.match(normalizedLine);
             if (infoJsonMatch.hasMatch()) {
                 m_infoJsonPath = QDir::fromNativeSeparators(infoJsonMatch.captured(1).trimmed());

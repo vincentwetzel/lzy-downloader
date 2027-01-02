@@ -45,6 +45,7 @@ public:
     bool callHasIncompleteMediaDiagnostic() const { return hasIncompleteMediaDiagnostic(); }
     bool callHasAuthenticationRequiredDiagnostic() const { return hasAuthenticationRequiredDiagnostic(); }
     QStringList arguments() const { return m_args; }
+    QString infoJsonPath() const { return m_infoJsonPath; }
 
     // Expose internal state for assertions
     bool errorEmitted() const { return m_errorEmitted; }
@@ -60,6 +61,7 @@ private slots:
 
     void testYtDlpProgressParsing();
     void testYtDlpErrorParsing();
+    void testPlaylistMetadataJsonPathIsCaptured();
     void testCookieExtractionAndEjsDiagnosticsAcrossInstallTypes();
     void testAria2ProgressParsing();
     void testAria2AdvancedProgressParsing();
@@ -116,6 +118,21 @@ void TestYtDlpWorker::testYtDlpProgressParsing() {
     QCOMPARE(progressData[QStringLiteral("status")].toString(), QStringLiteral("Downloading...")); // Default status
     QCOMPARE(progressData[QStringLiteral("speed")].toString(), QStringLiteral("2.00 MiB/s"));
     QCOMPARE(progressData[QStringLiteral("eta")].toString(), QStringLiteral("00:05"));
+}
+
+void TestYtDlpWorker::testPlaylistMetadataJsonPathIsCaptured() {
+    ConfigManager *config = getConfigManager();
+    TestableYtDlpWorker worker(QStringLiteral("playlistMetadata"), {}, config, nullptr);
+    const QString infoPath = QDir(getTempDir()).filePath(QStringLiteral("playlist.info.json"));
+    QFile infoFile(infoPath);
+    QVERIFY(infoFile.open(QIODevice::WriteOnly));
+    infoFile.write("{}");
+    infoFile.close();
+
+    worker.callHandleOutputLine(QStringLiteral(
+        "[info] Writing updated playlist metadata as JSON to: %1").arg(QDir::toNativeSeparators(infoPath)));
+
+    QCOMPARE(QDir::cleanPath(worker.infoJsonPath()), QDir::cleanPath(infoPath));
 }
 
 void TestYtDlpWorker::testYtDlpErrorParsing() {
